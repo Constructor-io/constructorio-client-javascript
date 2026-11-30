@@ -81,6 +81,15 @@ export interface IAgentInsightsQnaParameters
   requestContext?: AgentInsightsRequestContext;
 }
 
+/**
+ * Parameters for agent.getQnaZeroStateInsights.
+ */
+// The zero-state endpoint accepts none of the shared query params, and shopperInput/requestContext don't apply.
+export interface IAgentInsightsQnaZeroStateParameters {
+  pageContext: AgentInsightsItemPageContext;
+  numQuestions?: number;
+}
+
 /** Parameters for agent.getRecommendationsInsights */
 export interface IAgentInsightsRecommendationsParameters
   extends IAgentInsightsBaseParameters<AgentInsightsItemPageContext> {
@@ -270,6 +279,25 @@ declare class Agent {
   /** For user who wants to assign the value of `stream` at runtime */
   getQnaInsights(
     parameters: IAgentInsightsQnaParameters,
+    options?: { stream?: boolean },
+    networkParameters?: NetworkParameters,
+  ): Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>;
+
+  getQnaZeroStateInsights(
+    parameters: IAgentInsightsQnaZeroStateParameters,
+    options?: { stream?: true },
+    networkParameters?: NetworkParameters,
+  ): Promise<ReadableStream<AgentInsightsEvent>>;
+
+  getQnaZeroStateInsights(
+    parameters: IAgentInsightsQnaZeroStateParameters,
+    options: { stream: false },
+    networkParameters?: NetworkParameters,
+  ): Promise<AgentInsightsResponse>;
+
+  /** For user who wants to assign the value of `stream` at runtime */
+  getQnaZeroStateInsights(
+    parameters: IAgentInsightsQnaZeroStateParameters,
     options?: { stream?: boolean },
     networkParameters?: NetworkParameters,
   ): Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>;

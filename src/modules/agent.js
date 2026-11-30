@@ -251,8 +251,17 @@ function createInsightsUrl(path, parameters, options) {
 
 // Keys left undefined are dropped by JSON.stringify
 function createInsightsBody(parameters) {
-  const { shopperInput, domain, pageContext, requestContext } = parameters;
+  const {
+    shopperInput,
+    domain,
+    strategy,
+    defaultTitle,
+    numQuestions,
+    pageContext,
+    requestContext,
+  } = parameters;
   const { pageType, itemId, variationId, searchTerm, browseFilter, filters } = pageContext;
+  // Common body parameters for all modes
   const body = {
     shopper_input: shopperInput,
     page_context: {
@@ -264,8 +273,19 @@ function createInsightsBody(parameters) {
       browse_filter: browseFilter,
       filters,
     },
-    parameters: { domain },
   };
+
+  // Each mode sends only the fields it accepts, so most leave this empty
+  const bodyParameters = {
+    domain,
+    strategy,
+    default_title: defaultTitle,
+    num_questions: numQuestions,
+  };
+  // Leave out `parameters` when the mode has none to send
+  if (Object.values(bodyParameters).some((value) => value !== undefined)) {
+    body.parameters = bodyParameters;
+  }
 
   if (requestContext) {
     const { prices } = requestContext;
@@ -476,7 +496,8 @@ function createInsightsEventStream(response, controller, timeoutId, methodName) 
  *
  * To support a new get*Insights method:
  * 1. Add the public method to the Agent class, passing its own settings (see getChatInsights)
- * 2. Add its types in src/types/agent.d.ts, and an entry to `INSIGHTS_METHODS` in spec/src/modules/agent.js
+ * 2. If the mode takes new `parameters` body fields, map them in createInsightsBody
+ * 3. Add its types in src/types/agent.d.ts, and an entry to `INSIGHTS_METHODS` in spec/src/modules/agent.js
  *    so the method contract suite runs against it
  *
  * @private
@@ -721,7 +742,7 @@ class Agent {
    * @example
    * const readableStream = await constructorio.agent.getChatInsights({
    *     shopperInput: 'I want a waterproof jacket',
-   *     domain: 'searchbar',
+   *     domain: 'explorer',
    *     pageContext: { pageType: 'home' },
    * });
    * const reader = readableStream.getReader();
