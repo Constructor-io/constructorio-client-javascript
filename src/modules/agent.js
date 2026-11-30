@@ -165,7 +165,7 @@ const isPlainObject = (value) => value !== null && typeof value === 'object' && 
  * Throws the first encountered validation error.
  */
 function validateInsightsParameters(parameters, requiredFields) {
-  const invalidField = requiredFields.find(({ path, requiredType }) => {
+  const invalidField = requiredFields.find(({ path, type }) => {
     // Retrieve the value at the specified path within the parameters object
     let value = parameters;
 
@@ -174,7 +174,7 @@ function validateInsightsParameters(parameters, requiredFields) {
     });
 
     // TODO: Check if whitespace-only strings are allowed / meaningful to pass to server
-    const isValid = requiredType === 'object'
+    const isValid = type === 'object'
       ? isPlainObject(value)
       : typeof value === 'string' && value !== '';
 
@@ -182,7 +182,7 @@ function validateInsightsParameters(parameters, requiredFields) {
   });
 
   if (invalidField) {
-    throw new Error(`parameters.${invalidField.path} is a required parameter of type ${invalidField.requiredType}`);
+    throw new Error(`parameters.${invalidField.path} is a required parameter of type ${invalidField.type}`);
   }
 }
 
@@ -373,11 +373,11 @@ function createSseParser() {
 
       buffer += input;
 
-      // Lines end with \r\n, \n or \r.
+      // Lines might end with \r\n, \n or \r.
       // A trailing \r ends its line straight away, so events aren't held back waiting for the next chunk.
       skipLeadingLF = buffer.endsWith('\r');
 
-      // The last piece is an unfinished line
+      // Stores the last element as it is an unfinished line
       const lines = buffer.split(/\r\n|\r|\n/);
       buffer = lines.pop();
 
@@ -515,7 +515,7 @@ function createInsightsEventStream(response, controller, timeoutId, methodName) 
 /**
  * Entry point for every Agent Insights method.
  *
- * Always returns a promise
+ * Always returns a promise.
  *
  * To support a new get*Insights method:
  * 1. Add the public method to the Agent class, passing its own settings (see getChatInsights)
@@ -576,9 +576,9 @@ function getInsights(request) {
       return throwInsightsHttpError(response);
     }
 
-    // Error handling for unexpected response during a stream request
-    // Eg. 200 response with unexpected content type
     if (stream) {
+      // Error handling for unexpected response during a stream request
+      // Eg. 200 response with unexpected content type
       const contentType = response.headers.get('Content-Type') || '';
 
       if (!contentType.startsWith('text/event-stream')) {

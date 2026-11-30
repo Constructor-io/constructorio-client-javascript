@@ -64,8 +64,6 @@ const findEvent = (name) => allInsightsEvents.find((e) => e.event === name);
 const encodeSseEvent = (event, data) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 const frameOf = (name) => encodeSseEvent(name, findEvent(name).data);
 
-const requiredFieldMessage = ({ path, type }) => `parameters.${path} is a required parameter of type ${type}`;
-
 // Returns a deep copy of `object` with `path` set to `value`
 const setAtPath = (object, path, value) => {
   const copy = JSON.parse(JSON.stringify(object));
@@ -99,8 +97,6 @@ const examplePrices = [
     source: 'browser',
   },
 ];
-
-const createInsightsAgent = (fetch, options = {}) => new ConstructorIO({ ...defaultOptions, fetch, ...options }).agent;
 
 /* ---------- Agent Insights - getInsights (shared engine) ---------- */
 
@@ -147,6 +143,9 @@ const ENGINE_REQUIRED_FIELDS = [
   },
 ];
 
+const createInsightsAgent = (fetch, options = {}) => new ConstructorIO({ ...defaultOptions, fetch, ...options }).agent;
+const requiredFieldMessage = ({ path, type }) => `parameters.${path} is a required parameter of type ${type}`;
+
 /**
  * Call getInsights with the engine test settings.
  */
@@ -163,8 +162,10 @@ const callGetInsights = (fetch, request = {}) => getInsights({
 
 function describeGetInsights() {
   const readEvents = async (steps, fetchOptions) => readAll(await callGetInsights(mockSseFetch(steps, fetchOptions)));
+
   const truncatedStreamMessage = `${ENGINE_METHOD_NAME} stream ended before the end event`;
   const malformedEventMessage = `${ENGINE_METHOD_NAME} received malformed event data`;
+
   const [firstField] = ENGINE_REQUIRED_FIELDS;
 
   describe('Validation', () => {
