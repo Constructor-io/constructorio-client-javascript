@@ -45,6 +45,15 @@ A stubbed test proves the request the SDK builds. It does not prove the API acce
 
 A spec whose key is missing fails in the client's constructor (`API key is a required parameter of type string`) before it reaches any stub. Give it a placeholder on the command line: `TEST_PIA_REQUEST_API_KEY=placeholder npx mocha spec/src/modules/pia.js --grep "<title>"`. A variable that is already set wins over `.env`, so `.env` itself is never edited, moved or printed.
 
+## A run with nothing stubbed
+
+A stub returns what its author expected `fetch` to return. To see what the client does with a real answer, call the built client from a Node script kept outside the repository, against a server the script starts itself with `http.createServer`:
+
+- Build first with `npm run pretest`, then `require('<repository>/test/constructorio')`.
+- Outside a browser the constructor needs `clientId` (a string) and `sessionId` (a number) next to `apiKey`.
+- Leave the `fetch` option out: the client then uses Node's own `fetch`.
+- Point the client at the local server with the service URL options. `agentServiceUrl`, `quizzesServiceUrl` and `mediaServiceUrl` are used as given, so `http://127.0.0.1:<port>` works. `serviceUrl` is rewritten to `https` unless `allowHttpServiceUrl` is `true`.
+
 ## Writing tests
 
 - Follow the style of the file you are in: `(done)` callbacks in search, browse, autocomplete, recommendations and tracker; returned promises in quizzes and PIA.
