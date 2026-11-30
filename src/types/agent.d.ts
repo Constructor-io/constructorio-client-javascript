@@ -341,7 +341,7 @@ declare class Agent {
   ): Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>;
 }
 
-/* ---------- Agent Insights: JSON Response (stream: false) ---------- */
+/* ---------- Agent Insights: JSON Response ---------- */
 
 export interface AgentInsightsResponse extends Record<string, any> {
   result_id: string;

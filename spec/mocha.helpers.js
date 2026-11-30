@@ -41,17 +41,11 @@ const clearStorage = () => {
 // Parse the query parameters of a url string into an object ({} when there are none)
 const parseUrlParams = (url) => qs.parse(url.split('?')[1]);
 
-// Extract query parameters as object from url
+// Extract query parameters as object from the last fetch call's url
 const extractUrlParamsFromFetch = (fetch) => {
-  const lastCallArguments = fetch && fetch.args && fetch.args[fetch.args.length - 1];
-  const url = lastCallArguments && lastCallArguments[0];
-  const urlSplit = url && url.split('?');
+  const url = fetch && fetch.lastCall && fetch.lastCall.args[0];
 
-  if (urlSplit && urlSplit[1]) {
-    return qs.parse(urlSplit[1]);
-  }
-
-  return null;
+  return url ? parseUrlParams(url) : null;
 };
 
 // Extract body parameters as object from request

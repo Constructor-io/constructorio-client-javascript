@@ -160,8 +160,10 @@ function setupEventListeners(eventSource, controller, eventTypes) {
 
 const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-// Throw an error if any of the required fields is missing or of the wrong type
-// Throws the first encountered validation error
+/**
+ * Throw an error if any of the required fields is missing or of the wrong type.
+ * Throws the first encountered validation error.
+ */
 function validateInsightsParameters(parameters, requiredFields) {
   const invalidField = requiredFields.find(({ path, type }) => {
     // Retrieve the value at the specified path within the parameters object
@@ -172,9 +174,11 @@ function validateInsightsParameters(parameters, requiredFields) {
     });
 
     // TODO: Check if whitespace-only strings are allowed / meaningful to pass to server
-    return type === 'object'
-      ? !isPlainObject(value)
-      : typeof value !== 'string' || value === '';
+    const isValid = type === 'object'
+      ? isPlainObject(value)
+      : typeof value === 'string' && value !== '';
+
+    return !isValid;
   });
 
   if (invalidField) {
@@ -182,9 +186,19 @@ function validateInsightsParameters(parameters, requiredFields) {
   }
 }
 
-// Create the URL for the insights API request
+/**
+ * Create the URL for the insights API request
+ */
 // Deduplicate from createAgentUrl method so that we can remove it completely once it's deprecated
 function createInsightsUrl(path, parameters, options) {
+  const {
+    threadId,
+    guard,
+    numResultEvents,
+    numResultsPerEvent,
+    fmtOptions,
+    qsParam,
+  } = parameters;
   const {
     apiKey,
     version,
@@ -196,15 +210,12 @@ function createInsightsUrl(path, parameters, options) {
     agentServiceUrl,
     assistantServiceUrl,
   } = options;
-  const {
-    threadId,
-    guard,
-    numResultEvents,
-    numResultsPerEvent,
-    fmtOptions,
-    qsParam,
-  } = parameters;
-  const queryParams = { c: version, key: apiKey, i: clientId, s: sessionId };
+  const queryParams = {
+    c: version,
+    key: apiKey,
+    i: clientId,
+    s: sessionId,
+  };
 
   if (testCells) {
     Object.keys(testCells).forEach((testCellKey) => {
@@ -254,13 +265,21 @@ function createInsightsBody(parameters) {
   const {
     shopperInput,
     domain,
+    pageContext,
+    requestContext,
     strategy,
     defaultTitle,
     numQuestions,
-    pageContext,
-    requestContext,
   } = parameters;
-  const { pageType, itemId, variationId, searchTerm, browseFilter, filters } = pageContext;
+  const {
+    pageType,
+    itemId,
+    variationId,
+    searchTerm,
+    browseFilter,
+    filters,
+  } = pageContext;
+
   // Common body parameters for all modes
   const body = {
     shopper_input: shopperInput,
@@ -269,7 +288,6 @@ function createInsightsBody(parameters) {
       item_id: itemId,
       variation_id: variationId,
       search_term: searchTerm,
-      // browseFilter and filters are already in the server's format, so they are sent as they are
       browse_filter: browseFilter,
       filters,
     },
@@ -282,6 +300,7 @@ function createInsightsBody(parameters) {
     default_title: defaultTitle,
     num_questions: numQuestions,
   };
+
   // Leave out `parameters` when the mode has none to send
   if (Object.values(bodyParameters).some((value) => value !== undefined)) {
     body.parameters = bodyParameters;
@@ -290,6 +309,7 @@ function createInsightsBody(parameters) {
   if (requestContext) {
     const { prices } = requestContext;
 
+    // The rest of the fields are already in snake_case, so they are sent as they are
     body.request_context = {
       prices: Array.isArray(prices)
         ? prices.map(({ itemId: priceItemId, variationId: priceVariationId, expiresAt, ...rest }) => ({
@@ -305,7 +325,9 @@ function createInsightsBody(parameters) {
   return body;
 }
 
-// Adding errors[] and trace_id returned by the Agent Insights API
+/**
+ * Throws error with `errors[]` and `trace_id` returned by the Agent Insights API
+ */
 function throwInsightsHttpError(response) {
   return response.clone().json().then((body) => {
     const error = new Error();
@@ -328,6 +350,7 @@ function throwInsightsHttpError(response) {
  * Response body returns as raw byte chunks, not events.
  * The parser reconstructs events from byte chunks so that the caller receives proper SSE events.
  */
+// Reference: https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation
 function createSseParser() {
   let buffer = ''; // Text after the last line break, waiting for the rest of its line
   let eventName = '';
@@ -339,7 +362,7 @@ function createSseParser() {
       const events = [];
       let input = text;
 
-      // Drop the \n of a \r\n split across chunks (its \r already ended the line)
+      // Drop the \n of a \r\n split across chunks (its \r already ended the previous line)
       if (skipLeadingLF && input) {
         if (input[0] === '\n') {
           input = input.slice(1);
@@ -350,11 +373,11 @@ function createSseParser() {
 
       buffer += input;
 
-      // Lines end with \r\n, \n or \r. A trailing \r ends its line straight away,
-      // so events aren't held back waiting for the next chunk.
+      // Lines might end with \r\n, \n or \r.
+      // A trailing \r ends its line straight away, so events aren't held back waiting for the next chunk.
       skipLeadingLF = buffer.endsWith('\r');
 
-      // The last piece is an unfinished line
+      // Stores the last element as it is an unfinished line
       const lines = buffer.split(/\r\n|\r|\n/);
       buffer = lines.pop();
 
@@ -492,12 +515,12 @@ function createInsightsEventStream(response, controller, timeoutId, methodName) 
 /**
  * Entry point for every Agent Insights method.
  *
- * Always returns a promise
+ * Always returns a promise.
  *
  * To support a new get*Insights method:
  * 1. Add the public method to the Agent class, passing its own settings (see getChatInsights)
  * 2. If the mode takes new `parameters` body fields, map them in createInsightsBody
- * 3. Add its types in src/types/agent.d.ts, and an entry to `INSIGHTS_METHODS` in spec/src/modules/agent.js
+ * 3. Add its types in src/types/agent.d.ts, and an entry to `insightsMethods` in spec/src/modules/agent.js
  *    so the method contract suite runs against it
  *
  * @private
@@ -553,9 +576,9 @@ function getInsights(request) {
       return throwInsightsHttpError(response);
     }
 
-    // Error handling for unexpected response during a stream request
-    // Eg. 200 response with unexpected content type
     if (stream) {
+      // Error handling for unexpected response during a stream request
+      // Eg. 200 response with unexpected content type
       const contentType = response.headers.get('Content-Type') || '';
 
       if (!contentType.startsWith('text/event-stream')) {
