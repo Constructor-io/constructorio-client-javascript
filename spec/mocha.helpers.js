@@ -172,7 +172,7 @@ const mockJsonFetch = (body, { status = 200, statusText = 'OK' } = {}) => sinon.
 ));
 
 // Responds with a raw text body, e.g. an HTML error page from a proxy
-const mockTextFetch = (text, { status, statusText, contentType = 'text/html' }) => sinon.spy(() => Promise.resolve(
+const mockTextFetch = (text, { status = 200, statusText = 'OK', contentType = 'text/html' } = {}) => sinon.spy(() => Promise.resolve(
   new Response(text, { status, statusText, headers: { 'Content-Type': contentType } }),
 ));
 
