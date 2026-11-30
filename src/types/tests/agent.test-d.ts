@@ -188,6 +188,17 @@ expectNotAssignable<IAgentInsightsSearchParameters>({
   pageContext: { pageType: 'home' },
 });
 
+expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
+  agent.getSearchInsights({ shopperInput: 'x', pageContext: { pageType: 'home' } }),
+);
+
+expectType<Promise<AgentInsightsResponse>>(
+  agent.getSearchInsights(
+    { shopperInput: 'x', pageContext: { pageType: 'home' } },
+    { stream: false },
+  ),
+);
+
 /* ---------- getQnaInsights ---------- */
 
 expectAssignable<IAgentInsightsQnaParameters>({
@@ -201,6 +212,17 @@ expectNotAssignable<IAgentInsightsQnaParameters>({
   pageContext: { pageType: 'pdp' },
 });
 
+expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
+  agent.getQnaInsights({ shopperInput: 'x', pageContext: { pageType: 'pdp', itemId: '12345' } }),
+);
+
+expectType<Promise<AgentInsightsResponse>>(
+  agent.getQnaInsights(
+    { shopperInput: 'x', pageContext: { pageType: 'pdp', itemId: '12345' } },
+    { stream: false },
+  ),
+);
+
 /* ---------- getQnaZeroStateInsights ---------- */
 
 expectAssignable<IAgentInsightsQnaZeroStateParameters>({
@@ -212,6 +234,17 @@ expectAssignable<IAgentInsightsQnaZeroStateParameters>({
 expectNotAssignable<IAgentInsightsQnaZeroStateParameters>({
   pageContext: { pageType: 'pdp' },
 });
+
+expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
+  agent.getQnaZeroStateInsights({ pageContext: { pageType: 'pdp', itemId: '12345' } }),
+);
+
+expectType<Promise<AgentInsightsResponse>>(
+  agent.getQnaZeroStateInsights(
+    { pageContext: { pageType: 'pdp', itemId: '12345' } },
+    { stream: false },
+  ),
+);
 
 /* ---------- getRecommendationsInsights ---------- */
 
@@ -230,6 +263,20 @@ expectNotAssignable<IAgentInsightsRecommendationsParameters>({
   strategy: 'similar-items',
   pageContext: { pageType: 'pdp' },
 });
+
+expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
+  agent.getRecommendationsInsights({
+    strategy: 'similar-items',
+    pageContext: { pageType: 'pdp', itemId: '12345' },
+  }),
+);
+
+expectType<Promise<AgentInsightsResponse>>(
+  agent.getRecommendationsInsights(
+    { strategy: 'similar-items', pageContext: { pageType: 'pdp', itemId: '12345' } },
+    { stream: false },
+  ),
+);
 
 /* ---------- getQueryRefinementInsights ---------- */
 
@@ -252,3 +299,14 @@ expectNotAssignable<IAgentInsightsQueryRefinementParameters>({
     browseFilter: { name: 'collection_id', value: 'summer' },
   },
 });
+
+expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
+  agent.getQueryRefinementInsights({ pageContext: { pageType: 'plp', searchTerm: 'jackets' } }),
+);
+
+expectType<Promise<AgentInsightsResponse>>(
+  agent.getQueryRefinementInsights(
+    { pageContext: { pageType: 'plp', searchTerm: 'jackets' } },
+    { stream: false },
+  ),
+);
