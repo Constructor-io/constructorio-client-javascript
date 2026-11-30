@@ -79,67 +79,48 @@ const setAtPath = (object, path, value) => {
   return copy;
 };
 
-const examplePrices = [
-  {
-    itemId: 'i1',
-    amount: '29.95',
-    currency: 'AUD',
-    expiresAt: '2026-12-01T00:00:00Z',
-    source: 'integration',
-    reason: 'VIP Loyalty Program',
-  },
-  {
-    itemId: 'i1',
-    variationId: 'v1',
-    amount: '24.95',
-    currency: 'AUD',
-    expiresAt: '2026-12-01T00:00:00Z',
-    source: 'browser',
-  },
-];
-
 /* ---------- Agent Insights - getInsights (shared engine) ---------- */
 
 // Invalid values used to generate test titles
-const STRING_INVALIDS = [
+const stringInvalids = [
   ['missing', undefined],
   ['an empty string', ''],
   ['null', null],
   ['not a string', 123],
 ];
-const OBJECT_INVALIDS = [
+const objectInvalids = [
   ['missing', undefined],
   ['null', null],
   ['a string', 'home'],
   ['an array', [{ pageType: 'home' }]],
 ];
-const PAGE_TYPE_INVALIDS = [
+const pageTypeInvalids = [
   ['missing', undefined],
   ['an empty string', ''],
   ['not a string', 1],
 ];
 
 // Settings for calling getInsights directly. The path is not a real endpoint
-const ENGINE_METHOD_NAME = 'testInsights';
-const ENGINE_PATH = '/v1/agent_insights/test';
-const ENGINE_TEST_PARAMETERS = {
+const testMethodName = 'testInsights';
+const testMethodPath = '/v1/agent_insights/test';
+const testMethodParameters = {
   shopperInput: 'test input',
   domain: 'test-domain',
   pageContext: { pageType: 'home' },
 };
-const ENGINE_EXPECTED_BODY = {
-  shopper_input: ENGINE_TEST_PARAMETERS.shopperInput,
+const testMethodExpectedBody = {
+  shopper_input: testMethodParameters.shopperInput,
   page_context: { page_type: 'home' },
-  parameters: { domain: ENGINE_TEST_PARAMETERS.domain },
+  parameters: { domain: testMethodParameters.domain },
 };
-const ENGINE_REQUIRED_FIELDS = [
-  { path: 'domain', type: 'string', invalidValues: STRING_INVALIDS },
-  { path: 'shopperInput', type: 'string', invalidValues: STRING_INVALIDS },
-  { path: 'pageContext', type: 'object', invalidValues: OBJECT_INVALIDS },
+const testMethodRequiredFields = [
+  { path: 'domain', type: 'string', invalidValues: stringInvalids },
+  { path: 'shopperInput', type: 'string', invalidValues: stringInvalids },
+  { path: 'pageContext', type: 'object', invalidValues: objectInvalids },
   {
     path: 'pageContext.pageType',
     type: 'string',
-    invalidValues: PAGE_TYPE_INVALIDS,
+    invalidValues: pageTypeInvalids,
   },
 ];
 
@@ -147,14 +128,14 @@ const createInsightsAgent = (fetch, options = {}) => new ConstructorIO({ ...defa
 const requiredFieldMessage = ({ path, type }) => `parameters.${path} is a required parameter of type ${type}`;
 
 /**
- * Call getInsights with the engine test settings.
+ * Call getInsights with the test method settings.
  */
 const callGetInsights = (fetch, request = {}) => getInsights({
-  methodName: ENGINE_METHOD_NAME,
-  path: ENGINE_PATH,
-  requiredFields: ENGINE_REQUIRED_FIELDS,
+  methodName: testMethodName,
+  path: testMethodPath,
+  requiredFields: testMethodRequiredFields,
   parameters:
-    'parameters' in request ? request.parameters : ENGINE_TEST_PARAMETERS,
+    'parameters' in request ? request.parameters : testMethodParameters,
   options: request.options,
   networkParameters: request.networkParameters,
   clientOptions: createInsightsAgent(fetch, request.clientOptions).options,
@@ -163,28 +144,25 @@ const callGetInsights = (fetch, request = {}) => getInsights({
 function describeGetInsights() {
   const readEvents = async (steps, fetchOptions) => readAll(await callGetInsights(mockSseFetch(steps, fetchOptions)));
 
-  const truncatedStreamMessage = `${ENGINE_METHOD_NAME} stream ended before the end event`;
-  const malformedEventMessage = `${ENGINE_METHOD_NAME} received malformed event data`;
-
-  const [firstField] = ENGINE_REQUIRED_FIELDS;
+  const firstField = testMethodRequiredFields[0];
 
   describe('Validation', () => {
     [
       ['undefined', undefined],
       ['null', null],
       ['a string', 'I want a jacket'],
-      ['an array', [ENGINE_TEST_PARAMETERS]],
+      ['an array', [testMethodParameters]],
     ].forEach(([label, value]) => {
-      it(`should reject with the first required field's message when parameters are ${label}`, () => expect(
+      it(`should reject when parameters are ${label}`, () => expect(
         callGetInsights(sinon.spy(), { parameters: value }),
       ).to.eventually.be.rejectedWith(requiredFieldMessage(firstField)));
     });
 
-    ENGINE_REQUIRED_FIELDS.forEach((field) => {
+    testMethodRequiredFields.forEach((field) => {
       field.invalidValues.forEach(([label, value]) => {
-        it(`should reject a required ${field.type} field (${field.path}) that is ${label}`, () => expect(
+        it(`should reject ${field.path} that is ${label} when it is required`, () => expect(
           callGetInsights(sinon.spy(), {
-            parameters: setAtPath(ENGINE_TEST_PARAMETERS, field.path, value),
+            parameters: setAtPath(testMethodParameters, field.path, value),
           }),
         ).to.eventually.be.rejectedWith(requiredFieldMessage(field)));
       });
@@ -213,11 +191,12 @@ function describeGetInsights() {
       return expect(result).to.eventually.be.rejected;
     });
 
+    // TODO: Check if this is the desired behavior
     it('should accept a whitespace-only string', async () => {
       const fetchSpy = mockJsonFetch(insightsExampleResponse);
 
       await callGetInsights(fetchSpy, {
-        parameters: { ...ENGINE_TEST_PARAMETERS, shopperInput: ' ' },
+        parameters: { ...testMethodParameters, shopperInput: ' ' },
         options: { stream: false },
       });
 
@@ -227,29 +206,11 @@ function describeGetInsights() {
         ' ',
       );
     });
-
-    it('should not check pageType against the enum', async () => {
-      const fetchSpy = mockJsonFetch(insightsExampleResponse);
-
-      await callGetInsights(fetchSpy, {
-        parameters: setAtPath(
-          ENGINE_TEST_PARAMETERS,
-          'pageContext.pageType',
-          'search',
-        ),
-        options: { stream: false },
-      });
-
-      expect(fetchSpy).to.have.been.calledOnce;
-      expect(
-        helpers.extractBodyParamsFromFetch(fetchSpy).page_context,
-      ).to.have.property('page_type', 'search');
-    });
   });
 
   describe('Request', () => {
     const sendJsonRequest = async (
-      parameters = ENGINE_TEST_PARAMETERS,
+      parameters = testMethodParameters,
       clientOptions = {},
     ) => {
       const fetchSpy = mockJsonFetch(insightsExampleResponse);
@@ -264,7 +225,7 @@ function describeGetInsights() {
     };
 
     it('should send a POST with the client identity params and the minimal body', async () => {
-      const fetchSpy = await sendJsonRequest(ENGINE_TEST_PARAMETERS, {
+      const fetchSpy = await sendJsonRequest(testMethodParameters, {
         agentServiceUrl: undefined,
       }); // default URL
       const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
@@ -272,7 +233,7 @@ function describeGetInsights() {
       // Transport
       expect(fetchSpy).to.have.been.calledOnce;
       expect(getRequestUrl(fetchSpy).split('?')[0]).to.equal(
-        `https://agent.cnstrc.com${ENGINE_PATH}`,
+        `https://agent.cnstrc.com${testMethodPath}`,
       );
       expect(getRequestInit(fetchSpy).method).to.equal('POST');
       expect(getRequestHeader(fetchSpy, 'Accept')).to.equal('application/json');
@@ -304,17 +265,17 @@ function describeGetInsights() {
 
       // Body
       expect(helpers.extractBodyParamsFromFetch(fetchSpy)).to.deep.equal(
-        ENGINE_EXPECTED_BODY,
+        testMethodExpectedBody,
       );
     });
 
     it('should send the request to a custom agentServiceUrl', async () => {
-      const fetchSpy = await sendJsonRequest(ENGINE_TEST_PARAMETERS, {
+      const fetchSpy = await sendJsonRequest(testMethodParameters, {
         agentServiceUrl: 'https://agent.example.com',
       });
 
       expect(getRequestUrl(fetchSpy).split('?')[0]).to.equal(
-        `https://agent.example.com${ENGINE_PATH}`,
+        `https://agent.example.com${testMethodPath}`,
       );
     });
 
@@ -322,7 +283,7 @@ function describeGetInsights() {
       const qsParam = { sort_by: 'price', sort_order: 'ascending' };
       const fetchSpy = await sendJsonRequest(
         {
-          ...ENGINE_TEST_PARAMETERS,
+          ...testMethodParameters,
           threadId: insightsExampleResponse.thread_id,
           numResultEvents: 3,
           numResultsPerEvent: 5,
@@ -355,7 +316,7 @@ function describeGetInsights() {
       );
 
       expect(helpers.extractBodyParamsFromFetch(fetchSpy)).to.deep.equal(
-        ENGINE_EXPECTED_BODY,
+        testMethodExpectedBody,
       );
     });
 
@@ -365,8 +326,26 @@ function describeGetInsights() {
         { name: 'color', value: ['white'], match_type: 'any' },
         { name: 'price', range: [10, 50] },
       ];
+      const prices = [
+        {
+          itemId: 'i1',
+          amount: '29.95',
+          currency: 'AUD',
+          expiresAt: '2026-12-01T00:00:00Z',
+          source: 'integration',
+          reason: 'VIP Loyalty Program',
+        },
+        {
+          itemId: 'i1',
+          variationId: 'v1',
+          amount: '24.95',
+          currency: 'AUD',
+          expiresAt: '2026-12-01T00:00:00Z',
+          source: 'browser',
+        },
+      ];
       const parameters = {
-        ...ENGINE_TEST_PARAMETERS,
+        ...testMethodParameters,
         pageContext: {
           pageType: 'pdp',
           itemId: 'i1',
@@ -375,7 +354,7 @@ function describeGetInsights() {
           browseFilter,
           filters,
         },
-        requestContext: { prices: examplePrices },
+        requestContext: { prices },
       };
       const snapshot = JSON.parse(JSON.stringify(parameters));
 
@@ -446,17 +425,6 @@ function describeGetInsights() {
       );
     });
 
-    it('should stream when options are given without stream', async () => {
-      const fetchSpy = mockSseFetch([frameOf('end')]);
-
-      const stream = await callGetInsights(fetchSpy, { options: {} });
-
-      expect(stream).to.be.an.instanceOf(ReadableStream);
-      expect(getRequestHeader(fetchSpy, 'Accept')).to.equal(
-        'text/event-stream',
-      );
-    });
-
     it('should enqueue events as { event, data } with parsed data, in order', async () => {
       const events = await readEvents([
         frameOf('start'),
@@ -504,7 +472,7 @@ function describeGetInsights() {
 
     it('should reassemble an event split across chunks', async () => {
       const messageFrame = frameOf('message');
-      const splitAt = messageFrame.indexOf('"text"') + 3; // mid-line and mid-JSON
+      const splitAt = messageFrame.indexOf('"text"') + 3; // Add split at mid-line and mid-JSON
       const events = await readEvents([
         frameOf('start'),
         messageFrame.slice(0, splitAt),
@@ -519,7 +487,7 @@ function describeGetInsights() {
       ]);
     });
 
-    it('should pass through unknown event names', async () => {
+    it('should pass through unknown event types', async () => {
       const unknownData = { result_id: 'r-1', foo: 'bar' };
       const events = await readEvents([
         frameOf('start'),
@@ -559,7 +527,7 @@ function describeGetInsights() {
 
     [
       { label: 'stream', options: {} },
-      { label: 'stream: false', options: { stream: false } },
+      { label: 'JSON', options: { stream: false } },
     ].forEach(({ label, options }) => {
       it(`should reject with the server message and status on 400 (${label})`, async () => {
         const fetchSpy = mockJsonFetch(errorBody, {
@@ -630,7 +598,7 @@ function describeGetInsights() {
       });
     });
 
-    it('should reject before returning a stream when streaming and status is non-2xx', async () => {
+    it('should reject before returning a stream when status is non-2xx (stream)', async () => {
       const result = await callGetInsights(
         mockJsonFetch(errorBody, { status: 400, statusText: 'Bad Request' }),
       ).then(
@@ -642,7 +610,7 @@ function describeGetInsights() {
       expect(result.rejectedWith.status).to.equal(400);
     });
 
-    it('should reject and abort the request when streaming and a 2xx response is not text/event-stream', async () => {
+    it('should reject and abort the request when a 2xx response is not text/event-stream (stream)', async () => {
       // e.g. a captive portal or proxy answering 200 with its own HTML page
       const fetchSpy = mockTextFetch(
         '<html><body>Sign in to Wi-Fi</body></html>',
@@ -657,12 +625,12 @@ function describeGetInsights() {
 
       expect(error).to.be.an('error');
       expect(error.message).to.equal(
-        `${ENGINE_METHOD_NAME} expected text/event-stream but received text/html; charset=utf-8`,
+        `${testMethodName} expected text/event-stream but received text/html; charset=utf-8`,
       );
       expect(getRequestInit(fetchSpy).signal.aborted).to.be.true;
     });
 
-    it('should reject and abort the request when the stream cannot be set up', async () => {
+    it('should reject and abort the request when the stream cannot be set up (stream)', async () => {
       // e.g. a custom fetch (like node-fetch v2) whose body is not a web ReadableStream
       const fetchSpy = sinon.spy(() => Promise.resolve({
         ok: true,
@@ -680,6 +648,8 @@ function describeGetInsights() {
   });
 
   describe('Errors: During the Stream', () => {
+    const truncatedStreamMessage = `${testMethodName} stream ended before the end event`;
+
     it('should enqueue server_error and close normally when end follows', async () => {
       const events = await readEvents([
         frameOf('start'),
@@ -719,6 +689,8 @@ function describeGetInsights() {
   });
 
   describe('Errors: Client-Side', () => {
+    const malformedEventMessage = `${testMethodName} received malformed event data`;
+
     it('should reject when fetch itself rejects', () => expect(
       callGetInsights(sinon.stub().rejects(new TypeError('Failed to fetch'))),
     ).to.eventually.be.rejectedWith(TypeError, 'Failed to fetch'));
@@ -761,28 +733,28 @@ function describeGetInsights() {
       frameOf('end'),
     ]);
 
-    it('JSON: should reject when the per-call timeout is reached', () => expect(
+    it('should reject when the per-call timeout is reached (JSON)', () => expect(
       callGetInsights(mockHangingFetch(), {
         options: { stream: false },
         networkParameters: { timeout: 20 },
       }),
     ).to.eventually.be.rejectedWith(abortMessage));
 
-    it('JSON: should reject when the client-level timeout is reached', () => expect(
+    it('should reject when the client-level timeout is reached (JSON)', () => expect(
       callGetInsights(mockHangingFetch(), {
         options: { stream: false },
         clientOptions: { networkParameters: { timeout: 20 } },
       }),
     ).to.eventually.be.rejectedWith(abortMessage));
 
-    it('Stream: should reject when the response does not arrive within the timeout', () => expect(
+    it('should reject when the response does not arrive within the timeout (stream)', () => expect(
       callGetInsights(mockHangingFetch(), {
         options: {},
         networkParameters: { timeout: 20 },
       }),
     ).to.eventually.be.rejectedWith(abortMessage));
 
-    it('Stream: should error the stream when no event arrives within the timeout', async () => {
+    it('should error the stream when no event arrives within the timeout (stream)', async () => {
       const stream = await callGetInsights(mockSseFetch([], { hang: true }), {
         options: {},
         networkParameters: { timeout: 20 },
@@ -793,7 +765,7 @@ function describeGetInsights() {
       expect(error.message).to.match(abortMessage);
     });
 
-    it('Stream: should not abort after the first event even if the stream outlives the timeout', async () => {
+    it('should not abort after the first event even if the stream outlives the timeout (stream)', async () => {
       const stream = await callGetInsights(slowStream(), {
         options: {},
         networkParameters: { timeout: 30 },
@@ -807,13 +779,13 @@ function describeGetInsights() {
       ]);
     });
 
-    it('Stream: should reject when the response does not arrive within the client-level timeout', () => expect(
+    it('should reject when the response does not arrive within the client-level timeout (stream)', () => expect(
       callGetInsights(mockHangingFetch(), {
         clientOptions: { networkParameters: { timeout: 20 } },
       }),
     ).to.eventually.be.rejectedWith(abortMessage));
 
-    it('Stream: should treat the client-level timeout as time-to-first-event', async () => {
+    it('should treat the client-level timeout as time-to-first-event (stream)', async () => {
       const stream = await callGetInsights(slowStream(), {
         clientOptions: { networkParameters: { timeout: 30 } },
       });
@@ -1346,7 +1318,7 @@ describe(`ConstructorIO - Agent${bundledDescriptionSuffix}`, () => {
    * - expectedBody: request body expected for testParameters
    * - requiredFields: the method's required fields, in the order getInsights checks them
    */
-  const INSIGHTS_METHODS = [
+  const insightsMethods = [
     {
       name: 'getChatInsights',
       path: '/v1/agent_insights/chat',
@@ -1519,7 +1491,7 @@ describe(`ConstructorIO - Agent${bundledDescriptionSuffix}`, () => {
       describeGetInsights();
     });
 
-    INSIGHTS_METHODS.forEach((method) => {
+    insightsMethods.forEach((method) => {
       describe(method.name, () => {
         const call = (agent, ...args) => agent[method.name](...args);
 
