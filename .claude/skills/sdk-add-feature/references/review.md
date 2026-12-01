@@ -32,7 +32,7 @@ A reader with a fresh context finds what the author's context hides. Run this af
 - **C4** Every sibling endpoint and method is either covered or listed under Not in this PR. A method that shares the builder is named under Decisions and assumptions instead, with what its endpoint does with the parameter.
 - **C5** Absent, zero, false and empty values are handled as the contract and the shared conventions say.
 - **C6** Nothing the caller passes is lost on the way (`api-conventions.md`, rule 11). An object the caller supplies reaches the request with every key. A builder that several methods share sends each parameter it knows for all of them. Anything the SDK does hold back is a decision the pull request lists, with what the caller then sees.
-- **C7** A new method gives its callers what the nearest existing method gives them: arguments, the shape of what it returns, how a failure arrives, constants and types, events, notes in the docs. `contract.md` has the list under Find siblings. The pull request states each difference with its reason.
+- **C7** A new method gives its callers what the nearest existing method gives them: arguments, the shape of what it returns, how a failure arrives, constants and types, events, notes in the docs. `contract.md` has the list under Find siblings. The pull request states each difference with its reason under Decisions and assumptions.
 
 **B. Compatibility**
 
