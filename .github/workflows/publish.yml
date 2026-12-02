@@ -1,16 +1,332 @@
-name: Publish to CDN
+name: Publish
+
+# Releases the client from master with one manual run: Actions → Publish → Run workflow.
+# The workflow commits nothing. It works out the next version from the latest vX.Y.Z tag, builds and tests
+# that version once, then pushes the tag, creates the GitHub release, and publishes the same build to npm,
+# the CDN and GitHub Pages.
+#
+# If a job after the tests fails, use "Re-run failed jobs" on this run: it reuses the build, and the tag,
+# release and npm steps skip what is already done. Starting a new run would release the next version instead.
 
 on:
-  push:
-    tags: ['v*']
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      version-strategy:
+        type: choice
+        description: 'Version strategy'
+        required: true
+        options:
+          - 'patch'
+          - 'minor'
+          - 'major'
+        default: patch
+      title:
+        type: string
+        description: 'Release title'
+        required: true
 
+# Never cancel a release that is part way through publishing
 concurrency:
-  group: cdn-deploy
-  cancel-in-progress: true
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE_NAME: '@constructor-io/constructorio-client-javascript'
+  NODE_VERSION: '22.18.0'
 
 jobs:
+  next_version:
+    name: Work out the next version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - name: Require master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Publish runs from master only, not from $GITHUB_REF."
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Work out the next version
+        id: next
+        env:
+          STRATEGY: ${{ inputs.version-strategy }}
+        run: |
+          LAST_TAG=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ -z "$LAST_TAG" ]; then
+            echo "::error::No vX.Y.Z tag found."
+            exit 1
+          fi
+
+          IFS=. read -r MAJOR MINOR PATCH <<< "${LAST_TAG#v}"
+          case "$STRATEGY" in
+            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+            patch) PATCH=$((PATCH + 1)) ;;
+            *) echo "::error::Unknown version strategy $STRATEGY."; exit 1 ;;
+          esac
+          VERSION="$MAJOR.$MINOR.$PATCH"
+
+          # npm must not be ahead of the tags, or the computed version may already be taken
+          NPM_LATEST=$(npm view "$PACKAGE_NAME" version)
+          if [ "$(printf '%s\n%s\n' "$NPM_LATEST" "${LAST_TAG#v}" | sort -V | tail -n 1)" != "${LAST_TAG#v}" ]; then
+            echo "::error::npm has $NPM_LATEST, newer than the latest tag $LAST_TAG. Tag that release before publishing."
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::Tag v$VERSION already exists."
+            exit 1
+          fi
+
+          echo "Latest tag $LAST_TAG, npm latest $NPM_LATEST, $STRATEGY release: v$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build v${{ needs.next_version.outputs.version }}
+    needs: next_version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.next_version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set the version
+        # .npmrc sets ignore-scripts=true, so this changes package.json and package-lock.json only
+        run: |
+          npm version "$VERSION" --no-git-tag-version
+          node ./scripts/generate-version.js
+
+      - name: Compile and bundle
+        # `bundle` compiles lib/ first. The test-only IIFE is for the bundled ESM test run and is not published
+        run: |
+          npm run bundle
+          node ./scripts/build-test-iife.js
+
+      - name: Pack the npm package
+        run: |
+          npm pack
+          mkdir -p .release-check
+          tar -xzf "constructor-io-constructorio-client-javascript-$VERSION.tgz" -C .release-check
+
+      - name: Check the version every artifact sends
+        run: |
+          node ./scripts/verify-release-version.js "$VERSION"
+          node ./scripts/verify-release-version.js "$VERSION" .release-check/package
+
+      - name: Build the docs
+        run: npm run docs
+
+      - name: Upload the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            package.json
+            package-lock.json
+            src/version.js
+            lib/
+            dist/
+            constructor-io-constructorio-client-javascript-${{ env.VERSION }}.tgz
+
+      - name: Upload the docs
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/
+
+  test:
+    name: Test (${{ matrix.variant }})
+    needs: [next_version, build]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: source
+            bundled: ''
+            bundled-variant: ''
+          - variant: bundled
+            bundled: 'true'
+            bundled-variant: ''
+          - variant: bundled ESM
+            bundled: 'true'
+            bundled-variant: esm
+    env:
+      VERSION: ${{ needs.next_version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build
+
+      - name: Run the tests against the build
+        # The same specs as the pull request workflows, without rebuilding
+        run: |
+          npm run generate-test-folder
+          npx mocha --parallel --jobs 3 --retries 3 ./spec/*
+        env:
+          BUNDLED: ${{ matrix.bundled }}
+          BUNDLED_VARIANT: ${{ matrix.bundled-variant }}
+          PACKAGE_VERSION: ${{ env.VERSION }}
+          TEST_REQUEST_API_KEY: ${{ secrets.TEST_REQUEST_API_KEY }}
+          TEST_MEDIA_REQUEST_API_KEY: ${{ secrets.TEST_MEDIA_REQUEST_API_KEY }}
+          TEST_PIA_REQUEST_API_KEY: ${{ secrets.TEST_PIA_REQUEST_API_KEY }}
+          SKIP_NETWORK_TIMEOUT_TESTS: true
+
+  github_release:
+    name: Tag and create the GitHub release
+    needs: [next_version, build, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.next_version.outputs.version }}
+      TITLE: ${{ inputs.title }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build
+          path: release-build
+
+      - name: Push the tag
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "Tag v$VERSION already exists, skipping."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$VERSION" -m "$TITLE" "$GITHUB_SHA"
+          git push origin "refs/tags/v$VERSION"
+
+      - name: Create the GitHub release
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "Release v$VERSION already exists, skipping."
+            exit 0
+          fi
+          gh release create "v$VERSION" \
+            --verify-tag \
+            --title "$TITLE" \
+            --generate-notes \
+            "release-build/dist/constructorio-client-javascript-$VERSION.js" \
+            "release-build/dist/esm/constructorio-client-javascript-$VERSION.esm.js"
+
+      - name: Notify Slack about the GitHub release
+        uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
+        with:
+          notification_title: "😸 New constructorio-client-javascript GitHub release created at version v${{ env.VERSION }}"
+          status: ${{ job.status }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+  publish_to_npm:
+    name: Publish to npm
+    needs: [next_version, github_release]
+    runs-on: ubuntu-latest
+    # Trusted Publishing: npm accepts this workflow's OIDC token, so no npm token is stored.
+    # The trusted publisher on npmjs.com names this file, publish.yml.
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.next_version.outputs.version }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install an npm with Trusted Publishing
+        # Trusted Publishing needs npm 11.5.1 or later
+        run: npm install -g npm@11 && npm --version
+
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build
+
+      - name: Publish the tested tarball
+        run: |
+          if [ -n "$(npm view "$PACKAGE_NAME@$VERSION" version 2> /dev/null)" ]; then
+            echo "$PACKAGE_NAME@$VERSION is already on npm, skipping."
+            exit 0
+          fi
+          npm publish "./constructor-io-constructorio-client-javascript-$VERSION.tgz" --provenance --access public
+
+      - name: Notify Slack about the npm release
+        uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
+        with:
+          notification_title: "☁️ New constructorio-client-javascript release published to npm at version ${{ env.VERSION }}"
+          status: ${{ job.status }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
   publish_to_cdn:
     name: Publish to CDN
+    needs: [next_version, publish_to_npm]
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/publish-cdn.yml
+    with:
+      version: ${{ needs.next_version.outputs.version }}
     secrets: inherit
+
+  deploy_docs:
+    name: Deploy the docs to GitHub Pages
+    needs: publish_to_cdn
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  final_notification:
+    name: Final notification
+    if: always()
+    needs: [next_version, build, test, github_release, publish_to_npm, publish_to_cdn, deploy_docs]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report the release status to Slack
+        uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
+        with:
+          notification_title: "🏁 constructorio-client-javascript release v${{ needs.next_version.outputs.version }} finished"
+          status: ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure' || 'success' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

@@ -15,7 +15,7 @@ Full API documentation is available on [Github Pages](https://constructor-io.git
 
 This package can be installed via npm: `npm i @constructor-io/constructorio-client-javascript`. Once installed, simply import or require the package into your repository.
 
-Alternatively, a bundled version consisting of a single JavaScript file is published within the `./dist` folder on Github. This can be utilized within a browser context if hosted locally - _please do not link directly to the Github hosted version_.
+Alternatively, a bundled version consisting of a single JavaScript file is attached to each [GitHub release](https://github.com/Constructor-io/constructorio-client-javascript/releases) (`constructorio-client-javascript-<version>.js`, and an ES module build, `constructorio-client-javascript-<version>.esm.js`). This can be utilized within a browser context if hosted locally - _please do not link directly to the GitHub hosted version_.
 
 **Important**: this library should only be used in a client-side context where standard HTTP request headers are populated by the client (`User-Agent`, `Referer`, etc.).
 
@@ -67,11 +67,21 @@ npm run prepare       # one-time after cloning: install husky git hooks (pre-pus
 npm run lint          # run lint on source code and tests
 npm run test          # run tests
 npm run coverage      # run tests and serves coverage reports from localhost:8081
-npm run docs          # output documentation to `./docs` directory
-
-npm version <patch|minor|major> --ignore-scripts=false   # bump version (see note below)
+npm run docs          # output documentation to `./docs` directory (not committed)
+npm run bundle        # output the browser bundles to `./dist` directory (not committed)
 ```
 
-> **Note:** `.npmrc` sets `ignore-scripts=true` for supply-chain safety, so lifecycle scripts do not run automatically. This affects two workflows:
-> - **husky git hooks:** run `npm run prepare` once after cloning to enable the `pre-push` lint hook.
-> - **`npm version`:** the `version` lifecycle script (which regenerates `src/version.js`, docs, and the `./dist` bundle and stages them into the release commit) is skipped. Always pass `--ignore-scripts=false` when bumping the version so these artifacts are regenerated.
+> **Note:** `.npmrc` sets `ignore-scripts=true` for supply-chain safety, so lifecycle scripts do not run automatically. Run `npm run prepare` once after cloning to enable the husky `pre-push` lint hook.
+
+> **Note:** the version is set only when a release is built. In the repository, `package.json` and `src/version.js` hold the placeholder `0.0.0-development`, so a local build sends `c=ciojs-client-0.0.0-development`. Do not change either by hand.
+
+## Releasing
+
+Releases are cut by the [Publish](https://github.com/Constructor-io/constructorio-client-javascript/actions/workflows/publish.yml) workflow. There are no local steps:
+
+1. Merge the changes to `master`.
+2. Go to Actions → Publish → Run workflow, keep the branch `master`, pick `patch`, `minor` or `major`, enter a release title, and run it.
+
+The workflow works out the next version from the latest `vX.Y.Z` tag, builds that version, checks that every build sends `c=ciojs-client-<version>` (with the `domless-` and `bundled-` modifiers), and runs the full test suite against the source build, the bundle and the ES module bundle. Only then does it push the tag, create the GitHub release with generated notes and the bundles attached, publish the same package to npm with [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) and provenance, upload the same bundles to the CDN (`https://cdn.cnstrc.com/sdk/client-javascript/<version>.js` and `latest.js`), and deploy the docs to GitHub Pages. It commits nothing to `master`.
+
+If a step after the tests fails, open the run and use **Re-run failed jobs**: it reuses the same build, and the steps that already finished are skipped. Starting a new run would release the next version instead.

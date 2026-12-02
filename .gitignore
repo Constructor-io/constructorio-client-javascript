@@ -4,8 +4,14 @@ lib
 # Test temporary directory
 test
 
-# Test-only build artifact (modern source as IIFE for bundled tests)
-dist/test-only/
+# Bundles (`npm run bundle`). Released bundles are on the CDN and attached to each GitHub release
+dist
+
+# Generated documentation (`npm run docs`). The release workflow deploys it to GitHub Pages
+docs
+
+# Release check scratch folder (scripts/verify-release-version.js)
+.release-check
 
 # OS X specific files
 .DS_Store
