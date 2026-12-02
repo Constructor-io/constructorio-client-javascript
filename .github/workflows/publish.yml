@@ -25,7 +25,7 @@ on:
         description: 'Release title'
         required: true
 
-# Never cancel a release that is part way through publishing
+# Never cancel a release mid-publish
 concurrency:
   group: publish
   cancel-in-progress: false
@@ -75,8 +75,16 @@ jobs:
           esac
           VERSION="$MAJOR.$MINOR.$PATCH"
 
-          # npm must not be ahead of the tags, or the computed version may already be taken
-          NPM_LATEST=$(npm view "$PACKAGE_NAME" version)
+          # npm must not be ahead of the tags. A failed lookup is an error: the package is already on npm
+          if ! NPM_LATEST=$(npm view "$PACKAGE_NAME" version); then
+            echo "::error::Could not read the latest version of $PACKAGE_NAME from npm."
+            exit 1
+          fi
+          # sort -V below only handles plain X.Y.Z
+          if ! [[ "$NPM_LATEST" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The latest version on npm, '$NPM_LATEST', is not X.Y.Z."
+            exit 1
+          fi
           if [ "$(printf '%s\n%s\n' "$NPM_LATEST" "${LAST_TAG#v}" | sort -V | tail -n 1)" != "${LAST_TAG#v}" ]; then
             echo "::error::npm has $NPM_LATEST, newer than the latest tag $LAST_TAG. Tag that release before publishing."
             exit 1
@@ -106,13 +114,13 @@ jobs:
         run: npm ci
 
       - name: Set the version
-        # .npmrc sets ignore-scripts=true, so this changes package.json and package-lock.json only
+        # ignore-scripts=true in .npmrc, so no lifecycle scripts run
         run: |
           npm version "$VERSION" --no-git-tag-version
           node ./scripts/generate-version.js
 
       - name: Compile and bundle
-        # `bundle` compiles lib/ first. The test-only IIFE is for the bundled ESM test run and is not published
+        # `bundle` also compiles lib/. The test-only IIFE is for the ESM test run
         run: |
           npm run bundle
           node ./scripts/build-test-iife.js
@@ -149,6 +157,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/
+          retention-days: 30
 
   test:
     name: Test (${{ matrix.variant }})
@@ -185,7 +194,7 @@ jobs:
           name: release-build
 
       - name: Run the tests against the build
-        # The same specs as the pull request workflows, without rebuilding
+        # Same specs as the PR workflows, without rebuilding
         run: |
           npm run generate-test-folder
           npx mocha --parallel --jobs 3 --retries 3 ./spec/*
@@ -220,7 +229,13 @@ jobs:
       - name: Push the tag
         run: |
           if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
-            echo "Tag v$VERSION already exists, skipping."
+            # Only this run's commit counts as already tagged
+            git fetch --no-tags origin "refs/tags/v$VERSION:refs/tags/v$VERSION"
+            if [ "$(git rev-parse "refs/tags/v$VERSION^{commit}")" != "$GITHUB_SHA" ]; then
+              echo "::error::Tag v$VERSION points to another commit, not $GITHUB_SHA. Refusing to publish this build."
+              exit 1
+            fi
+            echo "Tag v$VERSION already exists on $GITHUB_SHA, skipping."
             exit 0
           fi
           git config user.name "github-actions[bot]"
@@ -230,16 +245,22 @@ jobs:
 
       - name: Create the GitHub release
         run: |
+          BUNDLES=(
+            "release-build/dist/constructorio-client-javascript-$VERSION.js"
+            "release-build/dist/esm/constructorio-client-javascript-$VERSION.esm.js"
+          )
           if gh release view "v$VERSION" > /dev/null 2>&1; then
-            echo "Release v$VERSION already exists, skipping."
+            # A failed run can leave a draft or a missing bundle
+            echo "Release v$VERSION already exists, re-uploading the bundles and publishing it."
+            gh release upload "v$VERSION" --clobber "${BUNDLES[@]}"
+            gh release edit "v$VERSION" --draft=false
             exit 0
           fi
           gh release create "v$VERSION" \
             --verify-tag \
             --title "$TITLE" \
             --generate-notes \
-            "release-build/dist/constructorio-client-javascript-$VERSION.js" \
-            "release-build/dist/esm/constructorio-client-javascript-$VERSION.esm.js"
+            "${BUNDLES[@]}"
 
       - name: Notify Slack about the GitHub release
         uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
@@ -253,13 +274,13 @@ jobs:
     name: Publish to npm
     needs: [next_version, github_release]
     runs-on: ubuntu-latest
-    # Trusted Publishing: npm accepts this workflow's OIDC token, so no npm token is stored.
-    # The trusted publisher on npmjs.com names this file, publish.yml.
+    # Trusted Publishing (OIDC): the npmjs.com trusted publisher names publish.yml
     permissions:
       contents: read
       id-token: write
     env:
       VERSION: ${{ needs.next_version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/setup-node@v4
         with:
@@ -281,7 +302,15 @@ jobs:
             echo "$PACKAGE_NAME@$VERSION is already on npm, skipping."
             exit 0
           fi
-          npm publish "./constructor-io-constructorio-client-javascript-$VERSION.tgz" --provenance --access public
+          # Don't move npm's latest dist-tag back when an older run is retried
+          NEWEST=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --paginate --jq '.[].ref | ltrimstr("refs/tags/v")' \
+            | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          DIST_TAG=latest
+          if [ "$NEWEST" != "$VERSION" ]; then
+            echo "::warning::v$NEWEST is newer than v$VERSION, so npm keeps it as latest. Publishing under the superseded dist-tag."
+            DIST_TAG=superseded
+          fi
+          npm publish "./constructor-io-constructorio-client-javascript-$VERSION.tgz" --provenance --access public --tag "$DIST_TAG"
 
       - name: Notify Slack about the npm release
         uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
@@ -304,17 +333,35 @@ jobs:
 
   deploy_docs:
     name: Deploy the docs to GitHub Pages
-    needs: publish_to_cdn
+    needs: [next_version, publish_to_cdn]
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      VERSION: ${{ needs.next_version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - name: Check that this is still the newest release
+        id: newest
+        # Don't roll the docs back when an older run is retried
+        run: |
+          NEWEST=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --paginate --jq '.[].ref | ltrimstr("refs/tags/v")' \
+            | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ "$NEWEST" = "$VERSION" ]; then
+            echo "newest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::v$NEWEST is newer than v$VERSION. Leaving its docs in place."
+            echo "newest=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy
         id: deployment
+        if: steps.newest.outputs.newest == 'true'
         uses: actions/deploy-pages@v4
 
   final_notification:
@@ -326,7 +373,7 @@ jobs:
       - name: Report the release status to Slack
         uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
         with:
-          notification_title: "🏁 constructorio-client-javascript release v${{ needs.next_version.outputs.version }} finished"
+          notification_title: "🏁 constructorio-client-javascript release ${{ needs.next_version.outputs.version && format('v{0}', needs.next_version.outputs.version) || '(version not worked out)' }} finished"
           status: ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure' || 'success' }}
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

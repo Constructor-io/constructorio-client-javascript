@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Download the build
         uses: actions/download-artifact@v4
@@ -45,12 +46,18 @@ jobs:
           # Copy the bundled file with version number
           cp "dist/constructorio-client-javascript-$VERSION.js" "s3_dist/$VERSION.js"
 
-          # Also create a latest version for easy access
-          cp "dist/constructorio-client-javascript-$VERSION.js" s3_dist/latest.js
-
           # Modern ESM bundle
           cp "dist/esm/constructorio-client-javascript-$VERSION.esm.js" "s3_dist/$VERSION.esm.js"
-          cp "dist/esm/constructorio-client-javascript-$VERSION.esm.js" s3_dist/latest.esm.js
+
+          # Also create a latest version for easy access, unless a newer release exists
+          NEWEST=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --paginate --jq '.[].ref | ltrimstr("refs/tags/v")' \
+            | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ "$NEWEST" = "$VERSION" ]; then
+            cp "dist/constructorio-client-javascript-$VERSION.js" s3_dist/latest.js
+            cp "dist/esm/constructorio-client-javascript-$VERSION.esm.js" s3_dist/latest.esm.js
+          else
+            echo "::warning::v$NEWEST is newer than v$VERSION. Leaving latest.js and latest.esm.js alone."
+          fi
 
           # Sync to S3 with appropriate caching and permissions
           aws s3 sync s3_dist s3://constructor-frontend-prod/sdk/client-javascript --cache-control 'public, max-age=31536000, immutable' --acl 'public-read'
