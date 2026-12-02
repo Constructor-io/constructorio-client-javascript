@@ -187,6 +187,9 @@ jobs:
           echo "Canary version: ${version}"
 
   # This job runs the pull request's code. It must never get a secret, id-token or a write permission.
+  # Never add a cache step here either (actions/cache, or the cache option of a setup action). Any job
+  # can write to the Actions cache whatever its permissions, and under pull_request_target the entry
+  # lands in master's scope, where a later run on master would restore what the pull request wrote.
   build:
     name: Build package
     needs: version
@@ -291,6 +294,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22.18.0
+          # This job must never restore a cache: the build job could have written it.
+          package-manager-cache: false
 
       # Trusted publishing needs npm 11.5.1 or later; Node 22.18.0 ships npm 10.
       - name: Install npm
