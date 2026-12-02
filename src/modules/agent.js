@@ -173,12 +173,19 @@ function validateInsightsParameters(parameters, requiredFields) {
       value = isPlainObject(value) ? value[key] : undefined;
     });
 
-    // TODO: Check if whitespace-only strings are allowed / meaningful to pass to server
-    const isValid = type === 'object'
-      ? isPlainObject(value)
-      : typeof value === 'string' && value !== '';
+    switch (type) {
+      case 'object':
+        return !isPlainObject(value);
+      case 'string': {
+        // TODO: Check if whitespace-only strings are allowed / meaningful to pass to server
+        const isValidString = typeof value === 'string' && value !== '';
 
-    return !isValid;
+        return !isValidString;
+      }
+      default:
+        // eslint-disable-next-line valid-typeof
+        return typeof value !== type;
+    }
   });
 
   if (invalidField) {
