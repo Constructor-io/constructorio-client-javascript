@@ -77,7 +77,7 @@ jobs:
 
           # npm must not be ahead of the tags. A failed lookup is an error: the package is already on npm
           if ! NPM_LATEST=$(npm view "$PACKAGE_NAME" version); then
-            echo "::error::Could not read the latest version of $PACKAGE_NAME from npm."
+            echo "::error::Could not read the latest version of $PACKAGE_NAME from npm. If the registry is down or rate-limiting, nothing was released: run Publish again later."
             exit 1
           fi
           # sort -V below only handles plain X.Y.Z
@@ -288,7 +288,6 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install an npm with Trusted Publishing
-        # Trusted Publishing needs npm 11.5.1 or later
         run: npm install -g npm@11 && npm --version
 
       - name: Download the build
