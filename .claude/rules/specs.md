@@ -13,7 +13,7 @@ The specs are integration tests: almost every test sends a real request to the l
 - **One block:** `npx mocha spec/src/modules/<module>.js --retries 3 --grep "<title>"`. Retries exist only in the npm scripts, so pass them yourself. The default timeout is 5,000 ms.
 - **A run you expect to fail:** the same command without `--retries`. Each retry of a failing test waits out the timeout again, so six failing tests with three retries take two minutes to say what one pass says in thirty seconds.
 - **Each test gets a fresh jsdom**, sets `global.CLIENT_VERSION = 'cio-mocha'` so the `c` parameter is fixed, and passes `fetch: sinon.spy(fetch)` to the client so the request can be read back.
-- **With `BUNDLED=true`** the same specs run against the bundle. Do not start those runs in the working tree: they rebuild the committed `dist/`.
+- **With `BUNDLED=true`** the same specs run against the bundle in `dist/`, which `npm run bundle` builds. `dist/` is not committed.
 - **Keys** come from `.env`; see the Tests section of `AGENTS.md`. Specs also depend on fixtures that already exist in the test index (pods, items, redirects). A spec cannot create a fixture.
 
 ## Reading the request back
