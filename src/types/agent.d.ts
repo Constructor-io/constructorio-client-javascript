@@ -309,8 +309,9 @@ export interface AgentInsightsItemResultsContent {
   };
   /** Only for query_refinement */
   listing?: {
-    // Unable to type as AgentInsightsListingPageContext because the TypeScript type uses camelCase keys,
-    // whereas the API returns in snake_case keys.
+    // Not typed as AgentInsightsListingPageContext, because that is the request type.
+    // Its keys are camelCase (pageType, searchTerm), and the SDK converts them to snake_case before sending.
+    // This page_context comes from the API response, so its keys are snake_case (page_type).
     page_context: Record<string, any>;
     added: AgentInsightsFilterExpression[];
     removed: AgentInsightsFilterExpression[];
