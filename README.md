@@ -43,7 +43,7 @@ After instantiating an instance of the client, seven modules will be exposed as 
 
 - [`agent`](https://constructor-io.github.io/constructorio-client-javascript/module-agent.html) retrieves AI Shopping Agent (ASA) results as a stream.
   - `getAgentResultsStream` streams results from the legacy ASA endpoint.
-  - The Agent Insights methods call the Agent Insights API, one method per mode. By default each resolves to a `ReadableStream` of `{ event, data }` objects. The event names are listed in `Agent.InsightsEventTypes`. Pass `{ stream: false }` as the second argument to get one JSON response instead.
+  - The Agent Insights methods call the Agent Insights API, one method per mode. By default each resolves to a `ReadableStream` of `{ event, data }` objects. The event names are listed in `Agent.InsightsEventTypes`. Set `stream: false` in the parameters to get one JSON response instead.
     - `getChatInsights` holds one turn of a conversation with the shopping agent.
     - `getSearchInsights` retrieves the AI overview shown above search results.
     - `getQnaInsights` answers a shopper's question about one product.
@@ -58,9 +58,9 @@ After instantiating an instance of the client, seven modules will be exposed as 
 
 2. `agent.getAgentResultsStream` receives results through the browser `EventSource` interface. React Native does not include `EventSource`. If you use it in React Native, add an `EventSource` polyfill.
 
-3. The Agent Insights methods (eg. `getChatInsights`) send requests with the client's `fetch`. Streaming also needs `ReadableStream`, `TextDecoder` and a response body that can be read as a stream (`response.body.getReader()`). If your environment's `fetch` can't stream response bodies (eg. React Native's default `fetch`), pass `{ stream: false }`, or supply a streaming-capable `fetch` in the client options.
+3. The Agent Insights methods (eg. `getChatInsights`) send requests with the client's `fetch`. Streaming also needs `ReadableStream`, `TextDecoder` and a response body that can be read as a stream (`response.body.getReader()`). If your environment's `fetch` can't stream response bodies (eg. React Native's default `fetch`), set `stream: false` in the parameters, or supply a streaming-capable `fetch` in the client options.
 
-4. For Agent Insights, `networkParameters.timeout` limits the whole request when `stream: false`. When streaming, it limits only the time until the first event arrives.
+4. For Agent Insights, `networkParameters.timeout` limits the whole request when `stream` is `false`. When streaming, it limits only the time until the first event arrives.
 
 ### Dispatched events
 

@@ -547,8 +547,8 @@ function createInsightsEventStream(response, controller, timeoutId, methodName) 
  * @param {string} request.path - Endpoint path on the Agent Insights service
  * @param {object[]} request.requiredFields - { path, type } entries checked in order by validateInsightsParameters,
  *   which reports the first failing field.
- * @param {object} request.parameters - The public method's `parameters` argument
- * @param {object} [request.options] - The public method's `options` argument
+ * @param {object} request.parameters - The public method's `parameters` argument.
+ *   `parameters.stream` picks a stream of events or one JSON response (default true)
  * @param {object} [request.networkParameters] - The public method's `networkParameters` argument
  * @param {object} request.clientOptions - The client options (the Agent instance's `this.options`)
  * @returns {Promise<object|ReadableStream>} The JSON response, or a ReadableStream of events when streaming
@@ -559,7 +559,6 @@ function getInsights(request) {
     path,
     requiredFields,
     parameters,
-    options,
     networkParameters,
     clientOptions,
   } = request;
@@ -571,7 +570,7 @@ function getInsights(request) {
   }
 
   const { fetch } = clientOptions;
-  const stream = !(options && options.stream === false);
+  const stream = parameters.stream !== false;
   const requestUrl = createInsightsUrl(path, parameters, clientOptions);
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
 
@@ -633,7 +632,7 @@ function getInsights(request) {
  *
  * - getAgentResultsStream streams results from the legacy agent endpoint through EventSource
  * - The get*Insights methods call the Agent Insights API through fetch, one method per mode. Each returns
- *   a stream of events by default, or one JSON response when `stream` is false
+ *   a stream of events by default, or one JSON response when `parameters.stream` is false
  *   - getChatInsights: conversational shopping agent
  *   - getSearchInsights: search bar AI overview
  *   - getQnaInsights: answers to a question about one product
@@ -785,8 +784,7 @@ class Agent {
    * @param {object} [parameters.fmtOptions] - Options to format different aspects of the response
    * @param {object} [parameters.qsParam] - Extra parameters forwarded to the request.
    *  Must not override keys managed by pageContext.filters
-   * @param {object} [options] - Additional options for the response
-   * @param {boolean} [options.stream=true] - Stream the reply as events. Set to false for a single JSON response
+   * @param {boolean} [parameters.stream=true] - Stream the reply as events. Set to false for a single JSON response
    * @param {object} [networkParameters] - Parameters relevant to the network request
    * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
    * @returns {Promise} Resolves to a ReadableStream of events when streaming, or the JSON response otherwise
@@ -799,7 +797,7 @@ class Agent {
    * const reader = readableStream.getReader();
    * const { value, done } = await reader.read();
    */
-  getChatInsights(parameters, options = {}, networkParameters = {}) {
+  getChatInsights(parameters, networkParameters = {}) {
     const chatInsightsRequiredFields = [
       { path: 'domain', type: 'string' },
       { path: 'shopperInput', type: 'string' },
@@ -812,7 +810,6 @@ class Agent {
       path: '/v1/agent_insights/chat',
       requiredFields: chatInsightsRequiredFields,
       parameters,
-      options,
       networkParameters,
       clientOptions: this.options,
     });
@@ -847,8 +844,7 @@ class Agent {
    * @param {object} [parameters.fmtOptions] - Options to format different aspects of the response
    * @param {object} [parameters.qsParam] - Extra parameters forwarded to the request.
    *  Must not override keys managed by pageContext.filters
-   * @param {object} [options] - Additional options for the response
-   * @param {boolean} [options.stream=true] - Stream the overview as events. Set to false for a single JSON response
+   * @param {boolean} [parameters.stream=true] - Stream the overview as events. Set to false for a single JSON response
    * @param {object} [networkParameters] - Parameters relevant to the network request
    * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
    * @returns {Promise} Resolves to a ReadableStream of events when streaming, or the JSON response otherwise
@@ -860,7 +856,7 @@ class Agent {
    * const reader = readableStream.getReader();
    * const { value, done } = await reader.read();
    */
-  getSearchInsights(parameters, options = {}, networkParameters = {}) {
+  getSearchInsights(parameters, networkParameters = {}) {
     const searchInsightsRequiredFields = [
       { path: 'shopperInput', type: 'string' },
       { path: 'pageContext', type: 'object' },
@@ -872,7 +868,6 @@ class Agent {
       path: '/v1/agent_insights/search',
       requiredFields: searchInsightsRequiredFields,
       parameters,
-      options,
       networkParameters,
       clientOptions: this.options,
     });
@@ -913,8 +908,7 @@ class Agent {
    * @param {object} [parameters.fmtOptions] - Options to format different aspects of the response
    * @param {object} [parameters.qsParam] - Extra parameters forwarded to the request.
    *  Must not override keys managed by pageContext.filters
-   * @param {object} [options] - Additional options for the response
-   * @param {boolean} [options.stream=true] - Stream the answer as events. Set to false for a single JSON response
+   * @param {boolean} [parameters.stream=true] - Stream the answer as events. Set to false for a single JSON response
    * @param {object} [networkParameters] - Parameters relevant to the network request
    * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
    * @returns {Promise} Resolves to a ReadableStream of events when streaming, or the JSON response otherwise
@@ -926,7 +920,7 @@ class Agent {
    * const reader = readableStream.getReader();
    * const { value, done } = await reader.read();
    */
-  getQnaInsights(parameters, options = {}, networkParameters = {}) {
+  getQnaInsights(parameters, networkParameters = {}) {
     const qnaInsightsRequiredFields = [
       { path: 'shopperInput', type: 'string' },
       { path: 'pageContext', type: 'object' },
@@ -939,7 +933,6 @@ class Agent {
       path: '/v1/agent_insights/qna',
       requiredFields: qnaInsightsRequiredFields,
       parameters,
-      options,
       networkParameters,
       clientOptions: this.options,
     });
@@ -959,8 +952,7 @@ class Agent {
    * @param {string} parameters.pageContext.itemId - The product identifier to suggest questions for
    * @param {number} [parameters.numQuestions] - The maximum number of questions to return.
    *  Defaults to the number configured for the index key
-   * @param {object} [options] - Additional options for the response
-   * @param {boolean} [options.stream=true] - Stream the questions as events. Set to false for a single JSON response
+   * @param {boolean} [parameters.stream=true] - Stream the questions as events. Set to false for a single JSON response
    * @param {object} [networkParameters] - Parameters relevant to the network request
    * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
    * @returns {Promise} Resolves to a ReadableStream of events when streaming, or the JSON response otherwise
@@ -968,10 +960,11 @@ class Agent {
    * const response = await constructorio.agent.getQnaZeroStateInsights({
    *     pageContext: { pageType: 'pdp', itemId: 'jacket-123' },
    *     numQuestions: 4,
-   * }, { stream: false });
+   *     stream: false,
+   * });
    * const questions = response.follow_up_refinement?.options || [];
    */
-  getQnaZeroStateInsights(parameters, options = {}, networkParameters = {}) {
+  getQnaZeroStateInsights(parameters, networkParameters = {}) {
     const qnaZeroStateInsightsRequiredFields = [
       { path: 'pageContext', type: 'object' },
       { path: 'pageContext.pageType', type: 'string' },
@@ -983,7 +976,6 @@ class Agent {
       path: '/v1/agent_insights/qna/zero_state',
       requiredFields: qnaZeroStateInsightsRequiredFields,
       parameters,
-      options,
       networkParameters,
       clientOptions: this.options,
     });
@@ -1019,8 +1011,7 @@ class Agent {
    * @param {object} [parameters.fmtOptions] - Options to format different aspects of the response
    * @param {object} [parameters.qsParam] - Extra parameters forwarded to the request.
    *  Must not override keys managed by pageContext.filters
-   * @param {object} [options] - Additional options for the response
-   * @param {boolean} [options.stream=true] - Stream the recommendations as events. Set to false for a single
+   * @param {boolean} [parameters.stream=true] - Stream the recommendations as events. Set to false for a single
    *  JSON response
    * @param {object} [networkParameters] - Parameters relevant to the network request
    * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
@@ -1033,7 +1024,7 @@ class Agent {
    * const reader = readableStream.getReader();
    * const { value, done } = await reader.read();
    */
-  getRecommendationsInsights(parameters, options = {}, networkParameters = {}) {
+  getRecommendationsInsights(parameters, networkParameters = {}) {
     const recommendationsInsightsRequiredFields = [
       { path: 'strategy', type: 'string' },
       { path: 'pageContext', type: 'object' },
@@ -1046,7 +1037,6 @@ class Agent {
       path: '/v1/agent_insights/recommendations',
       requiredFields: recommendationsInsightsRequiredFields,
       parameters,
-      options,
       networkParameters,
       clientOptions: this.options,
     });
@@ -1079,8 +1069,7 @@ class Agent {
    * @param {object} [parameters.fmtOptions] - Options to format different aspects of the response
    * @param {object} [parameters.qsParam] - Extra parameters forwarded to the request.
    *  Must not override keys managed by pageContext.filters
-   * @param {object} [options] - Additional options for the response
-   * @param {boolean} [options.stream=true] - Stream the refinements as events. Set to false for a single
+   * @param {boolean} [parameters.stream=true] - Stream the refinements as events. Set to false for a single
    *  JSON response
    * @param {object} [networkParameters] - Parameters relevant to the network request
    * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
@@ -1093,7 +1082,7 @@ class Agent {
    * const reader = readableStream.getReader();
    * const { value, done } = await reader.read();
    */
-  getQueryRefinementInsights(parameters, options = {}, networkParameters = {}) {
+  getQueryRefinementInsights(parameters, networkParameters = {}) {
     const queryRefinementInsightsRequiredFields = [
       { path: 'pageContext', type: 'object' },
       { path: 'pageContext.pageType', type: 'string' },
@@ -1104,7 +1093,6 @@ class Agent {
       path: '/v1/agent_insights/query_refinement',
       requiredFields: queryRefinementInsightsRequiredFields,
       parameters,
-      options,
       networkParameters,
       clientOptions: this.options,
     });

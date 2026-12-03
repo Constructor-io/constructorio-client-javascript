@@ -56,6 +56,8 @@ export interface IAgentInsightsBaseParameters<TPageContext> {
   numResultsPerEvent?: number;
   qsParam?: Record<string, any>;
   fmtOptions?: FmtOptions;
+  /** Stream the reply as events (default). Set to false for a single JSON response */
+  stream?: boolean;
 }
 
 /** Parameters for agent.getChatInsights */
@@ -88,6 +90,8 @@ export interface IAgentInsightsQnaParameters
 export interface IAgentInsightsQnaZeroStateParameters {
   pageContext: AgentInsightsItemPageContext;
   numQuestions?: number;
+  /** Stream the questions as events (default). Set to false for a single JSON response */
+  stream?: boolean;
 }
 
 /** Parameters for agent.getRecommendationsInsights */
@@ -231,119 +235,35 @@ declare class Agent {
     parameters?: IAgentParameters,
   ): ReadableStream;
 
-  getChatInsights(
-    parameters: IAgentInsightsChatParameters,
-    options?: { stream?: true },
+  getChatInsights<TParameters extends IAgentInsightsChatParameters>(
+    parameters: TParameters,
     networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent>>;
+  ): Promise<AgentInsightsResult<TParameters>>;
 
-  getChatInsights(
-    parameters: IAgentInsightsChatParameters,
-    options: { stream: false },
+  getSearchInsights<TParameters extends IAgentInsightsSearchParameters>(
+    parameters: TParameters,
     networkParameters?: NetworkParameters,
-  ): Promise<AgentInsightsResponse>;
+  ): Promise<AgentInsightsResult<TParameters>>;
 
-  /** For user who wants to assign the value of `stream` at runtime */
-  getChatInsights(
-    parameters: IAgentInsightsChatParameters,
-    options?: { stream?: boolean },
+  getQnaInsights<TParameters extends IAgentInsightsQnaParameters>(
+    parameters: TParameters,
     networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>;
+  ): Promise<AgentInsightsResult<TParameters>>;
 
-  getSearchInsights(
-    parameters: IAgentInsightsSearchParameters,
-    options?: { stream?: true },
+  getQnaZeroStateInsights<TParameters extends IAgentInsightsQnaZeroStateParameters>(
+    parameters: TParameters,
     networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent>>;
+  ): Promise<AgentInsightsResult<TParameters>>;
 
-  getSearchInsights(
-    parameters: IAgentInsightsSearchParameters,
-    options: { stream: false },
+  getRecommendationsInsights<TParameters extends IAgentInsightsRecommendationsParameters>(
+    parameters: TParameters,
     networkParameters?: NetworkParameters,
-  ): Promise<AgentInsightsResponse>;
+  ): Promise<AgentInsightsResult<TParameters>>;
 
-  /** For user who wants to assign the value of `stream` at runtime */
-  getSearchInsights(
-    parameters: IAgentInsightsSearchParameters,
-    options?: { stream?: boolean },
+  getQueryRefinementInsights<TParameters extends IAgentInsightsQueryRefinementParameters>(
+    parameters: TParameters,
     networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>;
-
-  getQnaInsights(
-    parameters: IAgentInsightsQnaParameters,
-    options?: { stream?: true },
-    networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent>>;
-
-  getQnaInsights(
-    parameters: IAgentInsightsQnaParameters,
-    options: { stream: false },
-    networkParameters?: NetworkParameters,
-  ): Promise<AgentInsightsResponse>;
-
-  /** For user who wants to assign the value of `stream` at runtime */
-  getQnaInsights(
-    parameters: IAgentInsightsQnaParameters,
-    options?: { stream?: boolean },
-    networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>;
-
-  getQnaZeroStateInsights(
-    parameters: IAgentInsightsQnaZeroStateParameters,
-    options?: { stream?: true },
-    networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent>>;
-
-  getQnaZeroStateInsights(
-    parameters: IAgentInsightsQnaZeroStateParameters,
-    options: { stream: false },
-    networkParameters?: NetworkParameters,
-  ): Promise<AgentInsightsResponse>;
-
-  /** For user who wants to assign the value of `stream` at runtime */
-  getQnaZeroStateInsights(
-    parameters: IAgentInsightsQnaZeroStateParameters,
-    options?: { stream?: boolean },
-    networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>;
-
-  getRecommendationsInsights(
-    parameters: IAgentInsightsRecommendationsParameters,
-    options?: { stream?: true },
-    networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent>>;
-
-  getRecommendationsInsights(
-    parameters: IAgentInsightsRecommendationsParameters,
-    options: { stream: false },
-    networkParameters?: NetworkParameters,
-  ): Promise<AgentInsightsResponse>;
-
-  /** For user who wants to assign the value of `stream` at runtime */
-  getRecommendationsInsights(
-    parameters: IAgentInsightsRecommendationsParameters,
-    options?: { stream?: boolean },
-    networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>;
-
-  getQueryRefinementInsights(
-    parameters: IAgentInsightsQueryRefinementParameters,
-    options?: { stream?: true },
-    networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent>>;
-
-  getQueryRefinementInsights(
-    parameters: IAgentInsightsQueryRefinementParameters,
-    options: { stream: false },
-    networkParameters?: NetworkParameters,
-  ): Promise<AgentInsightsResponse>;
-
-  /** For user who wants to assign the value of `stream` at runtime  */
-  getQueryRefinementInsights(
-    parameters: IAgentInsightsQueryRefinementParameters,
-    options?: { stream?: boolean },
-    networkParameters?: NetworkParameters,
-  ): Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>;
+  ): Promise<AgentInsightsResult<TParameters>>;
 }
 
 /* ---------- Agent Insights: JSON Response ---------- */
@@ -494,3 +414,15 @@ export interface AgentInsightsServerErrorData extends AgentInsightsEventBaseData
 export type AgentInsightsPingData = Record<string, any>;
 
 export type AgentInsightsEndData = AgentInsightsEventBaseData;
+
+/**
+ * Result of a get*Insights method, response type based on the `stream` value in its parameters:
+ * - true: a stream of events (default)
+ * - false: one JSON response
+ * - a boolean only known at runtime: either of the two
+ */
+export type AgentInsightsResult<TParameters> =
+  TParameters extends { stream: false } ? AgentInsightsResponse
+    : TParameters extends { stream: true } ? ReadableStream<AgentInsightsEvent>
+      : TParameters extends { stream: boolean } ? ReadableStream<AgentInsightsEvent> | AgentInsightsResponse
+        : ReadableStream<AgentInsightsEvent>;

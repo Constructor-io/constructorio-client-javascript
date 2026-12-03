@@ -171,8 +171,7 @@ expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
 
 expectType<Promise<AgentInsightsResponse>>(
   agent.getChatInsights(
-    { shopperInput: 'x', domain: 'shopping', pageContext: { pageType: 'home' } },
-    { stream: false },
+    { shopperInput: 'x', domain: 'shopping', pageContext: { pageType: 'home' }, stream: false },
   ),
 );
 
@@ -194,8 +193,7 @@ expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
 
 expectType<Promise<AgentInsightsResponse>>(
   agent.getSearchInsights(
-    { shopperInput: 'x', pageContext: { pageType: 'home' } },
-    { stream: false },
+    { shopperInput: 'x', pageContext: { pageType: 'home' }, stream: false },
   ),
 );
 
@@ -218,8 +216,7 @@ expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
 
 expectType<Promise<AgentInsightsResponse>>(
   agent.getQnaInsights(
-    { shopperInput: 'x', pageContext: { pageType: 'pdp', itemId: '12345' } },
-    { stream: false },
+    { shopperInput: 'x', pageContext: { pageType: 'pdp', itemId: '12345' }, stream: false },
   ),
 );
 
@@ -241,8 +238,7 @@ expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
 
 expectType<Promise<AgentInsightsResponse>>(
   agent.getQnaZeroStateInsights(
-    { pageContext: { pageType: 'pdp', itemId: '12345' } },
-    { stream: false },
+    { pageContext: { pageType: 'pdp', itemId: '12345' }, stream: false },
   ),
 );
 
@@ -273,8 +269,7 @@ expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
 
 expectType<Promise<AgentInsightsResponse>>(
   agent.getRecommendationsInsights(
-    { strategy: 'similar-items', pageContext: { pageType: 'pdp', itemId: '12345' } },
-    { stream: false },
+    { strategy: 'similar-items', pageContext: { pageType: 'pdp', itemId: '12345' }, stream: false },
   ),
 );
 
@@ -306,8 +301,7 @@ expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
 
 expectType<Promise<AgentInsightsResponse>>(
   agent.getQueryRefinementInsights(
-    { pageContext: { pageType: 'plp', searchTerm: 'jackets' } },
-    { stream: false },
+    { pageContext: { pageType: 'plp', searchTerm: 'jackets' }, stream: false },
   ),
 );
 
@@ -324,3 +318,19 @@ if (insightsEvent.event === 'server_error') {
 
 // Only known event names are part of the type
 expectNotAssignable<AgentInsightsEvent>({ event: 'unknown_event', data: { result_id: 'r-1' } });
+
+// A runtime boolean for stream gives either result
+declare const streamAtRuntime: boolean;
+
+expectType<Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>>(
+  agent.getChatInsights({
+    shopperInput: 'x', domain: 'shopping', pageContext: { pageType: 'home' }, stream: streamAtRuntime,
+  }),
+);
+
+// stream: true keeps the stream result
+expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
+  agent.getChatInsights({
+    shopperInput: 'x', domain: 'shopping', pageContext: { pageType: 'home' }, stream: true,
+  }),
+);

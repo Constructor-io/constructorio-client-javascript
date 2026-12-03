@@ -130,16 +130,18 @@ const requiredFieldMessage = ({ path, type }) => `parameters.${path} is a requir
 /**
  * Call getInsights with the test method settings.
  */
-const callGetInsights = (fetch, request = {}) => getInsights({
-  methodName: testMethodName,
-  path: testMethodPath,
-  requiredFields: testMethodRequiredFields,
-  parameters:
-    'parameters' in request ? request.parameters : testMethodParameters,
-  options: request.options,
-  networkParameters: request.networkParameters,
-  clientOptions: createInsightsAgent(fetch, request.clientOptions).options,
-});
+const callGetInsights = (fetch, request = {}) => {
+  const parameters = 'parameters' in request ? request.parameters : testMethodParameters;
+
+  return getInsights({
+    methodName: testMethodName,
+    path: testMethodPath,
+    requiredFields: testMethodRequiredFields,
+    parameters: request.stream === undefined ? parameters : { ...parameters, stream: request.stream },
+    networkParameters: request.networkParameters,
+    clientOptions: createInsightsAgent(fetch, request.clientOptions).options,
+  });
+};
 
 function describeGetInsights() {
   const readEvents = async (steps, fetchOptions) => readAll(await callGetInsights(mockSseFetch(steps, fetchOptions)));
@@ -197,7 +199,7 @@ function describeGetInsights() {
 
       await callGetInsights(fetchSpy, {
         parameters: { ...testMethodParameters, shopperInput: ' ' },
-        options: { stream: false },
+        stream: false,
       });
 
       expect(fetchSpy).to.have.been.calledOnce;
@@ -212,8 +214,7 @@ function describeGetInsights() {
       methodName: testMethodName,
       path: testMethodPath,
       requiredFields: [field],
-      parameters: { ...testMethodParameters, ...parameters },
-      options: { stream: false },
+      parameters: { ...testMethodParameters, ...parameters, stream: false },
       clientOptions: createInsightsAgent(fetch).options,
     });
 
@@ -252,7 +253,7 @@ function describeGetInsights() {
 
       await callGetInsights(fetchSpy, {
         parameters,
-        options: { stream: false },
+        stream: false,
         clientOptions,
       });
 
@@ -444,7 +445,7 @@ function describeGetInsights() {
     it('should resolve with the parsed JSON response', async () => {
       const response = await callGetInsights(
         mockJsonFetch(insightsExampleResponse),
-        { options: { stream: false } },
+        { stream: false },
       );
 
       expect(response).to.deep.equal(insightsExampleResponse);
@@ -453,7 +454,7 @@ function describeGetInsights() {
     it('should resolve when status is partial', async () => {
       const response = await callGetInsights(
         mockJsonFetch({ ...insightsExampleResponse, status: 'partial' }),
-        { options: { stream: false } },
+        { stream: false },
       );
 
       expect(response).to.have.property('status', 'partial');
@@ -461,7 +462,7 @@ function describeGetInsights() {
   });
 
   describe('Response (EventStream)', () => {
-    it('should default to streaming when options are omitted', async () => {
+    it('should default to streaming when stream is omitted', async () => {
       const fetchSpy = mockSseFetch([frameOf('end')]);
 
       const stream = await callGetInsights(fetchSpy);
@@ -573,9 +574,9 @@ function describeGetInsights() {
     };
 
     [
-      { label: 'stream', options: {} },
-      { label: 'JSON', options: { stream: false } },
-    ].forEach(({ label, options }) => {
+      { label: 'stream', stream: undefined },
+      { label: 'JSON', stream: false },
+    ].forEach(({ label, stream }) => {
       it(`should reject with the server message and status on 400 (${label})`, async () => {
         const fetchSpy = mockJsonFetch(errorBody, {
           status: 400,
@@ -583,7 +584,7 @@ function describeGetInsights() {
         });
 
         const error = await captureRejection(
-          callGetInsights(fetchSpy, { options }),
+          callGetInsights(fetchSpy, { stream }),
         );
 
         expect(error).to.be.an('error');
@@ -601,7 +602,7 @@ function describeGetInsights() {
         });
 
         const error = await captureRejection(
-          callGetInsights(fetchSpy, { options }),
+          callGetInsights(fetchSpy, { stream }),
         );
 
         expect(error.errors).to.deep.equal(errorBody.errors);
@@ -615,7 +616,7 @@ function describeGetInsights() {
         );
 
         const error = await captureRejection(
-          callGetInsights(fetchSpy, { options }),
+          callGetInsights(fetchSpy, { stream }),
         );
 
         expect(error).to.be.an('error');
@@ -640,7 +641,7 @@ function describeGetInsights() {
 
           const error = await captureRejection(
             callGetInsights(mockJsonFetch(body, { status, statusText }), {
-              options,
+              stream,
             }),
           );
 
@@ -787,28 +788,26 @@ function describeGetInsights() {
 
     it('should reject when the per-call timeout is reached (JSON)', () => expect(
       callGetInsights(mockHangingFetch(), {
-        options: { stream: false },
+        stream: false,
         networkParameters: { timeout: 20 },
       }),
     ).to.eventually.be.rejectedWith(abortMessage));
 
     it('should reject when the client-level timeout is reached (JSON)', () => expect(
       callGetInsights(mockHangingFetch(), {
-        options: { stream: false },
+        stream: false,
         clientOptions: { networkParameters: { timeout: 20 } },
       }),
     ).to.eventually.be.rejectedWith(abortMessage));
 
     it('should reject when the response does not arrive within the timeout (stream)', () => expect(
       callGetInsights(mockHangingFetch(), {
-        options: {},
         networkParameters: { timeout: 20 },
       }),
     ).to.eventually.be.rejectedWith(abortMessage));
 
     it('should error the stream when no event arrives within the timeout (stream)', async () => {
       const stream = await callGetInsights(mockSseFetch([], { hang: true }), {
-        options: {},
         networkParameters: { timeout: 20 },
       });
       const { events, error } = await readUntilError(stream);
@@ -819,7 +818,6 @@ function describeGetInsights() {
 
     it('should not abort after the first event even if the stream outlives the timeout (stream)', async () => {
       const stream = await callGetInsights(slowStream(), {
-        options: {},
         networkParameters: { timeout: 30 },
       });
       const events = await readAll(stream);
@@ -1384,7 +1382,7 @@ describe(`ConstructorIO - Agent${bundledDescriptionSuffix}`, () => {
    * Registry of public Agent Insights methods.
    *
    * Each entry runs a wiring suite that only checks what the method passes to getInsights (path,
-   * required fields, options, networkParameters, methodName). Shared behavior is tested once against
+   * required fields, parameters.stream, networkParameters, methodName). Shared behavior is tested once against
    * getInsights, put behavior unique to a method in its own method-specific describe.
    *
    * - name: method on constructorio.agent
@@ -1669,25 +1667,25 @@ describe(`ConstructorIO - Agent${bundledDescriptionSuffix}`, () => {
               agentServiceUrl: undefined,
             }); // falls back to the default URL
 
-            await call(agent, method.testParameters, { stream: false });
+            await call(agent, { ...method.testParameters, stream: false });
 
             expect(fetchSpy).to.have.been.calledOnce;
             expect(getRequestUrl(fetchSpy).split('?')[0]).to.equal(
               `https://agent.cnstrc.com${method.path}`,
             );
+            // stream only picks the response format, it is not sent to the API
+            expect(helpers.extractUrlParamsFromFetch(fetchSpy)).not.to.have.property('stream');
             expect(getRequestInit(fetchSpy).method).to.equal('POST');
             expect(helpers.extractBodyParamsFromFetch(fetchSpy)).to.deep.equal(
               method.expectedBody,
             );
           });
 
-          it('should pass options through (stream: false resolves with JSON)', async () => {
+          it('should pass parameters.stream through (stream: false resolves with JSON)', async () => {
             const fetchSpy = mockJsonFetch(insightsExampleResponse);
             const agent = createInsightsAgent(fetchSpy);
 
-            const response = await call(agent, method.testParameters, {
-              stream: false,
-            });
+            const response = await call(agent, { ...method.testParameters, stream: false });
 
             expect(getRequestHeader(fetchSpy, 'Accept')).to.equal(
               'application/json',
@@ -1701,8 +1699,7 @@ describe(`ConstructorIO - Agent${bundledDescriptionSuffix}`, () => {
             return expect(
               call(
                 agent,
-                method.testParameters,
-                { stream: false },
+                { ...method.testParameters, stream: false },
                 { timeout: 20 },
               ),
             ).to.eventually.be.rejectedWith(/operation was aborted/);
@@ -1728,7 +1725,7 @@ describe(`ConstructorIO - Agent${bundledDescriptionSuffix}`, () => {
         const fetchSpy = mockJsonFetch(insightsExampleResponse);
         const agent = createInsightsAgent(fetchSpy);
 
-        await agent.getChatInsights(insightsChatTestParams, { stream: false });
+        await agent.getChatInsights({ ...insightsChatTestParams, stream: false });
 
         expect(
           helpers.extractBodyParamsFromFetch(fetchSpy).parameters,
@@ -1744,7 +1741,7 @@ describe(`ConstructorIO - Agent${bundledDescriptionSuffix}`, () => {
         const fetchSpy = mockJsonFetch(insightsExampleResponse);
         const agent = createInsightsAgent(fetchSpy);
 
-        await agent.getSearchInsights(insightsSearchTestParams, { stream: false });
+        await agent.getSearchInsights({ ...insightsSearchTestParams, stream: false });
 
         expect(helpers.extractBodyParamsFromFetch(fetchSpy)).not.to.have.property('parameters');
       });
@@ -1755,10 +1752,7 @@ describe(`ConstructorIO - Agent${bundledDescriptionSuffix}`, () => {
         const fetchSpy = mockJsonFetch(insightsExampleResponse);
         const agent = createInsightsAgent(fetchSpy);
 
-        await agent.getQnaZeroStateInsights(
-          { ...insightsQnaZeroStateTestParams, numQuestions: 4 },
-          { stream: false },
-        );
+        await agent.getQnaZeroStateInsights({ ...insightsQnaZeroStateTestParams, numQuestions: 4, stream: false });
 
         expect(
           helpers.extractBodyParamsFromFetch(fetchSpy).parameters,
@@ -1774,10 +1768,11 @@ describe(`ConstructorIO - Agent${bundledDescriptionSuffix}`, () => {
         const fetchSpy = mockJsonFetch(insightsExampleResponse);
         const agent = createInsightsAgent(fetchSpy);
 
-        await agent.getRecommendationsInsights(
-          { ...insightsRecommendationsTestParams, defaultTitle: 'Goes well with' },
-          { stream: false },
-        );
+        await agent.getRecommendationsInsights({
+          ...insightsRecommendationsTestParams,
+          defaultTitle: 'Goes well with',
+          stream: false,
+        });
 
         expect(
           helpers.extractBodyParamsFromFetch(fetchSpy).parameters,
