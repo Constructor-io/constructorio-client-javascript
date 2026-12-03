@@ -269,6 +269,18 @@ function describeGetInsights() {
       );
     });
 
+    it('should send numResultEvents and numResultsPerEvent when they are 0', async () => {
+      const fetchSpy = await sendJsonRequest({
+        ...testMethodParameters,
+        numResultEvents: 0,
+        numResultsPerEvent: 0,
+      });
+      const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
+      expect(requestedUrlParams).to.have.property('num_result_events', '0');
+      expect(requestedUrlParams).to.have.property('num_results_per_event', '0');
+    });
+
     it('should send the request to a custom agentServiceUrl', async () => {
       const fetchSpy = await sendJsonRequest(testMethodParameters, {
         agentServiceUrl: 'https://agent.example.com',
@@ -561,7 +573,7 @@ function describeGetInsights() {
         expect(error.trace_id).to.equal(errorBody.trace_id);
       });
 
-      it(`should reject when the error body is not JSON (${label})`, async () => {
+      it(`should keep the HTTP status when the error body is not JSON (${label})`, async () => {
         const fetchSpy = mockTextFetch(
           '<html><body>Bad Gateway</body></html>',
           { status: 502, statusText: 'Bad Gateway' },
@@ -571,7 +583,12 @@ function describeGetInsights() {
           callGetInsights(fetchSpy, { options }),
         );
 
-        expect(error).to.be.an.instanceOf(SyntaxError);
+        expect(error).to.be.an('error');
+        expect(error.message).to.equal('Bad Gateway');
+        expect(error.status).to.equal(502);
+        expect(error.statusText).to.equal('Bad Gateway');
+        expect(error).to.have.property('headers');
+        expect(error).to.have.property('url');
       });
 
       [

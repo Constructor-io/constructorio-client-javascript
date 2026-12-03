@@ -310,3 +310,17 @@ expectType<Promise<AgentInsightsResponse>>(
     { stream: false },
   ),
 );
+
+// Narrowing by event name gives the declared data type, not `any`
+declare const insightsEvent: AgentInsightsEvent;
+
+if (insightsEvent.event === 'message') {
+  expectType<string>(insightsEvent.data.text);
+}
+
+if (insightsEvent.event === 'server_error') {
+  expectType<number>(insightsEvent.data.status_code);
+}
+
+// Only known event names are part of the type
+expectNotAssignable<AgentInsightsEvent>({ event: 'unknown_event', data: { result_id: 'r-1' } });

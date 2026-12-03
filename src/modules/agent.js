@@ -246,11 +246,11 @@ function createInsightsUrl(path, parameters, options) {
     queryParams.guard = guard;
   }
 
-  if (numResultEvents) {
+  if (!isNil(numResultEvents)) {
     queryParams.num_result_events = numResultEvents;
   }
 
-  if (numResultsPerEvent) {
+  if (!isNil(numResultsPerEvent)) {
     queryParams.num_results_per_event = numResultsPerEvent;
   }
 
@@ -348,6 +348,16 @@ function throwInsightsHttpError(response) {
     }
 
     return throwHttpErrorFromResponse(error, response);
+  }, () => {
+    // When the body is not JSON.
+    const error = new Error(response.statusText);
+
+    error.status = response.status;
+    error.statusText = response.statusText;
+    error.url = response.url;
+    error.headers = response.headers;
+
+    throw error;
   });
 }
 
@@ -640,6 +650,10 @@ class Agent {
     this.options = options || {};
   }
 
+  /**
+   * @deprecated Event names of the legacy getAgentResultsStream.
+   *  Use Agent.InsightsEventTypes with getChatInsights instead.
+   */
   static EventTypes = {
     START: 'start', // Denotes the start of the stream
     GROUP: 'group', // Represents a semantic grouping of search results, optionally having textual explanation
@@ -658,6 +672,7 @@ class Agent {
   /**
    * Retrieve agent results from EventStream
    *
+   * @deprecated Use getChatInsights instead.
    * @function getAgentResultsStream
    * @description Retrieve a stream of agent results from Constructor.io API
    * @param {string} intent - Intent to use to perform an intent based recommendations

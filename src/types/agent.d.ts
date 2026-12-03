@@ -215,12 +215,17 @@ export interface AgentInsightsEventTypes {
 declare class Agent {
   constructor(options: ConstructorClientOptions);
 
+  /**
+   * @deprecated Event names of the legacy getAgentResultsStream.
+   *  Use Agent.InsightsEventTypes with getChatInsights instead.
+   */
   static EventTypes: AgentEventTypes;
 
   static InsightsEventTypes: AgentInsightsEventTypes;
 
   options: ConstructorClientOptions;
 
+  /** @deprecated Use getChatInsights instead */
   getAgentResultsStream(
     intent: string,
     parameters?: IAgentParameters,
@@ -422,9 +427,6 @@ export interface AgentInsightsRecipe {
 
 /**
  * Known stream events.
- *
- * In a case where an unknown event type is received,
- * it should be handled gracefully rather than assuming it will never occur.
  */
 export type AgentInsightsEvent =
   | { event: 'start'; data: AgentInsightsStartData }
@@ -437,8 +439,7 @@ export type AgentInsightsEvent =
   | { event: 'recipe_instructions'; data: AgentInsightsRecipeInstructionsData }
   | { event: 'ping'; data: AgentInsightsPingData }
   | { event: 'server_error'; data: AgentInsightsServerErrorData }
-  | { event: 'end'; data: AgentInsightsEndData }
-  | { event: string; data: Record<string, any> }; // future/unknown events
+  | { event: 'end'; data: AgentInsightsEndData };
 
 /** Fields shared by every event's data. The event name is on the event itself, not inside data */
 export interface AgentInsightsEventBaseData extends Record<string, any> {
