@@ -546,7 +546,7 @@ function createInsightsEventStream(response, controller, timeoutId, methodName) 
  * @param {string} request.methodName - Public method name, used in error messages
  * @param {string} request.path - Endpoint path on the Agent Insights service
  * @param {object[]} request.requiredFields - { path, type } entries checked in order by validateInsightsParameters,
- *   which reports the first failing field. `type` is 'string' (non-empty string) or 'object' (plain object)
+ *   which reports the first failing field.
  * @param {object} request.parameters - The public method's `parameters` argument
  * @param {object} [request.options] - The public method's `options` argument
  * @param {object} [request.networkParameters] - The public method's `networkParameters` argument

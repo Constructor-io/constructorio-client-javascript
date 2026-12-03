@@ -206,6 +206,41 @@ function describeGetInsights() {
         ' ',
       );
     });
+
+    // Check a field whose type is neither 'string' nor 'object' with typeof
+    const callWithRequiredField = (fetch, field, parameters) => getInsights({
+      methodName: testMethodName,
+      path: testMethodPath,
+      requiredFields: [field],
+      parameters: { ...testMethodParameters, ...parameters },
+      options: { stream: false },
+      clientOptions: createInsightsAgent(fetch).options,
+    });
+
+    [
+      [{ path: 'numberField', type: 'number' }, 0],
+      [{ path: 'booleanField', type: 'boolean' }, false],
+      [{ path: 'nested.numberField', type: 'number' }, 5],
+    ].forEach(([field, validValue]) => {
+      it(`should accept ${field.path} of type ${field.type}`, async () => {
+        const fetchSpy = mockJsonFetch(insightsExampleResponse);
+
+        await callWithRequiredField(fetchSpy, field, setAtPath({}, field.path, validValue));
+
+        expect(fetchSpy).to.have.been.calledOnce;
+      });
+    });
+
+    [
+      [{ path: 'numberField', type: 'number' }, 'a string', '3'],
+      [{ path: 'numberField', type: 'number' }, 'missing', undefined],
+      [{ path: 'booleanField', type: 'boolean' }, 'a string', 'false'],
+      [{ path: 'booleanField', type: 'boolean' }, 'null', null],
+    ].forEach(([field, label, invalidValue]) => {
+      it(`should reject ${field.path} of type ${field.type} that is ${label}`, () => expect(
+        callWithRequiredField(sinon.spy(), field, { [field.path]: invalidValue }),
+      ).to.eventually.be.rejectedWith(requiredFieldMessage(field)));
+    });
   });
 
   describe('Request', () => {
