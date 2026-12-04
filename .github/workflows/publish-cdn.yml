@@ -45,8 +45,19 @@ jobs:
           cp dist/esm/constructorio-client-javascript-$VERSION.esm.js s3_dist/$VERSION.esm.js
           cp dist/esm/constructorio-client-javascript-$VERSION.esm.js s3_dist/latest.esm.js
 
-          # Sync to S3 with appropriate caching and permissions
-          aws s3 sync s3_dist s3://constructor-frontend-prod/sdk/client-javascript --cache-control 'public, max-age=31536000, immutable' --acl 'public-read'
+          # Sync versioned files to S3. Their contents never change under a given
+          # name, so they can be cached immutably for a year.
+          aws s3 sync s3_dist s3://constructor-frontend-prod/sdk/client-javascript \
+            --exclude 'latest.js' --exclude 'latest.esm.js' \
+            --cache-control 'public, max-age=31536000, immutable' --acl 'public-read'
+
+          # The "latest" pointers roll to new content on every release, so they must
+          # NOT be immutable. A short max-age bounds how long a bad publish can linger
+          # in browser/CDN caches (previously inherited the 1-year immutable header).
+          aws s3 cp s3_dist/latest.js s3://constructor-frontend-prod/sdk/client-javascript/latest.js \
+            --cache-control 'public, max-age=3600' --acl 'public-read'
+          aws s3 cp s3_dist/latest.esm.js s3://constructor-frontend-prod/sdk/client-javascript/latest.esm.js \
+            --cache-control 'public, max-age=3600' --acl 'public-read'
 
       - name: Notify Slack about new publish to CDN
         uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
