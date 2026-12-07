@@ -112,6 +112,18 @@ function applyParamsAsString(parameters, options) {
 // exactly one of `searchTerm` or the `filterName` + `filterValue` pair.
 // Returns an error message when it is invalid, otherwise null
 function getRelatedClickOriginError({ searchTerm, filterName, filterValue }) {
+  if (!helpers.isNil(searchTerm) && typeof searchTerm !== 'string') {
+    return 'searchTerm must be of type string';
+  }
+
+  if (!helpers.isNil(filterName) && typeof filterName !== 'string') {
+    return 'filterName must be of type string';
+  }
+
+  if (!helpers.isNil(filterValue) && typeof filterValue !== 'string') {
+    return 'filterValue must be of type string';
+  }
+
   if (!filterName !== !filterValue) {
     return 'filterName and filterValue must be provided together';
   }
