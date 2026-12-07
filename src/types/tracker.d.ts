@@ -227,6 +227,39 @@ declare class Tracker {
     networkParameters?: NetworkParameters
   ): true | Error;
 
+  trackRelatedSearchClick(
+    parameters: {
+      relatedSearchTerm: string;
+      section?: string;
+      resultId?: string;
+      resultCount?: number;
+      resultPage?: number;
+      resultOffset?: number;
+      analyticsTags?: Record<string, string>;
+    } & (
+      | { searchTerm: string; filterName?: never; filterValue?: never }
+      | { searchTerm?: never; filterName: string; filterValue: string }
+    ),
+    networkParameters?: NetworkParameters
+  ): true | Error;
+
+  trackRelatedBrowseClick(
+    parameters: {
+      relatedFilterName: string;
+      relatedFilterValue: string;
+      section?: string;
+      resultId?: string;
+      resultCount?: number;
+      resultPage?: number;
+      resultOffset?: number;
+      analyticsTags?: Record<string, string>;
+    } & (
+      | { searchTerm: string; filterName?: never; filterValue?: never }
+      | { searchTerm?: never; filterName: string; filterValue: string }
+    ),
+    networkParameters?: NetworkParameters
+  ): true | Error;
+
   trackQuizResultsLoaded(
     parameters: {
       quizId: string;

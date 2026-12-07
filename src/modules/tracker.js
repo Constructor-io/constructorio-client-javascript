@@ -108,6 +108,71 @@ function applyParamsAsString(parameters, options) {
   return helpers.stringify(applyParams(parameters, options));
 }
 
+// Check the origin context of the related search and related browse click events:
+// exactly one of `searchTerm` or the `filterName` + `filterValue` pair.
+// Returns an error message when it is invalid, otherwise null
+function getRelatedClickOriginError({ searchTerm, filterName, filterValue }) {
+  if (!filterName !== !filterValue) {
+    return 'filterName and filterValue must be provided together';
+  }
+
+  if (searchTerm && filterName) {
+    return 'searchTerm cannot be provided together with filterName and filterValue';
+  }
+
+  if (!searchTerm && !filterName) {
+    return 'Either searchTerm or filterName and filterValue is required';
+  }
+
+  return null;
+}
+
+// Build the body fields shared by the related search and related browse click events:
+// the origin context, the result fields and the analytics tags.
+// Expects an origin context already checked by `getRelatedClickOriginError`
+function getRelatedClickBodyParams(parameters) {
+  const {
+    searchTerm,
+    filterName,
+    filterValue,
+    resultId,
+    resultCount,
+    resultPage,
+    resultOffset,
+    analyticsTags,
+  } = parameters;
+  const bodyParams = {};
+
+  if (searchTerm) {
+    bodyParams.search_term = searchTerm;
+  } else {
+    bodyParams.filter_name = filterName;
+    bodyParams.filter_value = filterValue;
+  }
+
+  if (resultId) {
+    bodyParams.result_id = resultId;
+  }
+
+  if (!helpers.isNil(resultCount)) {
+    bodyParams.result_count = resultCount;
+  }
+
+  if (!helpers.isNil(resultPage)) {
+    bodyParams.result_page = resultPage;
+  }
+
+  if (!helpers.isNil(resultOffset)) {
+    bodyParams.result_offset = resultOffset;
+  }
+
+  if (analyticsTags) {
+    bodyParams.analytics_tags = analyticsTags;
+  }
+
+  return bodyParams;
+}
+
 /**
  * Interface to tracking related API calls
  *
@@ -2250,6 +2315,178 @@ class Tracker {
     this.requests.send();
 
     return new Error('A parameters object with an "itemId" property is required.');
+  }
+
+  /**
+   * Send related search click event to API
+   *
+   * @function trackRelatedSearchClick
+   * @param {object} parameters - Additional parameters to be sent with request
+   * @param {string} parameters.relatedSearchTerm - The related search term the user clicked
+   * @param {string} [parameters.searchTerm] - Search term of the search results page the click happened on. Required when the click happened on a search results page. Cannot be used with `filterName` and `filterValue`
+   * @param {string} [parameters.filterName] - Filter name of the browse page the click happened on. Required, with `filterValue`, when the click happened on a browse page. Cannot be used with `searchTerm`
+   * @param {string} [parameters.filterValue] - Filter value of the browse page the click happened on. Required, with `filterName`, when the click happened on a browse page. Cannot be used with `searchTerm`
+   * @param {string} [parameters.section="Products"] - Index section
+   * @param {string} [parameters.resultId] - Result identifier (returned in response from Constructor)
+   * @param {number} [parameters.resultCount] - Total number of results
+   * @param {number} [parameters.resultPage] - Page number of results
+   * @param {number} [parameters.resultOffset] - Current offset of results, used on scrolling sites. Cannot be used with `resultPage`
+   * @param {object} [parameters.analyticsTags] - Pass additional analytics data
+   * @param {object} [networkParameters] - Parameters relevant to the network request
+   * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
+   * @returns {(true|Error)}
+   * @description User clicked a related search link that appeared on a search results page or a browse page.
+   *   Pass either `searchTerm` or `filterName` and `filterValue` to identify that page, never both
+   * @example
+   * constructorio.tracker.trackRelatedSearchClick(
+   *     {
+   *         relatedSearchTerm: 'red shirts',
+   *         searchTerm: 'shirts',
+   *         resultId: '019927c2-f955-4020-8b8d-6b21b93cb5a2',
+   *     },
+   * );
+   */
+  trackRelatedSearchClick(parameters, networkParameters = {}) {
+    if (parameters && typeof parameters === 'object' && !Array.isArray(parameters)) {
+      const {
+        relatedSearchTerm,
+        section = 'Products',
+      } = parameters;
+
+      if (!relatedSearchTerm || typeof relatedSearchTerm !== 'string') {
+        this.requests.send();
+
+        return new Error('relatedSearchTerm is a required parameter of type string');
+      }
+
+      const originError = getRelatedClickOriginError(parameters);
+
+      if (originError) {
+        this.requests.send();
+
+        return new Error(originError);
+      }
+
+      const bodyParams = getRelatedClickBodyParams(parameters);
+
+      bodyParams.related_search_term = relatedSearchTerm;
+
+      const queryParams = {};
+
+      if (section) {
+        queryParams.section = section;
+      }
+
+      const requestPath = `${this.options.serviceUrl}/v2/behavioral_action/related_search_click?`;
+      const requestURL = `${requestPath}${applyParamsAsString(queryParams, this.options)}`;
+      const requestMethod = 'POST';
+      const requestBody = applyParams(bodyParams, { ...this.options, requestMethod });
+
+      this.requests.queue(
+        requestURL,
+        requestMethod,
+        requestBody,
+        networkParameters,
+      );
+      this.requests.send();
+
+      return true;
+    }
+
+    this.requests.send();
+
+    return new Error('parameters are required of type object');
+  }
+
+  /**
+   * Send related browse click event to API
+   *
+   * @function trackRelatedBrowseClick
+   * @param {object} parameters - Additional parameters to be sent with request
+   * @param {string} parameters.relatedFilterName - Filter name of the related browse page the user clicked
+   * @param {string} parameters.relatedFilterValue - Filter value of the related browse page the user clicked
+   * @param {string} [parameters.searchTerm] - Search term of the search results page the click happened on. Required when the click happened on a search results page. Cannot be used with `filterName` and `filterValue`
+   * @param {string} [parameters.filterName] - Filter name of the browse page the click happened on. Required, with `filterValue`, when the click happened on a browse page. Cannot be used with `searchTerm`
+   * @param {string} [parameters.filterValue] - Filter value of the browse page the click happened on. Required, with `filterName`, when the click happened on a browse page. Cannot be used with `searchTerm`
+   * @param {string} [parameters.section="Products"] - Index section
+   * @param {string} [parameters.resultId] - Result identifier (returned in response from Constructor)
+   * @param {number} [parameters.resultCount] - Total number of results
+   * @param {number} [parameters.resultPage] - Page number of results
+   * @param {number} [parameters.resultOffset] - Current offset of results, used on scrolling sites. Cannot be used with `resultPage`
+   * @param {object} [parameters.analyticsTags] - Pass additional analytics data
+   * @param {object} [networkParameters] - Parameters relevant to the network request
+   * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
+   * @returns {(true|Error)}
+   * @description User clicked a related browse page link that appeared on a search results page or a browse page.
+   *   Pass either `searchTerm` or `filterName` and `filterValue` to identify that page, never both
+   * @example
+   * constructorio.tracker.trackRelatedBrowseClick(
+   *     {
+   *         relatedFilterName: 'group_id',
+   *         relatedFilterValue: 'red-shirts',
+   *         filterName: 'group_id',
+   *         filterValue: 'shirts',
+   *     },
+   * );
+   */
+  trackRelatedBrowseClick(parameters, networkParameters = {}) {
+    if (parameters && typeof parameters === 'object' && !Array.isArray(parameters)) {
+      const {
+        relatedFilterName,
+        relatedFilterValue,
+        section = 'Products',
+      } = parameters;
+
+      if (!relatedFilterName || typeof relatedFilterName !== 'string') {
+        this.requests.send();
+
+        return new Error('relatedFilterName is a required parameter of type string');
+      }
+
+      if (!relatedFilterValue || typeof relatedFilterValue !== 'string') {
+        this.requests.send();
+
+        return new Error('relatedFilterValue is a required parameter of type string');
+      }
+
+      const originError = getRelatedClickOriginError(parameters);
+
+      if (originError) {
+        this.requests.send();
+
+        return new Error(originError);
+      }
+
+      const bodyParams = getRelatedClickBodyParams(parameters);
+
+      bodyParams.related_filter_name = relatedFilterName;
+      bodyParams.related_filter_value = relatedFilterValue;
+
+      const queryParams = {};
+
+      if (section) {
+        queryParams.section = section;
+      }
+
+      const requestPath = `${this.options.serviceUrl}/v2/behavioral_action/related_browse_click?`;
+      const requestURL = `${requestPath}${applyParamsAsString(queryParams, this.options)}`;
+      const requestMethod = 'POST';
+      const requestBody = applyParams(bodyParams, { ...this.options, requestMethod });
+
+      this.requests.queue(
+        requestURL,
+        requestMethod,
+        requestBody,
+        networkParameters,
+      );
+      this.requests.send();
+
+      return true;
+    }
+
+    this.requests.send();
+
+    return new Error('parameters are required of type object');
   }
 
   /**
