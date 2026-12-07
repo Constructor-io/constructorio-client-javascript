@@ -8112,6 +8112,815 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
   });
 
+  describe('trackRelatedSearchClick', () => {
+    const searchOriginParameters = {
+      relatedSearchTerm: 'red shirts',
+      searchTerm: 'shirts',
+    };
+    const browseOriginParameters = {
+      relatedSearchTerm: 'red shirts',
+      filterName: 'group_id',
+      filterValue: 'shirts',
+    };
+    const optionalParameters = {
+      section: 'Search Suggestions',
+      resultId: '019927c2-f955-4020-8b8d-6b21b93cb5a2',
+      resultCount: 22,
+      resultPage: 2,
+      analyticsTags: testAnalyticsTag,
+    };
+
+    it('Should respond with a valid response when relatedSearchTerm and searchTerm are provided', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+        const requestQueryParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('key');
+        expect(requestParams).to.have.property('i');
+        expect(requestParams).to.have.property('s');
+        expect(requestParams).to.have.property('c').to.equal(clientVersion);
+        expect(requestParams).to.have.property('_dt');
+        expect(requestParams).to.have.property('related_search_term').to.equal(searchOriginParameters.relatedSearchTerm);
+        expect(requestParams).to.have.property('search_term').to.equal(searchOriginParameters.searchTerm);
+        expect(requestParams).to.not.have.property('filter_name');
+        expect(requestParams).to.not.have.property('filter_value');
+        expect(requestParams).to.not.have.property('result_id');
+        expect(requestParams).to.not.have.property('result_count');
+        expect(requestParams).to.not.have.property('result_page');
+        expect(requestParams).to.not.have.property('result_offset');
+        expect(requestParams).to.not.have.property('analytics_tags');
+        expect(requestParams).to.not.have.property('section');
+        expect(requestQueryParams).to.have.property('section').to.equal('Products');
+        validateOriginReferrer(requestParams);
+
+        // Response
+        expect(responseParams).to.have.property('url').to.contain('/v2/behavioral_action/related_search_click?');
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedSearchClick(searchOriginParameters)).to.equal(true);
+    });
+
+    it('Should respond with a valid response when relatedSearchTerm, filterName and filterValue are provided', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('related_search_term').to.equal(browseOriginParameters.relatedSearchTerm);
+        expect(requestParams).to.have.property('filter_name').to.equal(browseOriginParameters.filterName);
+        expect(requestParams).to.have.property('filter_value').to.equal(browseOriginParameters.filterValue);
+        expect(requestParams).to.not.have.property('search_term');
+
+        // Response
+        expect(responseParams).to.have.property('url').to.contain('/v2/behavioral_action/related_search_click?');
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedSearchClick(browseOriginParameters)).to.equal(true);
+    });
+
+    it('Should send along document_referrer and canonical_url query param', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('canonical_url').to.equal(canonicalUrl);
+        expect(requestParams).to.have.property('document_referrer').to.equal(referrer);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedSearchClick(searchOriginParameters)).to.equal(true);
+    });
+
+    it('Should respond with a valid response when required parameters and segments are provided', (done) => {
+      const segments = ['foo', 'bar'];
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        segments,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('us').to.deep.equal(segments);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedSearchClick(searchOriginParameters)).to.equal(true);
+    });
+
+    it('Should respond with a valid response when required parameters and userId are provided', (done) => {
+      const userId = 'user-id';
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        userId,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('ui').to.equal(userId);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedSearchClick(searchOriginParameters)).to.equal(true);
+    });
+
+    it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
+      const testCells = { foo: 'bar' };
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        testCells,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property(`ef-${Object.keys(testCells)[0]}`).to.equal(Object.values(testCells)[0]);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedSearchClick(searchOriginParameters)).to.equal(true);
+    });
+
+    it('Should respond with a valid response when required and optional parameters are provided', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+        const requestQueryParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestQueryParams).to.have.property('section').to.equal(optionalParameters.section);
+        expect(requestParams).to.have.property('result_id').to.equal(optionalParameters.resultId);
+        expect(requestParams).to.have.property('result_count').to.equal(optionalParameters.resultCount);
+        expect(requestParams).to.have.property('result_page').to.equal(optionalParameters.resultPage);
+        expect(requestParams).to.have.property('analytics_tags').to.deep.equal(optionalParameters.analyticsTags);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedSearchClick({ ...searchOriginParameters, ...optionalParameters })).to.equal(true);
+    });
+
+    it('Should respond with a valid response when resultOffset and resultCount are zero', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('result_offset').to.equal(0);
+        expect(requestParams).to.have.property('result_count').to.equal(0);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedSearchClick({
+        ...searchOriginParameters,
+        resultOffset: 0,
+        resultCount: 0,
+      })).to.equal(true);
+    });
+
+    it('Should throw an error when no parameters are provided', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+
+      expect(tracker.trackRelatedSearchClick()).to.be.an('error');
+    });
+
+    it('Should throw an error when invalid parameters are provided', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+
+      expect(tracker.trackRelatedSearchClick([])).to.be.an('error');
+    });
+
+    it('Should throw an error when relatedSearchTerm is not provided', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+      const parameters = { ...searchOriginParameters, relatedSearchTerm: undefined };
+
+      expect(tracker.trackRelatedSearchClick(parameters)).to.be.an('error')
+        .with.property('message', 'relatedSearchTerm is a required parameter of type string');
+    });
+
+    it('Should throw an error when relatedSearchTerm is empty or not a string', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+
+      expect(tracker.trackRelatedSearchClick({ ...searchOriginParameters, relatedSearchTerm: '' })).to.be.an('error')
+        .with.property('message', 'relatedSearchTerm is a required parameter of type string');
+      expect(tracker.trackRelatedSearchClick({ ...searchOriginParameters, relatedSearchTerm: 1 })).to.be.an('error')
+        .with.property('message', 'relatedSearchTerm is a required parameter of type string');
+    });
+
+    it('Should throw an error when filterName is provided without filterValue', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+      const parameters = { ...browseOriginParameters, filterValue: undefined };
+
+      expect(tracker.trackRelatedSearchClick(parameters)).to.be.an('error')
+        .with.property('message', 'filterName and filterValue must be provided together');
+    });
+
+    it('Should throw an error when filterValue is provided without filterName', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+      const parameters = { ...browseOriginParameters, filterName: undefined };
+
+      expect(tracker.trackRelatedSearchClick(parameters)).to.be.an('error')
+        .with.property('message', 'filterName and filterValue must be provided together');
+    });
+
+    it('Should throw an error when both searchTerm and filterName with filterValue are provided', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+
+      expect(tracker.trackRelatedSearchClick({
+        ...browseOriginParameters,
+        searchTerm: searchOriginParameters.searchTerm,
+      })).to.be.an('error')
+        .with.property('message', 'searchTerm cannot be provided together with filterName and filterValue');
+    });
+
+    it('Should throw an error when neither searchTerm nor filterName with filterValue are provided', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+
+      expect(tracker.trackRelatedSearchClick({ relatedSearchTerm: 'red shirts' })).to.be.an('error')
+        .with.property('message', 'Either searchTerm or filterName and filterValue is required');
+    });
+
+    it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        sendReferrerWithTrackingEvents: false,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.not.have.property('origin_referrer');
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedSearchClick(searchOriginParameters)).to.equal(true);
+    });
+
+    if (!skipNetworkTimeoutTests) {
+      it('Should be rejected when network request timeout is provided and reached', (done) => {
+        const { tracker } = new ConstructorIO({
+          apiKey: testApiKey,
+          ...requestQueueOptions,
+        });
+
+        tracker.on('error', ({ message }) => {
+          expect(message).to.equal(timeoutRejectionMessage);
+          done();
+        });
+
+        expect(tracker.trackRelatedSearchClick(searchOriginParameters, { timeout: 10 })).to.equal(true);
+      });
+
+      it('Should be rejected when global network request timeout is provided and reached', (done) => {
+        const { tracker } = new ConstructorIO({
+          apiKey: testApiKey,
+          networkParameters: {
+            timeout: 20,
+          },
+          ...requestQueueOptions,
+        });
+
+        tracker.on('error', ({ message }) => {
+          expect(message).to.equal(timeoutRejectionMessage);
+          done();
+        });
+
+        expect(tracker.trackRelatedSearchClick(searchOriginParameters)).to.equal(true);
+      });
+    }
+
+    it('Should properly encode query parameters', (done) => {
+      const specialCharacters = '+[]&';
+      const userId = `user-id ${specialCharacters}`;
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        userId,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('ui').to.equal(userId);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedSearchClick(searchOriginParameters)).to.equal(true);
+    });
+  });
+
+  describe('trackRelatedBrowseClick', () => {
+    const searchOriginParameters = {
+      relatedFilterName: 'group_id',
+      relatedFilterValue: 'red-shirts',
+      searchTerm: 'shirts',
+    };
+    const browseOriginParameters = {
+      relatedFilterName: 'group_id',
+      relatedFilterValue: 'red-shirts',
+      filterName: 'group_id',
+      filterValue: 'shirts',
+    };
+    const optionalParameters = {
+      section: 'Search Suggestions',
+      resultId: '019927c2-f955-4020-8b8d-6b21b93cb5a2',
+      resultCount: 22,
+      resultPage: 2,
+      analyticsTags: testAnalyticsTag,
+    };
+
+    it('Should respond with a valid response when relatedFilterName, relatedFilterValue and searchTerm are provided', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+        const requestQueryParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('key');
+        expect(requestParams).to.have.property('i');
+        expect(requestParams).to.have.property('s');
+        expect(requestParams).to.have.property('c').to.equal(clientVersion);
+        expect(requestParams).to.have.property('_dt');
+        expect(requestParams).to.have.property('related_filter_name').to.equal(searchOriginParameters.relatedFilterName);
+        expect(requestParams).to.have.property('related_filter_value').to.equal(searchOriginParameters.relatedFilterValue);
+        expect(requestParams).to.have.property('search_term').to.equal(searchOriginParameters.searchTerm);
+        expect(requestParams).to.not.have.property('filter_name');
+        expect(requestParams).to.not.have.property('filter_value');
+        expect(requestParams).to.not.have.property('result_id');
+        expect(requestParams).to.not.have.property('result_count');
+        expect(requestParams).to.not.have.property('result_page');
+        expect(requestParams).to.not.have.property('result_offset');
+        expect(requestParams).to.not.have.property('analytics_tags');
+        expect(requestParams).to.not.have.property('section');
+        expect(requestQueryParams).to.have.property('section').to.equal('Products');
+        validateOriginReferrer(requestParams);
+
+        // Response
+        expect(responseParams).to.have.property('url').to.contain('/v2/behavioral_action/related_browse_click?');
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedBrowseClick(searchOriginParameters)).to.equal(true);
+    });
+
+    it('Should respond with a valid response when relatedFilterName, relatedFilterValue, filterName and filterValue are provided', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('related_filter_name').to.equal(browseOriginParameters.relatedFilterName);
+        expect(requestParams).to.have.property('related_filter_value').to.equal(browseOriginParameters.relatedFilterValue);
+        expect(requestParams).to.have.property('filter_name').to.equal(browseOriginParameters.filterName);
+        expect(requestParams).to.have.property('filter_value').to.equal(browseOriginParameters.filterValue);
+        expect(requestParams).to.not.have.property('search_term');
+
+        // Response
+        expect(responseParams).to.have.property('url').to.contain('/v2/behavioral_action/related_browse_click?');
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedBrowseClick(browseOriginParameters)).to.equal(true);
+    });
+
+    it('Should send along document_referrer and canonical_url query param', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('canonical_url').to.equal(canonicalUrl);
+        expect(requestParams).to.have.property('document_referrer').to.equal(referrer);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedBrowseClick(searchOriginParameters)).to.equal(true);
+    });
+
+    it('Should respond with a valid response when required parameters and segments are provided', (done) => {
+      const segments = ['foo', 'bar'];
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        segments,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('us').to.deep.equal(segments);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedBrowseClick(searchOriginParameters)).to.equal(true);
+    });
+
+    it('Should respond with a valid response when required parameters and userId are provided', (done) => {
+      const userId = 'user-id';
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        userId,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('ui').to.equal(userId);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedBrowseClick(searchOriginParameters)).to.equal(true);
+    });
+
+    it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
+      const testCells = { foo: 'bar' };
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        testCells,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property(`ef-${Object.keys(testCells)[0]}`).to.equal(Object.values(testCells)[0]);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedBrowseClick(searchOriginParameters)).to.equal(true);
+    });
+
+    it('Should respond with a valid response when required and optional parameters are provided', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+        const requestQueryParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestQueryParams).to.have.property('section').to.equal(optionalParameters.section);
+        expect(requestParams).to.have.property('result_id').to.equal(optionalParameters.resultId);
+        expect(requestParams).to.have.property('result_count').to.equal(optionalParameters.resultCount);
+        expect(requestParams).to.have.property('result_page').to.equal(optionalParameters.resultPage);
+        expect(requestParams).to.have.property('analytics_tags').to.deep.equal(optionalParameters.analyticsTags);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedBrowseClick({ ...searchOriginParameters, ...optionalParameters })).to.equal(true);
+    });
+
+    it('Should respond with a valid response when resultOffset and resultCount are zero', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('result_offset').to.equal(0);
+        expect(requestParams).to.have.property('result_count').to.equal(0);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedBrowseClick({
+        ...searchOriginParameters,
+        resultOffset: 0,
+        resultCount: 0,
+      })).to.equal(true);
+    });
+
+    it('Should throw an error when no parameters are provided', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+
+      expect(tracker.trackRelatedBrowseClick()).to.be.an('error');
+    });
+
+    it('Should throw an error when invalid parameters are provided', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+
+      expect(tracker.trackRelatedBrowseClick([])).to.be.an('error');
+    });
+
+    it('Should throw an error when relatedFilterName is not provided', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+      const parameters = { ...searchOriginParameters, relatedFilterName: undefined };
+
+      expect(tracker.trackRelatedBrowseClick(parameters)).to.be.an('error')
+        .with.property('message', 'relatedFilterName is a required parameter of type string');
+    });
+
+    it('Should throw an error when relatedFilterValue is not provided', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+      const parameters = { ...searchOriginParameters, relatedFilterValue: undefined };
+
+      expect(tracker.trackRelatedBrowseClick(parameters)).to.be.an('error')
+        .with.property('message', 'relatedFilterValue is a required parameter of type string');
+    });
+
+    it('Should throw an error when relatedFilterName or relatedFilterValue is empty or not a string', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+
+      expect(tracker.trackRelatedBrowseClick({ ...searchOriginParameters, relatedFilterName: '' })).to.be.an('error')
+        .with.property('message', 'relatedFilterName is a required parameter of type string');
+      expect(tracker.trackRelatedBrowseClick({ ...searchOriginParameters, relatedFilterValue: 1 })).to.be.an('error')
+        .with.property('message', 'relatedFilterValue is a required parameter of type string');
+    });
+
+    it('Should throw an error when filterName is provided without filterValue', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+      const parameters = { ...browseOriginParameters, filterValue: undefined };
+
+      expect(tracker.trackRelatedBrowseClick(parameters)).to.be.an('error')
+        .with.property('message', 'filterName and filterValue must be provided together');
+    });
+
+    it('Should throw an error when filterValue is provided without filterName', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+      const parameters = { ...browseOriginParameters, filterName: undefined };
+
+      expect(tracker.trackRelatedBrowseClick(parameters)).to.be.an('error')
+        .with.property('message', 'filterName and filterValue must be provided together');
+    });
+
+    it('Should throw an error when both searchTerm and filterName with filterValue are provided', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+
+      expect(tracker.trackRelatedBrowseClick({
+        ...browseOriginParameters,
+        searchTerm: searchOriginParameters.searchTerm,
+      })).to.be.an('error')
+        .with.property('message', 'searchTerm cannot be provided together with filterName and filterValue');
+    });
+
+    it('Should throw an error when neither searchTerm nor filterName with filterValue are provided', () => {
+      const { tracker } = new ConstructorIO({ apiKey: testApiKey });
+
+      expect(tracker.trackRelatedBrowseClick({
+        relatedFilterName: 'group_id',
+        relatedFilterValue: 'red-shirts',
+      })).to.be.an('error')
+        .with.property('message', 'Either searchTerm or filterName and filterValue is required');
+    });
+
+    it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        sendReferrerWithTrackingEvents: false,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.not.have.property('origin_referrer');
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedBrowseClick(searchOriginParameters)).to.equal(true);
+    });
+
+    if (!skipNetworkTimeoutTests) {
+      it('Should be rejected when network request timeout is provided and reached', (done) => {
+        const { tracker } = new ConstructorIO({
+          apiKey: testApiKey,
+          ...requestQueueOptions,
+        });
+
+        tracker.on('error', ({ message }) => {
+          expect(message).to.equal(timeoutRejectionMessage);
+          done();
+        });
+
+        expect(tracker.trackRelatedBrowseClick(searchOriginParameters, { timeout: 10 })).to.equal(true);
+      });
+
+      it('Should be rejected when global network request timeout is provided and reached', (done) => {
+        const { tracker } = new ConstructorIO({
+          apiKey: testApiKey,
+          networkParameters: {
+            timeout: 20,
+          },
+          ...requestQueueOptions,
+        });
+
+        tracker.on('error', ({ message }) => {
+          expect(message).to.equal(timeoutRejectionMessage);
+          done();
+        });
+
+        expect(tracker.trackRelatedBrowseClick(searchOriginParameters)).to.equal(true);
+      });
+    }
+
+    it('Should properly encode query parameters', (done) => {
+      const specialCharacters = '+[]&';
+      const userId = `user-id ${specialCharacters}`;
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        userId,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', (responseParams) => {
+        const requestParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        // Request
+        expect(fetchSpy).to.have.been.called;
+        expect(requestParams).to.have.property('ui').to.equal(userId);
+
+        // Response
+        expect(responseParams).to.have.property('method').to.equal('POST');
+        expect(responseParams).to.have.property('message').to.equal('ok');
+
+        done();
+      });
+
+      expect(tracker.trackRelatedBrowseClick(searchOriginParameters)).to.equal(true);
+    });
+  });
+
   describe('trackQuizResultsLoaded', () => {
     const requiredParameters = {
       quizId: 'coffee-quiz',
