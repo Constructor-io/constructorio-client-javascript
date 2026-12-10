@@ -56,12 +56,14 @@ declare class Pia {
 
   options: ConstructorClientOptions;
 
+  /** @deprecated Use agent.getQnaZeroStateInsights instead */
   getSuggestedQuestions(
     itemId: string,
     parameters?: PiaSuggestedQuestionsParameters,
     networkParameters?: NetworkParameters,
   ): Promise<PiaSuggestedQuestionsResponse>;
 
+  /** @deprecated Use agent.getQnaInsights instead */
   getAnswerResults(
     itemId: string,
     question: string,

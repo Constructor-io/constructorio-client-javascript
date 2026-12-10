@@ -15,7 +15,7 @@ class Assistant extends Agent {
   /**
    * Retrieve assistant results from EventStream
    *
-   * @deprecated Use getAssistantResultsStream from the Agent module instead.
+   * @deprecated Use agent.getChatInsights instead.
    * @function getAssistantResultsStream
    * @description Retrieve a stream of assistant results from Constructor.io API
    * @param {string} intent - Intent to use to perform an intent based recommendations
