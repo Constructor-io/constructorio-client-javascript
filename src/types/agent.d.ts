@@ -35,6 +35,7 @@ export interface AgentEventTypes {
   MESSAGE: 'message';
   FOLLOW_UP_QUESTIONS: 'follow_up_questions';
   FOLLOW_UP_REFINEMENT: 'follow_up_refinement';
+  CLARIFICATION_QUIZ: 'clarification_quiz';
   END: 'end';
 }
 
@@ -254,6 +255,7 @@ export interface AgentInsightsEventTypes {
   ITEM_RESULTS: 'item_results';
   ARTICLE_REFERENCE: 'article_reference';
   FOLLOW_UP_REFINEMENT: 'follow_up_refinement';
+  CLARIFICATION_QUIZ: 'clarification_quiz';
   IMAGE_META: 'image_meta';
   RECIPE_INFO: 'recipe_info';
   RECIPE_INSTRUCTIONS: 'recipe_instructions';
@@ -338,6 +340,8 @@ export interface AgentInsightsResponse extends Record<string, any> {
   images?: AgentInsightsImageMeta[];
   recipes?: AgentInsightsRecipe[];
   follow_up_refinement?: AgentInsightsFollowUpRefinement;
+  /** Only for chat, when the agent asked a quiz before searching. A quiz turn has no `item_results` */
+  clarification_quiz?: AgentInsightsClarificationQuiz;
 }
 
 export interface AgentInsightsRefinementChoice {
@@ -416,6 +420,24 @@ export interface AgentInsightsRecipe {
   text?: string;
 }
 
+export interface AgentInsightsClarificationQuiz {
+  quiz_id: string;
+  questions: AgentInsightsClarificationQuizQuestion[];
+}
+
+export interface AgentInsightsClarificationQuizQuestion {
+  id: string;
+  question: string;
+  answer_type: 'single_select' | 'multi_select' | 'free_text';
+  allow_free_text: boolean;
+  options?: AgentInsightsClarificationQuizOption[];
+}
+
+export interface AgentInsightsClarificationQuizOption {
+  id: string;
+  label: string;
+}
+
 /* ---------- Agent Insights: Stream Event ---------- */
 
 /**
@@ -427,6 +449,7 @@ export type AgentInsightsEvent =
   | { event: 'item_results'; data: AgentInsightsItemResultsData }
   | { event: 'article_reference'; data: AgentInsightsArticleReferenceData }
   | { event: 'follow_up_refinement'; data: AgentInsightsFollowUpRefinementData }
+  | { event: 'clarification_quiz'; data: AgentInsightsClarificationQuizData }
   | { event: 'image_meta'; data: AgentInsightsImageMetaData }
   | { event: 'recipe_info'; data: AgentInsightsRecipeInfoData }
   | { event: 'recipe_instructions'; data: AgentInsightsRecipeInstructionsData }
@@ -465,6 +488,13 @@ export interface AgentInsightsArticleReferenceData
 export interface AgentInsightsFollowUpRefinementData
   extends AgentInsightsEventBaseData,
   AgentInsightsFollowUpRefinement {}
+
+export interface AgentInsightsClarificationQuizData
+  extends AgentInsightsEventBaseData,
+  AgentInsightsClarificationQuiz {
+  /** Always set on a quiz */
+  thread_id: string;
+}
 
 export interface AgentInsightsImageMetaData
   extends AgentInsightsEventBaseData,

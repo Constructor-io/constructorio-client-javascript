@@ -86,6 +86,32 @@
         }
       },
       {
+        "event": "clarification_quiz",
+        "data": {
+          "result_id": "r-1",
+          "thread_id": "6f1c2e9a-1b7d-4c8e-9f3a-2d5e6b7c8a90",
+          "quiz_id": "0b8f6a2c-3d4e-4f5a-8b6c-7d8e9f0a1b2c",
+          "questions": [
+            {
+              "id": "question_1",
+              "question": "What do you want to make?",
+              "answer_type": "multi_select",
+              "options": [
+                { "id": "option_1", "label": "Clothes" },
+                { "id": "option_2", "label": "Mending and hems" }
+              ],
+              "allow_free_text": true
+            },
+            {
+              "id": "question_2",
+              "question": "What would you like to spend?",
+              "answer_type": "free_text",
+              "allow_free_text": false
+            }
+          ]
+        }
+      },
+      {
         "event": "image_meta",
         "data": {
           "result_id": "r-1",

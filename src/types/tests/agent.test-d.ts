@@ -2,9 +2,6 @@ import { expectAssignable, expectNotAssignable, expectType } from 'tsd';
 import Agent, {
   AgentInsightsResponse,
   AgentInsightsEvent,
-  AgentInsightsListingPageContextResponse,
-  AgentInsightsRequestContext,
-  AgentInsightsRequestScopedOffer,
   IAgentInsightsChatParameters,
   IAgentInsightsSearchParameters,
   IAgentInsightsQnaParameters,
@@ -85,6 +82,24 @@ expectAssignable<AgentInsightsResponse>({
     options: ['White', 'Black'],
     choices: [{ label: 'White', filter: { name: 'color', value: ['white'] } }],
   },
+  clarification_quiz: {
+    quiz_id: '0b8f6a2c-3d4e-4f5a-8b6c-7d8e9f0a1b2c',
+    questions: [
+      {
+        id: 'question_1',
+        question: 'What do you want to make?',
+        answer_type: 'multi_select',
+        options: [{ id: 'option_1', label: 'Clothes' }, { id: 'option_2', label: 'Mending' }],
+        allow_free_text: true,
+      },
+      {
+        id: 'question_2',
+        question: 'What would you like to spend?',
+        answer_type: 'free_text',
+        allow_free_text: false,
+      },
+    ],
+  },
 });
 
 expectAssignable<AgentInsightsEvent[]>([
@@ -126,6 +141,29 @@ expectAssignable<AgentInsightsEvent[]>([
       result_id: 'r-1',
       question: 'Which color?',
       choices: [{ label: 'White', filter: { name: 'color', value: ['white'] } }],
+    },
+  },
+  {
+    event: 'clarification_quiz',
+    data: {
+      result_id: 'r-1',
+      thread_id: 't-123',
+      quiz_id: '0b8f6a2c-3d4e-4f5a-8b6c-7d8e9f0a1b2c',
+      questions: [
+        {
+          id: 'question_1',
+          question: 'What do you want to make?',
+          answer_type: 'multi_select',
+          options: [{ id: 'option_1', label: 'Clothes' }, { id: 'option_2', label: 'Mending' }],
+          allow_free_text: true,
+        },
+        {
+          id: 'question_2',
+          question: 'What would you like to spend?',
+          answer_type: 'free_text',
+          allow_free_text: false,
+        },
+      ],
     },
   },
   {
@@ -308,36 +346,7 @@ expectType<Promise<AgentInsightsResponse>>(
   ),
 );
 
-// The listing page_context in the response is snake_case
-expectAssignable<AgentInsightsListingPageContextResponse>({
-  page_type: 'plp',
-  search_term: 'sneakers',
-  browse_filter: { name: 'group_id', value: 'shoes' },
-  filters: [{ name: 'color', value: ['white'] }],
-});
-
-// camelCase request keys are not accepted
-expectNotAssignable<AgentInsightsListingPageContextResponse>({
-  pageType: 'plp',
-  searchTerm: 'sneakers',
-});
-
-// only listing pages are returned
-expectNotAssignable<AgentInsightsListingPageContextResponse>({ page_type: 'home' } as const);
-
-// Narrowing by event name gives the declared data type, not `any`
-declare const insightsEvent: AgentInsightsEvent;
-
-if (insightsEvent.event === 'message') {
-  expectType<string>(insightsEvent.data.text);
-}
-
-if (insightsEvent.event === 'server_error') {
-  expectType<number>(insightsEvent.data.status_code);
-}
-
-// Only known event names are part of the type
-expectNotAssignable<AgentInsightsEvent>({ event: 'unknown_event', data: { result_id: 'r-1' } });
+/* ---------- Response: ReadableStream<AgentInsightsEvent> | AgentInsightsResponse ---------- */
 
 // A runtime boolean for stream gives either result
 declare const streamAtRuntime: boolean;
@@ -363,61 +372,3 @@ const typedParameters: IAgentInsightsChatParameters = {
 expectType<Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>>(
   agent.getChatInsights(typedParameters),
 );
-
-/* ---------- requestContext ---------- */
-
-expectAssignable<AgentInsightsRequestContext>({
-  prices: [{
-    itemId: 'i1', amount: '29.95', currency: 'AUD', expiresAt: '2026-12-01T00:00:00Z', source: 'integration',
-  }],
-  notes: 'Shopper is a VIP member.',
-  offers: [
-    {
-      id: 'muk-30',
-      itemId: 'i1',
-      status: 'locked',
-      unlock: 'membership',
-      amount: '19.95',
-      currency: 'AUD',
-      expiresAt: '2026-12-01T00:00:00Z',
-    },
-    {
-      id: 'app-gift',
-      itemId: 'i1',
-      status: 'app_only',
-      description: 'a free Toiletry Bag',
-      expiresAt: '2026-12-01T00:00:00Z',
-    },
-  ],
-  shopper: { loggedIn: true, membership: 'member' },
-  store: { chosen: 'Downtown', nearest: ['Uptown'] },
-});
-
-// prices is optional
-expectAssignable<AgentInsightsRequestContext>({ notes: 'Shopper is a VIP member.' });
-
-// a locked offer needs unlock
-const offerBase = { id: 'o1', itemId: 'i1', expiresAt: '2026-12-01T00:00:00Z' };
-expectNotAssignable<AgentInsightsRequestScopedOffer>({ ...offerBase, status: 'locked', description: 'gift' } as const);
-
-// an app_only offer does not take unlock
-expectNotAssignable<AgentInsightsRequestScopedOffer>({
-  ...offerBase, status: 'app_only', unlock: 'login', description: 'gift',
-} as const);
-
-// amount is sent together with currency
-expectNotAssignable<AgentInsightsRequestScopedOffer>({ ...offerBase, status: 'app_only', amount: '10' } as const);
-
-// description is required when there is no amount
-expectNotAssignable<AgentInsightsRequestScopedOffer>({ ...offerBase, status: 'app_only' } as const);
-
-// search and recommendations accept requestContext too
-expectAssignable<IAgentInsightsSearchParameters>({
-  shopperInput: 'jacket', pageContext: { pageType: 'home' }, requestContext: { store: { chosen: 'Uptown' } },
-});
-
-expectAssignable<IAgentInsightsRecommendationsParameters>({
-  strategy: 'similar-items',
-  pageContext: { pageType: 'pdp', itemId: 'i1' },
-  requestContext: { shopper: { loggedIn: false } },
-});

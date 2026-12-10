@@ -669,6 +669,7 @@ class Agent {
     MESSAGE: 'message', // Represents a textual message from the agent
     FOLLOW_UP_QUESTIONS: 'follow_up_questions', // Represents follow-up question suggestions
     FOLLOW_UP_REFINEMENT: 'follow_up_refinement', // Represents a narrowing question with selectable options
+    CLARIFICATION_QUIZ: 'clarification_quiz', // Represents several questions asked before searching, rendered as one quiz
     END: 'end', // Represents the end of data stream
   };
 
@@ -742,6 +743,7 @@ class Agent {
     ITEM_RESULTS: 'item_results', // Event containing a set of product results together with the Constructor request that produced them.
     ARTICLE_REFERENCE: 'article_reference', // Event containing a relevant article from the agent's knowledge base. Emitted once per article.
     FOLLOW_UP_REFINEMENT: 'follow_up_refinement', // Event containing a suggested refinement or follow-up action the shopper can take next.
+    CLARIFICATION_QUIZ: 'clarification_quiz', // Event containing several questions the agent asks before it searches, rendered as one quiz. Opt-in per domain, and only on conversational domains.
     IMAGE_META: 'image_meta', // Event containing an image the agent referenced while answering, such as a size chart or a dimensions diagram.
     RECIPE_INFO: 'recipe_info', // Event containing a recipe the agent assembled, with its cooking times, serving size and ingredients. Emitted only by domains configured for recipes.
     RECIPE_INSTRUCTIONS: 'recipe_instructions', // Event containing the preparation steps for the recipe described by the preceding `recipe_info`. Emitted only by domains configured for recipes.
