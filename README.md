@@ -42,7 +42,7 @@ After instantiating an instance of the client, seven modules will be exposed as 
 ### AI Shopping Agent and Product Insights Agent
 
 - [`agent`](https://constructor-io.github.io/constructorio-client-javascript/module-agent.html) retrieves AI Shopping Agent (ASA) results as a stream.
-  - `getAgentResultsStream` streams results from the legacy ASA endpoint.
+  - `getAgentResultsStream` is deprecated. To move to the Agent Insights methods, see the [Agent Insights migration guide](./migration-docs/agent-insights.md).
   - The Agent Insights methods call the Agent Insights API, one method per mode. By default each resolves to a `ReadableStream` of `{ event, data }` objects. The event names are listed in `Agent.InsightsEventTypes`. Set `stream: false` in the parameters to get one JSON response instead.
     - `getChatInsights` holds one turn of a conversation with the shopping agent.
     - `getSearchInsights` retrieves the AI overview shown above search results.
@@ -51,10 +51,11 @@ After instantiating an instance of the client, seven modules will be exposed as 
     - `getRecommendationsInsights` retrieves a curated set of recommendations built around one product.
     - `getQueryRefinementInsights` refines a product listing page and suggests filters to narrow it.
 - [`agent.pia`](https://constructor-io.github.io/constructorio-client-javascript/module-pia.html) retrieves Product Insights Agent (PIA) questions and answers.
+- `getSuggestedQuestions` and `getAnswerResults` are deprecated. To move to the Agent Insights methods, see the [Agent Insights migration guide](./migration-docs/agent-insights.md).
 - [`tracker`](https://constructor-io.github.io/constructorio-client-javascript/module-tracker.html) has the `trackAgent*` methods for ASA events and the `trackProductInsightsAgent*` methods for PIA events.
 
 #### Note:
-1. The `assistant` namespace is deprecated. Use `agent` instead.
+1. The `assistant` namespace is deprecated. Use `agent` instead, as described in the [Agent Insights migration guide](./migration-docs/agent-insights.md).
 
 2. `agent.getAgentResultsStream` receives results through the browser `EventSource` interface. React Native does not include `EventSource`. If you use it in React Native, add an `EventSource` polyfill.
 
