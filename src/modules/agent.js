@@ -6,6 +6,7 @@ const {
   isNil,
   applyNetworkTimeout,
   throwHttpErrorFromResponse,
+  toSnakeCaseKeys,
 } = require('../utils/helpers');
 
 // Create URL from supplied intent (term) and parameters
@@ -314,18 +315,21 @@ function createInsightsBody(parameters) {
   }
 
   if (requestContext) {
-    const { prices } = requestContext;
+    const {
+      prices,
+      notes,
+      offers,
+      shopper,
+      store,
+    } = requestContext;
 
-    // The rest of the fields are already in snake_case, so they are sent as they are
+    // `notes` and `store` have no camelCase keys, so they are sent as they are
     body.request_context = {
-      prices: Array.isArray(prices)
-        ? prices.map(({ itemId: priceItemId, variationId: priceVariationId, expiresAt, ...rest }) => ({
-          ...rest,
-          item_id: priceItemId,
-          variation_id: priceVariationId,
-          expires_at: expiresAt,
-        }))
-        : prices,
+      prices: Array.isArray(prices) ? prices.map((price) => toSnakeCaseKeys(price)) : prices,
+      notes,
+      offers: Array.isArray(offers) ? offers.map((offer) => toSnakeCaseKeys(offer)) : offers,
+      shopper: shopper && typeof shopper === 'object' ? toSnakeCaseKeys(shopper) : shopper,
+      store,
     };
   }
 
@@ -765,9 +769,10 @@ class Agent {
    * @param {string} [parameters.pageContext.searchTerm] - The search query that produced the current product listing
    * @param {object} [parameters.pageContext.browseFilter] - The category or collection being viewed
    * @param {object[]} [parameters.pageContext.filters] - Filter expressions currently applied on the page
-   * @param {object} [parameters.requestContext] - The shopper's price for the product on the page, for this
-   *  request only. Only accepted when enabled for the domain. Requires pageContext.itemId
-   * @param {object[]} parameters.requestContext.prices - Up to one item-level and one variation-level price
+   * @param {object} [parameters.requestContext] - Facts that apply to this request only.
+   *  Only accepted when enabled for the domain.
+   * @param {object[]} [parameters.requestContext.prices] - Up to one item-level and one variation-level price.
+   *  Requires pageContext.itemId
    * @param {string} parameters.requestContext.prices[].itemId - Must equal pageContext.itemId
    * @param {string} [parameters.requestContext.prices[].variationId] - Must equal pageContext.variationId.
    *  Omit for an item-level price
@@ -776,6 +781,30 @@ class Agent {
    * @param {string} parameters.requestContext.prices[].expiresAt - ISO 8601 date-time
    * @param {string} parameters.requestContext.prices[].source - Who resolved the price: 'integration' or 'browser'
    * @param {string} [parameters.requestContext.prices[].reason] - Why the price applies
+   * @param {string} [parameters.requestContext.notes] - Free-text facts about the shopper, page or session.
+   *  At most 40 lines, and no personal data
+   * @param {object[]} [parameters.requestContext.offers] - Up to 6 offers on the product that the shopper does
+   *  not have yet. Requires pageContext.itemId
+   * @param {string} parameters.requestContext.offers[].id - The storefront's ID for the offer
+   * @param {string} parameters.requestContext.offers[].itemId - Must equal pageContext.itemId
+   * @param {string} [parameters.requestContext.offers[].variationId] - Must equal pageContext.variationId.
+   *  Omit for an item-level offer
+   * @param {string} parameters.requestContext.offers[].status - Why the shopper does not have the offer yet:
+   *  'locked' or 'app_only'
+   * @param {string} [parameters.requestContext.offers[].unlock] - What unlocks a 'locked' offer: 'login' or
+   *  'membership'. Required for 'locked', not allowed for 'app_only'
+   * @param {string} [parameters.requestContext.offers[].amount] - The product's price under the offer.
+   *  Sent together with currency
+   * @param {string} [parameters.requestContext.offers[].currency] - 3-letter currency code
+   * @param {string} [parameters.requestContext.offers[].description] - What the offer gives.
+   *  Required when amount is not set
+   * @param {string} parameters.requestContext.offers[].expiresAt - ISO 8601 date-time
+   * @param {object} [parameters.requestContext.shopper] - The shopper's login and membership state
+   * @param {boolean} [parameters.requestContext.shopper.loggedIn] - Whether the shopper is logged in
+   * @param {string} [parameters.requestContext.shopper.membership] - 'member', 'non_member' or 'unknown'
+   * @param {object} [parameters.requestContext.store] - The shopper's chosen and nearest stores
+   * @param {string} [parameters.requestContext.store.chosen] - The store the shopper chose on the site
+   * @param {string[]} [parameters.requestContext.store.nearest] - Up to 5 nearest stores, nearest first
    * @param {string} [parameters.threadId] - A unique identifier for the conversation thread.
    *  When omitted, a new thread is created
    * @param {boolean} [parameters.guard] - Turn the content moderation check on or off
@@ -835,6 +864,42 @@ class Agent {
    * @param {string} [parameters.pageContext.searchTerm] - The search query that produced the current product listing
    * @param {object} [parameters.pageContext.browseFilter] - The category or collection being viewed
    * @param {object[]} [parameters.pageContext.filters] - Filter expressions currently applied on the page
+   * @param {object} [parameters.requestContext] - Facts that apply to this request only.
+   *  Only accepted when enabled for the domain.
+   * @param {object[]} [parameters.requestContext.prices] - Up to one item-level and one variation-level price.
+   *  Requires pageContext.itemId
+   * @param {string} parameters.requestContext.prices[].itemId - Must equal pageContext.itemId
+   * @param {string} [parameters.requestContext.prices[].variationId] - Must equal pageContext.variationId.
+   *  Omit for an item-level price
+   * @param {string} parameters.requestContext.prices[].amount - Decimal string greater than zero
+   * @param {string} parameters.requestContext.prices[].currency - 3-letter currency code
+   * @param {string} parameters.requestContext.prices[].expiresAt - ISO 8601 date-time
+   * @param {string} parameters.requestContext.prices[].source - Who resolved the price: 'integration' or 'browser'
+   * @param {string} [parameters.requestContext.prices[].reason] - Why the price applies
+   * @param {string} [parameters.requestContext.notes] - Free-text facts about the shopper, page or session.
+   *  At most 40 lines, and no personal data
+   * @param {object[]} [parameters.requestContext.offers] - Up to 6 offers on the product that the shopper does
+   *  not have yet. Requires pageContext.itemId
+   * @param {string} parameters.requestContext.offers[].id - The storefront's ID for the offer
+   * @param {string} parameters.requestContext.offers[].itemId - Must equal pageContext.itemId
+   * @param {string} [parameters.requestContext.offers[].variationId] - Must equal pageContext.variationId.
+   *  Omit for an item-level offer
+   * @param {string} parameters.requestContext.offers[].status - Why the shopper does not have the offer yet:
+   *  'locked' or 'app_only'
+   * @param {string} [parameters.requestContext.offers[].unlock] - What unlocks a 'locked' offer: 'login' or
+   *  'membership'. Required for 'locked', not allowed for 'app_only'
+   * @param {string} [parameters.requestContext.offers[].amount] - The product's price under the offer.
+   *  Sent together with currency
+   * @param {string} [parameters.requestContext.offers[].currency] - 3-letter currency code
+   * @param {string} [parameters.requestContext.offers[].description] - What the offer gives.
+   *  Required when amount is not set
+   * @param {string} parameters.requestContext.offers[].expiresAt - ISO 8601 date-time
+   * @param {object} [parameters.requestContext.shopper] - The shopper's login and membership state
+   * @param {boolean} [parameters.requestContext.shopper.loggedIn] - Whether the shopper is logged in
+   * @param {string} [parameters.requestContext.shopper.membership] - 'member', 'non_member' or 'unknown'
+   * @param {object} [parameters.requestContext.store] - The shopper's chosen and nearest stores
+   * @param {string} [parameters.requestContext.store.chosen] - The store the shopper chose on the site
+   * @param {string[]} [parameters.requestContext.store.nearest] - Up to 5 nearest stores, nearest first
    * @param {string} [parameters.threadId] - A unique identifier for the conversation thread.
    *  When omitted, a new thread is created
    * @param {boolean} [parameters.guard] - Turn the content moderation check on or off
@@ -889,9 +954,10 @@ class Agent {
    * @param {string} [parameters.pageContext.searchTerm] - The search query that produced the current product listing
    * @param {object} [parameters.pageContext.browseFilter] - The category or collection being viewed
    * @param {object[]} [parameters.pageContext.filters] - Filter expressions currently applied on the page
-   * @param {object} [parameters.requestContext] - The shopper's price for the product on the page, for this
-   *  request only. Only accepted when enabled for the domain
-   * @param {object[]} parameters.requestContext.prices - Up to one item-level and one variation-level price
+   * @param {object} [parameters.requestContext] - Facts that apply to this request only.
+   *  Only accepted when enabled for the domain.
+   * @param {object[]} [parameters.requestContext.prices] - Up to one item-level and one variation-level price.
+   *  Requires pageContext.itemId
    * @param {string} parameters.requestContext.prices[].itemId - Must equal pageContext.itemId
    * @param {string} [parameters.requestContext.prices[].variationId] - Must equal pageContext.variationId.
    *  Omit for an item-level price
@@ -900,6 +966,30 @@ class Agent {
    * @param {string} parameters.requestContext.prices[].expiresAt - ISO 8601 date-time
    * @param {string} parameters.requestContext.prices[].source - Who resolved the price: 'integration' or 'browser'
    * @param {string} [parameters.requestContext.prices[].reason] - Why the price applies
+   * @param {string} [parameters.requestContext.notes] - Free-text facts about the shopper, page or session.
+   *  At most 40 lines, and no personal data
+   * @param {object[]} [parameters.requestContext.offers] - Up to 6 offers on the product that the shopper does
+   *  not have yet. Requires pageContext.itemId
+   * @param {string} parameters.requestContext.offers[].id - The storefront's ID for the offer
+   * @param {string} parameters.requestContext.offers[].itemId - Must equal pageContext.itemId
+   * @param {string} [parameters.requestContext.offers[].variationId] - Must equal pageContext.variationId.
+   *  Omit for an item-level offer
+   * @param {string} parameters.requestContext.offers[].status - Why the shopper does not have the offer yet:
+   *  'locked' or 'app_only'
+   * @param {string} [parameters.requestContext.offers[].unlock] - What unlocks a 'locked' offer: 'login' or
+   *  'membership'. Required for 'locked', not allowed for 'app_only'
+   * @param {string} [parameters.requestContext.offers[].amount] - The product's price under the offer.
+   *  Sent together with currency
+   * @param {string} [parameters.requestContext.offers[].currency] - 3-letter currency code
+   * @param {string} [parameters.requestContext.offers[].description] - What the offer gives.
+   *  Required when amount is not set
+   * @param {string} parameters.requestContext.offers[].expiresAt - ISO 8601 date-time
+   * @param {object} [parameters.requestContext.shopper] - The shopper's login and membership state
+   * @param {boolean} [parameters.requestContext.shopper.loggedIn] - Whether the shopper is logged in
+   * @param {string} [parameters.requestContext.shopper.membership] - 'member', 'non_member' or 'unknown'
+   * @param {object} [parameters.requestContext.store] - The shopper's chosen and nearest stores
+   * @param {string} [parameters.requestContext.store.chosen] - The store the shopper chose on the site
+   * @param {string[]} [parameters.requestContext.store.nearest] - Up to 5 nearest stores, nearest first
    * @param {string} [parameters.threadId] - A unique identifier for the conversation thread.
    *  When omitted, a new thread is created
    * @param {boolean} [parameters.guard] - Turn the content moderation check on or off
@@ -1003,6 +1093,42 @@ class Agent {
    * @param {object[]} [parameters.pageContext.filters] - Filter expressions currently applied on the page.
    *  Scopes the candidates to these facets
    * @param {string} [parameters.shopperInput] - A shopper utterance to steer the recommendations
+   * @param {object} [parameters.requestContext] - Facts that apply to this request only.
+   *  Only accepted when enabled for the domain.
+   * @param {object[]} [parameters.requestContext.prices] - Up to one item-level and one variation-level price.
+   *  Requires pageContext.itemId
+   * @param {string} parameters.requestContext.prices[].itemId - Must equal pageContext.itemId
+   * @param {string} [parameters.requestContext.prices[].variationId] - Must equal pageContext.variationId.
+   *  Omit for an item-level price
+   * @param {string} parameters.requestContext.prices[].amount - Decimal string greater than zero
+   * @param {string} parameters.requestContext.prices[].currency - 3-letter currency code
+   * @param {string} parameters.requestContext.prices[].expiresAt - ISO 8601 date-time
+   * @param {string} parameters.requestContext.prices[].source - Who resolved the price: 'integration' or 'browser'
+   * @param {string} [parameters.requestContext.prices[].reason] - Why the price applies
+   * @param {string} [parameters.requestContext.notes] - Free-text facts about the shopper, page or session.
+   *  At most 40 lines, and no personal data
+   * @param {object[]} [parameters.requestContext.offers] - Up to 6 offers on the product that the shopper does
+   *  not have yet. Requires pageContext.itemId
+   * @param {string} parameters.requestContext.offers[].id - The storefront's ID for the offer
+   * @param {string} parameters.requestContext.offers[].itemId - Must equal pageContext.itemId
+   * @param {string} [parameters.requestContext.offers[].variationId] - Must equal pageContext.variationId.
+   *  Omit for an item-level offer
+   * @param {string} parameters.requestContext.offers[].status - Why the shopper does not have the offer yet:
+   *  'locked' or 'app_only'
+   * @param {string} [parameters.requestContext.offers[].unlock] - What unlocks a 'locked' offer: 'login' or
+   *  'membership'. Required for 'locked', not allowed for 'app_only'
+   * @param {string} [parameters.requestContext.offers[].amount] - The product's price under the offer.
+   *  Sent together with currency
+   * @param {string} [parameters.requestContext.offers[].currency] - 3-letter currency code
+   * @param {string} [parameters.requestContext.offers[].description] - What the offer gives.
+   *  Required when amount is not set
+   * @param {string} parameters.requestContext.offers[].expiresAt - ISO 8601 date-time
+   * @param {object} [parameters.requestContext.shopper] - The shopper's login and membership state
+   * @param {boolean} [parameters.requestContext.shopper.loggedIn] - Whether the shopper is logged in
+   * @param {string} [parameters.requestContext.shopper.membership] - 'member', 'non_member' or 'unknown'
+   * @param {object} [parameters.requestContext.store] - The shopper's chosen and nearest stores
+   * @param {string} [parameters.requestContext.store.chosen] - The store the shopper chose on the site
+   * @param {string[]} [parameters.requestContext.store.nearest] - Up to 5 nearest stores, nearest first
    * @param {string} [parameters.threadId] - A unique identifier for the conversation thread.
    *  When omitted, a new thread is created
    * @param {boolean} [parameters.guard] - Turn the content moderation check on or off

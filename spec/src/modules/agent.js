@@ -402,7 +402,31 @@ function describeGetInsights() {
           browseFilter,
           filters,
         },
-        requestContext: { prices },
+        requestContext: {
+          prices,
+          notes: 'Shopper is on the CA storefront.',
+          offers: [
+            {
+              id: 'muk-30',
+              itemId: 'i1',
+              variationId: 'v1',
+              status: 'locked',
+              unlock: 'membership',
+              amount: '19.95',
+              currency: 'AUD',
+              expiresAt: '2026-12-01T00:00:00Z',
+            },
+            {
+              id: 'app-gift',
+              itemId: 'i1',
+              status: 'app_only',
+              description: 'a free Toiletry Bag with any purchase',
+              expiresAt: '2026-12-01T00:00:00Z',
+            },
+          ],
+          shopper: { loggedIn: true, membership: 'member' },
+          store: { chosen: 'Downtown', nearest: ['Downtown', 'Uptown'] },
+        },
       };
       const snapshot = JSON.parse(JSON.stringify(parameters));
 
@@ -436,6 +460,28 @@ function describeGetInsights() {
             source: 'browser',
           },
         ],
+        notes: 'Shopper is on the CA storefront.',
+        offers: [
+          {
+            id: 'muk-30',
+            item_id: 'i1',
+            variation_id: 'v1',
+            status: 'locked',
+            unlock: 'membership',
+            amount: '19.95',
+            currency: 'AUD',
+            expires_at: '2026-12-01T00:00:00Z',
+          },
+          {
+            id: 'app-gift',
+            item_id: 'i1',
+            status: 'app_only',
+            description: 'a free Toiletry Bag with any purchase',
+            expires_at: '2026-12-01T00:00:00Z',
+          },
+        ],
+        shopper: { logged_in: true, membership: 'member' },
+        store: { chosen: 'Downtown', nearest: ['Downtown', 'Uptown'] },
       });
       expect(parameters).to.deep.equal(snapshot);
     });

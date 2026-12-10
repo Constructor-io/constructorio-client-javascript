@@ -73,6 +73,8 @@ export interface IAgentInsightsChatParameters
 export interface IAgentInsightsSearchParameters
   extends IAgentInsightsBaseParameters<AgentInsightsPageContext> {
   shopperInput: string;
+  /** Only accepted for domains where it is enabled */
+  requestContext?: AgentInsightsRequestContext;
 }
 
 /** Parameters for agent.getQnaInsights */
@@ -102,6 +104,8 @@ export interface IAgentInsightsRecommendationsParameters
   strategy: string;
   /** Shown when the set is the non-personalized default */
   defaultTitle?: string;
+  /** Only accepted for domains where it is enabled */
+  requestContext?: AgentInsightsRequestContext;
 }
 
 /** Parameters for agent.getQueryRefinementInsights */
@@ -181,7 +185,18 @@ export interface AgentInsightsListingPageContext extends AgentInsightsBasePageCo
 
 /* ---------- Agent Insights: Request Parameters - Request Context Types ---------- */
 
-export interface AgentInsightsRequestPrice {
+export interface AgentInsightsRequestContext {
+  /** At most one item-level and one variation-level price. Requires `pageContext.itemId` */
+  prices?: [AgentInsightsRequestScopedPrice] | [AgentInsightsRequestScopedPrice, AgentInsightsRequestScopedPrice];
+  /** Free-text facts about the shopper, page or session. At most 40 lines. */
+  notes?: string;
+  /** Up to 6 offers on `pageContext.itemId`. Requires `pageContext.itemId` */
+  offers?: AgentInsightsRequestScopedOffer[];
+  shopper?: AgentInsightsRequestShopperState;
+  store?: AgentInsightsRequestStoreContext;
+}
+
+export interface AgentInsightsRequestScopedPrice {
   /** Must equal `pageContext.itemId` */
   itemId: string;
   /** Must equal `pageContext.variationId`; omit for an item-level price */
@@ -197,9 +212,40 @@ export interface AgentInsightsRequestPrice {
   reason?: string;
 }
 
-export interface AgentInsightsRequestContext {
-  /** At most one item-level and one variation-level price */
-  prices: [AgentInsightsRequestPrice] | [AgentInsightsRequestPrice, AgentInsightsRequestPrice];
+export interface AgentInsightsRequestOfferBase {
+  id: string;
+  /** Must equal `pageContext.itemId` */
+  itemId: string;
+  /** Must equal `pageContext.variationId`; omit for an item-level offer */
+  variationId?: string;
+  /** ISO 8601 date-time. An expired offer is treated as absent */
+  expiresAt: string;
+}
+
+/** `unlock` is required for 'status: locked', not allowed for 'status:app_only' */
+type AgentInsightsRequestOfferStatus =
+  | { status: 'locked'; unlock: 'login' | 'membership' }
+  | { status: 'app_only'; unlock?: never };
+
+/** `amount` and `currency` are sent together. `description` is required when there is no `amount` */
+type AgentInsightsRequestOfferValue =
+  | {amount: string; currency: string; description?: string }
+  | { amount?: never; currency?: never; description: string };
+
+/** An offer on the page's product that the shopper does not have yet */
+export type AgentInsightsRequestScopedOffer =
+  AgentInsightsRequestOfferBase & AgentInsightsRequestOfferStatus & AgentInsightsRequestOfferValue;
+
+export interface AgentInsightsRequestShopperState {
+  loggedIn?: boolean;
+  /** Defaults to 'unknown' */
+  membership?: 'member' | 'non_member' | 'unknown';
+}
+
+export interface AgentInsightsRequestStoreContext {
+  chosen?: string;
+  /** Up to 5 of the shopper's nearest stores, nearest first */
+  nearest?: string[];
 }
 
 export interface AgentInsightsEventTypes {

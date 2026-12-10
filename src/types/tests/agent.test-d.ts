@@ -3,6 +3,8 @@ import Agent, {
   AgentInsightsResponse,
   AgentInsightsEvent,
   AgentInsightsListingPageContextResponse,
+  AgentInsightsRequestContext,
+  AgentInsightsRequestScopedOffer,
   IAgentInsightsChatParameters,
   IAgentInsightsSearchParameters,
   IAgentInsightsQnaParameters,
@@ -321,7 +323,7 @@ expectNotAssignable<AgentInsightsListingPageContextResponse>({
 });
 
 // only listing pages are returned
-expectNotAssignable<AgentInsightsListingPageContextResponse>({ page_type: 'home' });
+expectNotAssignable<AgentInsightsListingPageContextResponse>({ page_type: 'home' } as const);
 
 // Narrowing by event name gives the declared data type, not `any`
 declare const insightsEvent: AgentInsightsEvent;
@@ -361,3 +363,61 @@ const typedParameters: IAgentInsightsChatParameters = {
 expectType<Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>>(
   agent.getChatInsights(typedParameters),
 );
+
+/* ---------- requestContext ---------- */
+
+expectAssignable<AgentInsightsRequestContext>({
+  prices: [{
+    itemId: 'i1', amount: '29.95', currency: 'AUD', expiresAt: '2026-12-01T00:00:00Z', source: 'integration',
+  }],
+  notes: 'Shopper is a VIP member.',
+  offers: [
+    {
+      id: 'muk-30',
+      itemId: 'i1',
+      status: 'locked',
+      unlock: 'membership',
+      amount: '19.95',
+      currency: 'AUD',
+      expiresAt: '2026-12-01T00:00:00Z',
+    },
+    {
+      id: 'app-gift',
+      itemId: 'i1',
+      status: 'app_only',
+      description: 'a free Toiletry Bag',
+      expiresAt: '2026-12-01T00:00:00Z',
+    },
+  ],
+  shopper: { loggedIn: true, membership: 'member' },
+  store: { chosen: 'Downtown', nearest: ['Uptown'] },
+});
+
+// prices is optional
+expectAssignable<AgentInsightsRequestContext>({ notes: 'Shopper is a VIP member.' });
+
+// a locked offer needs unlock
+const offerBase = { id: 'o1', itemId: 'i1', expiresAt: '2026-12-01T00:00:00Z' };
+expectNotAssignable<AgentInsightsRequestScopedOffer>({ ...offerBase, status: 'locked', description: 'gift' } as const);
+
+// an app_only offer does not take unlock
+expectNotAssignable<AgentInsightsRequestScopedOffer>({
+  ...offerBase, status: 'app_only', unlock: 'login', description: 'gift',
+} as const);
+
+// amount is sent together with currency
+expectNotAssignable<AgentInsightsRequestScopedOffer>({ ...offerBase, status: 'app_only', amount: '10' } as const);
+
+// description is required when there is no amount
+expectNotAssignable<AgentInsightsRequestScopedOffer>({ ...offerBase, status: 'app_only' } as const);
+
+// search and recommendations accept requestContext too
+expectAssignable<IAgentInsightsSearchParameters>({
+  shopperInput: 'jacket', pageContext: { pageType: 'home' }, requestContext: { store: { chosen: 'Uptown' } },
+});
+
+expectAssignable<IAgentInsightsRecommendationsParameters>({
+  strategy: 'similar-items',
+  pageContext: { pageType: 'pdp', itemId: 'i1' },
+  requestContext: { shopper: { loggedIn: false } },
+});
