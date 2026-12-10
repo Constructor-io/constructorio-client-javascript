@@ -316,6 +316,37 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         expect(store.local.get(storageKey)).to.be.null;
         helpers.triggerUnload();
       });
+
+      it('Should not add requests to the queue if the consent option is false', () => {
+        store.session.set(humanityStorageKey, true);
+        const requests = new RequestQueue({ ...requestQueueOptions, consent: false });
+
+        requests.queue('https://ac.cnstrc.com/behavior?action=session_start');
+
+        expect(RequestQueue.get()).to.be.an('array').length(0);
+        expect(store.local.get(storageKey)).to.be.null;
+      });
+
+      it('Should not write the humanity check flag to storage if the consent option is false', () => {
+        new RequestQueue({ ...requestQueueOptions, consent: false }); // eslint-disable-line no-new
+
+        helpers.triggerResize();
+
+        expect(store.session.get(humanityStorageKey)).to.be.null;
+      });
+
+      it('Should add requests to the queue after the consent option is set to true and start is called', () => {
+        store.session.set(humanityStorageKey, true);
+        const fetchStub = sinon.spy(() => Promise.resolve({ ok: true }));
+        const options = { ...requestQueueOptions, fetch: fetchStub, consent: false };
+        const requests = new RequestQueue(options);
+
+        options.consent = true;
+        requests.start();
+        requests.queue('https://ac.cnstrc.com/behavior?action=session_start');
+
+        expect(RequestQueue.get()).to.be.an('array').length(1);
+      });
     });
 
     describe('additionalTrackingKeys', () => {

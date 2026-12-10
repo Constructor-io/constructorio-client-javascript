@@ -4793,6 +4793,50 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
       expect(tracker.trackPurchase(requiredParameters)).to.equal(true);
     });
+
+    describe('consent', () => {
+      const purchaseStorageKey = '_constructorio_purchase_order_ids';
+      const purchaseParameters = { ...requiredParameters, orderId: 'consent-order-id' };
+      const fetchStub = () => sinon.spy(() => Promise.resolve({ ok: true, json: () => Promise.resolve({}) }));
+
+      it('Should not record the order ID when consent is false', () => {
+        const { tracker } = new ConstructorIO({
+          apiKey: testApiKey,
+          fetch: fetchStub(),
+          consent: false,
+          ...requestQueueOptions,
+        });
+
+        tracker.trackPurchase(purchaseParameters);
+
+        expect(store.local.get(purchaseStorageKey)).to.equal(null);
+      });
+
+      it('Should track a purchase after consent is set to true when the same order was tracked while consent was false', (done) => {
+        const stubbedFetch = fetchStub();
+        const instance = new ConstructorIO({
+          apiKey: testApiKey,
+          fetch: stubbedFetch,
+          consent: false,
+          ...requestQueueOptions,
+        });
+
+        instance.tracker.trackPurchase(purchaseParameters);
+        instance.setClientOptions({ consent: true });
+
+        instance.tracker.on('success', () => {
+          const requestParams = helpers.extractBodyParamsFromFetch(stubbedFetch);
+          const { orderId } = purchaseParameters;
+
+          expect(stubbedFetch).to.have.been.calledOnce;
+          expect(requestParams).to.have.property('order_id').to.equal(orderId);
+          expect(clientHelpers.hasOrderIdRecord({ orderId, apiKey: testApiKey })).to.equal(true);
+          done();
+        });
+
+        expect(instance.tracker.trackPurchase(purchaseParameters)).to.equal(true);
+      });
+    });
   });
 
   describe('trackRecommendationView', () => {

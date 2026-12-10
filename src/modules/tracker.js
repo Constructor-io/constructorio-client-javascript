@@ -1265,12 +1265,15 @@ class Tracker {
       const { apiKey } = this.options;
 
       if (orderId) {
-        // Don't send another purchase event if we have already tracked the order for the current key
-        if (helpers.hasOrderIdRecord({ orderId, apiKey })) {
-          return false;
-        }
+        // Without consent nothing is sent, so the order ID is neither checked nor recorded
+        if (this.requests.hasConsent()) {
+          // Don't send another purchase event if we have already tracked the order for the current key
+          if (helpers.hasOrderIdRecord({ orderId, apiKey })) {
+            return false;
+          }
 
-        helpers.addOrderIdRecord({ orderId, apiKey });
+          helpers.addOrderIdRecord({ orderId, apiKey });
+        }
 
         // Add order_id to the tracking params
         bodyParams.order_id = orderId;
