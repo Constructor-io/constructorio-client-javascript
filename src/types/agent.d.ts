@@ -270,12 +270,12 @@ declare class Agent {
  * Result of a get*Insights method, response type based on the `stream` value in its parameters:
  * - true: a stream of events (default)
  * - false: one JSON response
- * - a boolean only known at runtime: either of the two
+ * - a boolean only known at runtime
  */
 export type AgentInsightsResult<TParameters> =
   TParameters extends { stream: false } ? AgentInsightsResponse
     : TParameters extends { stream: true } ? ReadableStream<AgentInsightsEvent>
-      : TParameters extends { stream: boolean } ? ReadableStream<AgentInsightsEvent> | AgentInsightsResponse
+      : TParameters extends { stream?: boolean } ? ReadableStream<AgentInsightsEvent> | AgentInsightsResponse
         : ReadableStream<AgentInsightsEvent>;
 
 /* ---------- Agent Insights: JSON Response ---------- */

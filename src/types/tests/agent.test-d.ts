@@ -352,3 +352,12 @@ expectType<Promise<ReadableStream<AgentInsightsEvent>>>(
     shopperInput: 'x', domain: 'shopping', pageContext: { pageType: 'home' }, stream: true,
   }),
 );
+
+// Parameters typed at runtime, so either JSON / stream response is possible
+const typedParameters: IAgentInsightsChatParameters = {
+  shopperInput: 'x', domain: 'shopping', pageContext: { pageType: 'home' }, stream: false,
+};
+
+expectType<Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>>(
+  agent.getChatInsights(typedParameters),
+);
