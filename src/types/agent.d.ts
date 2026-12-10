@@ -321,13 +321,27 @@ export interface AgentInsightsItemResultsContent {
   };
   /** Only for query_refinement */
   listing?: {
-    // Not typed as AgentInsightsListingPageContext, because that is the request type.
-    // Its keys are camelCase (pageType, searchTerm), and the SDK converts them to snake_case before sending.
-    // This page_context comes from the API response, so its keys are snake_case (page_type).
-    page_context: Record<string, any>;
+    page_context: AgentInsightsListingPageContextResponse;
+    /** Filters in `page_context` that the request did not carry */
     added: AgentInsightsFilterExpression[];
+    /** Filters the request carried that `page_context` no longer has */
     removed: AgentInsightsFilterExpression[];
   };
+}
+
+/**
+ * Same fields as AgentInsightsListingPageContext, but in snake_case as the API returns them.
+ */
+export interface AgentInsightsListingPageContextResponse {
+  page_type: 'plp';
+  item_id?: string;
+  variation_id?: string;
+  search_term?: string;
+  browse_filter?: {
+    name: 'group_id';
+    value: string;
+  };
+  filters?: AgentInsightsFilterExpression[];
 }
 
 export interface AgentInsightsItemResults extends AgentInsightsItemResultsContent {

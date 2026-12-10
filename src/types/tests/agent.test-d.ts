@@ -2,6 +2,7 @@ import { expectAssignable, expectNotAssignable, expectType } from 'tsd';
 import Agent, {
   AgentInsightsResponse,
   AgentInsightsEvent,
+  AgentInsightsListingPageContextResponse,
   IAgentInsightsChatParameters,
   IAgentInsightsSearchParameters,
   IAgentInsightsQnaParameters,
@@ -304,6 +305,23 @@ expectType<Promise<AgentInsightsResponse>>(
     { pageContext: { pageType: 'plp', searchTerm: 'jackets' }, stream: false },
   ),
 );
+
+// The listing page_context in the response is snake_case
+expectAssignable<AgentInsightsListingPageContextResponse>({
+  page_type: 'plp',
+  search_term: 'sneakers',
+  browse_filter: { name: 'group_id', value: 'shoes' },
+  filters: [{ name: 'color', value: ['white'] }],
+});
+
+// camelCase request keys are not accepted
+expectNotAssignable<AgentInsightsListingPageContextResponse>({
+  pageType: 'plp',
+  searchTerm: 'sneakers',
+});
+
+// only listing pages are returned
+expectNotAssignable<AgentInsightsListingPageContextResponse>({ page_type: 'home' });
 
 // Narrowing by event name gives the declared data type, not `any`
 declare const insightsEvent: AgentInsightsEvent;
