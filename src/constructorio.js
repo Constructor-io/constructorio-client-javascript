@@ -31,6 +31,21 @@ const computePackageVersion = () => {
   return `${versionPrefix}${versionModifiers.join('-')}${versionModifiers.length ? '-' : ''}${packageVersion}`;
 };
 
+// What each client needs to set up its IDs again when consent is given after construction
+const idSources = new WeakMap();
+
+// Run the ID setup in a DOM context; client and session IDs passed by the caller take precedence
+const resolveIds = ({ clientId, sessionId, idOptions }) => {
+  let session_id;
+  let client_id;
+
+  if (helpers.canUseDOM()) {
+    ({ session_id, client_id } = new ConstructorioID(idOptions || {}));
+  }
+
+  return { clientId: clientId || client_id, sessionId: sessionId || session_id };
+};
+
 /**
  * Class to instantiate the ConstructorIO client.
  */
@@ -105,14 +120,9 @@ class ConstructorIO {
       throw new Error('API key is a required parameter of type string');
     }
 
-    let session_id;
-    let client_id;
     const versionFromGlobal = typeof global !== 'undefined' && global.CLIENT_VERSION;
 
-    // Initialize ID session if DOM context is available
-    if (helpers.canUseDOM()) {
-      ({ session_id, client_id } = new ConstructorioID(idOptions || {}));
-    } else {
+    if (!helpers.canUseDOM()) {
       // Validate session ID is provided
       if (!sessionId || typeof sessionId !== 'number') {
         throw new Error('sessionId is a required user parameter of type number');
@@ -124,6 +134,9 @@ class ConstructorIO {
       }
     }
 
+    // Without consent no IDs are created, stored or sent, and no tracking events are sent
+    const hasConsent = helpers.hasConsent(options);
+    const ids = hasConsent ? resolveIds({ clientId, sessionId, idOptions }) : {};
     const normalizedServiceUrl = serviceUrl && serviceUrl.replace(/\/$/, '');
 
     this.options = {
@@ -135,8 +148,8 @@ class ConstructorIO {
       agentServiceUrl: (agentServiceUrl && agentServiceUrl.replace(/\/$/, '')) || 'https://agent.cnstrc.com',
       assistantServiceUrl: (assistantServiceUrl && assistantServiceUrl.replace(/\/$/, '')) || 'https://assistant.cnstrc.com',
       mediaServiceUrl: (mediaServiceUrl && mediaServiceUrl.replace(/\/$/, '')) || 'https://media-cnstrc.com',
-      sessionId: sessionId || session_id,
-      clientId: clientId || client_id,
+      sessionId: ids.sessionId,
+      clientId: ids.clientId,
       userId,
       segments,
       testCells: helpers.toValidTestCells(testCells),
@@ -150,7 +163,10 @@ class ConstructorIO {
       humanityCheckLocation: humanityCheckLocation || 'session',
       useWindowParameters: useWindowParameters === true,
       additionalTrackingKeys: helpers.toValidAdditionalTrackingKeys(additionalTrackingKeys, apiKey),
+      consent: hasConsent,
     };
+
+    idSources.set(this, { clientId, sessionId, idOptions });
 
     if (useWindowParameters === true) {
       helpers.applyWindowParameterGetters(this.options);
@@ -186,7 +202,7 @@ class ConstructorIO {
    */
   setClientOptions(options) {
     if (Object.keys(options).length) {
-      const { apiKey, segments, testCells, sessionId, userId, sendTrackingEvents, serviceUrl, additionalTrackingKeys } = options;
+      const { apiKey, segments, testCells, sessionId, userId, sendTrackingEvents, serviceUrl, additionalTrackingKeys, consent } = options;
 
       if (apiKey) {
         this.options.apiKey = apiKey;
@@ -212,7 +228,12 @@ class ConstructorIO {
       }
 
       if (sessionId && !helpers.canUseDOM()) {
-        this.options.sessionId = sessionId;
+        idSources.get(this).sessionId = sessionId;
+
+        // Without consent the session ID is kept for later and not sent
+        if (this.options.consent) {
+          this.options.sessionId = sessionId;
+        }
       }
 
       if ('userId' in options) {
@@ -230,6 +251,18 @@ class ConstructorIO {
           additionalTrackingKeys,
           this.options.apiKey,
         );
+      }
+
+      if (typeof consent === 'boolean' && consent !== this.options.consent) {
+        const ids = consent ? resolveIds(idSources.get(this)) : {};
+
+        this.options.consent = consent;
+        this.options.clientId = ids.clientId;
+        this.options.sessionId = ids.sessionId;
+
+        if (consent) {
+          this.tracker.requests.start();
+        }
       }
     }
   }

@@ -114,6 +114,9 @@ const utils = {
     (typeof window !== 'undefined' && window.document && window.document.createElement)
   ),
 
+  // Consent counts unless the `consent` option is exactly false, so leaving it out keeps the default behavior
+  hasConsent: (options) => !(options && options.consent === false),
+
   addEventListener: (eventType, callback, useCapture) => {
     if (utils.canUseDOM()) {
       window.addEventListener(eventType, callback, useCapture);

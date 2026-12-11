@@ -51,6 +51,37 @@ describe('ConstructorIO - Utils - Humanity Check', () => {
         expect(humanity.hasPerformedHumanEvent).to.equal(true);
         expect(store.session.get(storageKey)).to.equal(true);
       });
+
+      it('Should keep a human event in memory only when the consent option is false', () => {
+        const humanity = new HumanityCheck({ consent: false });
+
+        helpers.triggerResize();
+
+        expect(humanity.hasPerformedHumanEvent).to.equal(true);
+        expect(store.session.get(storageKey)).to.equal(null);
+      });
+
+      it('Should write a human event kept in memory to storage once the consent option is true', () => {
+        const options = { consent: false };
+        const humanity = new HumanityCheck(options);
+
+        helpers.triggerResize();
+        options.consent = true;
+        humanity.persistHumanFlag();
+
+        expect(store.session.get(storageKey)).to.equal(true);
+        expect(humanity.isBot()).to.equal(false);
+      });
+
+      it('Should not write anything to storage when no human event was seen and the consent option is true', () => {
+        const options = { consent: false };
+        const humanity = new HumanityCheck(options);
+
+        options.consent = true;
+        humanity.persistHumanFlag();
+
+        expect(store.session.get(storageKey)).to.equal(null);
+      });
     });
 
     describe('humanityCheckLocation', () => {
