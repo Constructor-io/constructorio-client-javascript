@@ -125,7 +125,7 @@ Verified against the generated OpenAPI and the endpoint tests in `Constructor-io
 - Before the implementation, `npx mocha spec/src/modules/tracker.js --grep "Tracker (trackConversion|trackQuizConversion) "`: the 4 "sent when provided" specs failed, wire field missing.
 - After it, the same command with `--retries 3`: 68 passing, 0 failing.
 - `npm run lint`: exit 0. `npm run compile && npm run test:types`: exit 0.
-- `npm run test:parallel -- --jobs 3`: 1221 passing, 22 failing. All 22 are in the guide's baseline: the two `trackMediaImpression*` "before all" hooks, and the PIA tests, which need a key this machine does not have.
+- `npm run test:parallel -- --jobs 3`: 1221 passing, 22 failing. All 22 are in the guide's baseline: the two `trackMediaImpression*` "before all" hooks and the PIA tests, which need keys this machine does not have.
 - Not run: the bundled suites.
 
 ## Decisions and assumptions

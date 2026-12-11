@@ -30,6 +30,29 @@ const url = `http://localhost.test/path/name?query=term&category=cat&${utmParame
 const referrer = 'https://www.google.com/';
 const canonicalUrl = 'https://localhost/';
 const testPlacementId = 'home';
+// Used when the ad service answers but serves no banner for the test placement. The tracking
+// endpoint checks only the format of `banner_ad_id` (base64 that decodes to at least 45 bytes)
+const fallbackBannerAdId = 'AmNpby1zZGstdGVzdC1iYW5uZXIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
+
+// Use the banner the ad service serves for the test placement, or the fallback when it serves none.
+// A missing key or a failed ad request fails the hook, so key and ad service problems stay visible
+async function getTestBannerAdId() {
+  if (!testApiKeyWithAdPlacements) {
+    throw new Error('TEST_MEDIA_REQUEST_API_KEY is not set: the media tracking specs need it');
+  }
+
+  const response = await fetch(`https://display.media-cnstrc.com/display-ads?key=${testApiKeyWithAdPlacements}&placement_ids=${testPlacementId}`);
+
+  if (!response.ok) {
+    throw new Error(`The ad service answered HTTP ${response.status} for placement "${testPlacementId}"`);
+  }
+
+  const data = await response.json().catch((error) => {
+    throw new Error(`The ad service did not answer with JSON: ${error.message}`);
+  });
+
+  return data?.display_ads?.[testPlacementId]?.banner_ad_id || fallbackBannerAdId;
+}
 
 function validateOriginReferrer(requestParams) {
   expect(requestParams).to.have.property('origin_referrer').to.contain('localhost.test/path/name');
@@ -18029,11 +18052,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     before(async () => {
-      const response = await fetch(`https://display.media-cnstrc.com/display-ads?key=${testApiKeyWithAdPlacements}&placement_ids=${testPlacementId}`);
-      const data = await response.json();
-      const ad = data.display_ads[testPlacementId];
       requiredParameters = {
-        bannerAdId: ad.banner_ad_id,
+        bannerAdId: await getTestBannerAdId(),
         placementId: testPlacementId,
       };
     });
@@ -18254,12 +18274,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     before(async () => {
-      const response = await fetch(`https://display.media-cnstrc.com/display-ads?key=${testApiKeyWithAdPlacements}&placement_ids=${testPlacementId}`);
-      const data = await response.json();
-      const ad = data.display_ads[testPlacementId];
-
       requiredParameters = {
-        bannerAdId: ad.banner_ad_id,
+        bannerAdId: await getTestBannerAdId(),
         placementId: testPlacementId,
       };
     });
