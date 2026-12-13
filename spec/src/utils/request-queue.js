@@ -169,6 +169,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
       });
 
       afterEach(() => {
+        sinon.restore();
         requestQueueOptions = {};
 
         window.navigator.__defineGetter__('userAgent', () => defaultAgent);
@@ -333,6 +334,17 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         helpers.triggerResize();
 
         expect(store.session.get(humanityStorageKey)).to.be.null;
+      });
+
+      it('Should not read storage when a send runs after the consent option is set to false', () => {
+        const options = { ...requestQueueOptions, consent: true };
+        const requests = new RequestQueue(options);
+
+        options.consent = false;
+        const storageCalls = ['getItem', 'setItem', 'removeItem'].map((method) => sinon.spy(window.Storage.prototype, method));
+        requests.sendEvents();
+
+        storageCalls.forEach((storageCall) => expect(storageCall).to.not.have.been.called);
       });
 
       it('Should add requests to the queue after the consent option is set to true and start is called', () => {

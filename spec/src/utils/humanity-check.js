@@ -5,6 +5,8 @@
 */
 const dotenv = require('dotenv');
 const chai = require('chai');
+const sinon = require('sinon');
+const sinonChai = require('sinon-chai');
 const chaiAsPromised = require('chai-as-promised');
 const store = require('../../../test/utils/store'); // eslint-disable-line import/extensions
 const HumanityCheck = require('../../../test/utils/humanity-check'); // eslint-disable-line import/extensions
@@ -12,6 +14,7 @@ const helpers = require('../../mocha.helpers');
 const jsdom = require('./jsdom-global');
 
 chai.use(chaiAsPromised);
+chai.use(sinonChai);
 dotenv.config();
 
 const bundled = process.env.BUNDLED === 'true';
@@ -30,6 +33,7 @@ describe('ConstructorIO - Utils - Humanity Check', () => {
       });
 
       afterEach(() => {
+        sinon.restore();
         delete global.CLIENT_VERSION;
         cleanup();
 
@@ -70,6 +74,25 @@ describe('ConstructorIO - Utils - Humanity Check', () => {
         humanity.persistHumanFlag();
 
         expect(store.session.get(storageKey)).to.equal(true);
+        expect(humanity.isBot()).to.equal(false);
+      });
+
+      it('Should not read or write storage on construction when the consent option is false', () => {
+        const storageCalls = ['getItem', 'setItem', 'removeItem'].map((method) => sinon.spy(window.Storage.prototype, method));
+
+        new HumanityCheck({ consent: false }); // eslint-disable-line no-new
+
+        storageCalls.forEach((storageCall) => expect(storageCall).to.not.have.been.called);
+      });
+
+      it('Should count a human flag stored on an earlier visit once the consent option is true', () => {
+        store.session.set(storageKey, true);
+        const options = { consent: false };
+        const humanity = new HumanityCheck(options);
+
+        options.consent = true;
+        humanity.persistHumanFlag();
+
         expect(humanity.isBot()).to.equal(false);
       });
 

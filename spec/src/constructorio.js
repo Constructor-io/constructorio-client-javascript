@@ -956,6 +956,26 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
       expectSharedOption(instance, 'sessionId', undefined);
     });
 
+    it('Should not read or write browser storage when consent is false', async () => {
+      const storageCalls = ['getItem', 'setItem', 'removeItem'].map((method) => sinon.spy(window.Storage.prototype, method));
+      const instance = new ConstructorIO({
+        apiKey: validApiKey,
+        fetch: fetchStub,
+        consent: false,
+        sendTrackingEvents: true,
+        trackingSendDelay: 1,
+      });
+
+      helpers.triggerResize();
+      instance.tracker.trackSessionStart();
+      instance.tracker.trackPurchase({ orderId: 'A-1001', items: [{ itemId: 'item-1' }], revenue: 10 });
+      sendReadRequest(instance, readModuleRequests[0], requestUrls);
+      await wait(50);
+
+      storageCalls.forEach((storageCall) => expect(storageCall).to.not.have.been.called);
+      expect(document.cookie).to.equal('');
+    });
+
     readModuleRequests.forEach((readModuleRequest) => {
       const { name, testCells } = readModuleRequest;
 

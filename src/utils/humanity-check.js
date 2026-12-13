@@ -27,7 +27,8 @@ class HumanityCheck {
     this.store = humanityCheckLocation === 'local' ? store.local : store.session;
 
     // Check if a human event has been performed in the past
-    this.hasPerformedHumanEvent = this.getIsHumanFromStorage();
+    // - Without consent storage is not read, as the storage check itself writes a test key
+    this.hasPerformedHumanEvent = helpers.hasConsent(options) ? this.getIsHumanFromStorage() : false;
 
     // Humanity proved, remove handlers
     const remove = () => {

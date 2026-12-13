@@ -94,14 +94,18 @@ class RequestQueue {
 
   // Read from queue and send events to server
   sendEvents() {
+    // Send nothing without consent, even when the send was scheduled before consent was withdrawn
+    // - Checked before the queue is read, as reading storage writes a test key
+    if (!this.hasConsent()) {
+      return;
+    }
+
     const { fetch } = this.options;
     const queue = RequestQueue.get();
 
     if (
-      // Send nothing without consent, even when the send was scheduled before consent was withdrawn
-      this.hasConsent()
       // Consider user "human" if no DOM context is available
-      && (!helpers.canUseDOM() || !this.humanity.isBot())
+      (!helpers.canUseDOM() || !this.humanity.isBot())
       && !this.requestPending
       && !this.pageUnloading
       && queue.length
