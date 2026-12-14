@@ -41,6 +41,7 @@ jobs:
     outputs:
       allowed: ${{ steps.access.outputs.allowed }}
       refused: ${{ steps.access.outputs.refused }}
+      labeler: ${{ steps.access.outputs.labeler }}
     steps:
       - name: Check that the actor and the person who added the label have write access
         id: access
@@ -102,6 +103,7 @@ jobs:
             fi
             echo "${user} has ${permission} access."
           done
+          echo "labeler=${labeler}" >> "$GITHUB_OUTPUT"
           echo "allowed=true" >> "$GITHUB_OUTPUT"
 
   # A refused label would otherwise stay on the pull request. No checkout here either.
@@ -247,6 +249,7 @@ jobs:
       pull-requests: read
     outputs:
       published: ${{ steps.publish.outputs.published }}
+      fresh: ${{ steps.publish.outputs.fresh }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -336,6 +339,7 @@ jobs:
           else
             npm publish package/*.tgz --tag canary --access public --ignore-scripts
             heading="Canary published"
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
           fi
 
           {
@@ -347,10 +351,121 @@ jobs:
 
           echo "published=true" >> "$GITHUB_OUTPUT"
 
+  # Every publish is posted to Slack, so that anyone can see what went to npm and who asked for it.
+  # The first canary of a pull request starts a thread in the channel; later canaries reply in it.
+  # The thread is remembered in a hidden line of the bot's pull request comment (the comment job).
+  # The token is a secret of the npm-canary environment, so only runs the environment allows get it.
+  # This job runs no pull request code. A failed post fails the run: re-run the failed jobs to post again.
+  notify:
+    name: Post to Slack
+    needs: [authorize, version, publish]
+    if: needs.publish.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: npm-canary
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      thread: ${{ steps.post.outputs.thread }}
+    steps:
+      - name: Post the canary to Slack
+        id: post
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_TOKEN: ${{ secrets.SLACK_CANARY_BOT_TOKEN }}
+          # #cdx-canary-releases. The CDX Canary Releases app must be a member of the channel.
+          SLACK_CHANNEL: C0CSC6SM8CU
+          NAME: ${{ needs.version.outputs.name }}
+          VERSION: ${{ needs.version.outputs.version }}
+          FRESH: ${{ needs.publish.outputs.fresh }}
+          LABELER: ${{ needs.authorize.outputs.labeler }}
+          ACTOR: ${{ github.triggering_actor }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+        run: |
+          if [[ -z "$SLACK_TOKEN" ]]; then
+            echo "::error::The npm-canary environment has no SLACK_CANARY_BOT_TOKEN secret. The canary is published, but it was not posted to Slack."
+            exit 1
+          fi
+
+          # The title and the commit message are read now, not from the event. If a lookup fails, the
+          # post goes out without them: the publish has already happened, so it must still be reported.
+          title=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.title' || true)
+          message=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}" --jq '.commit.message' || true)
+
+          # The thread of this pull request, from the bot's comment. A person with write access can edit
+          # that comment, so the value must look like a Slack timestamp; anything else starts a new thread.
+          # sed, not head: head stops reading after one line, and with pipefail that can fail the step.
+          thread=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- npm-canary -->")))
+              | .body | capture("<!-- npm-canary-slack-thread: (?<ts>[0-9]+[.][0-9]+) -->").ts' \
+            | sed -n '1p' || true)
+          if [[ ! "$thread" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            thread=""
+          fi
+
+          # The title and the commit message are free text that anyone with write access can type, so
+          # jq escapes &, < and > as Slack asks: a title such as <!channel> then shows as text and pings
+          # nobody. jq also builds the JSON, so no value is ever pasted into it as code.
+          text=$(jq -rn \
+            --arg fresh "$FRESH" --arg name "$NAME" --arg version "$VERSION" \
+            --arg pr "$PR_NUMBER" --arg pr_url "$PR_URL" --arg title "$title" \
+            --arg sha "$SHA" --arg message "$message" \
+            --arg labeler "$LABELER" --arg actor "$ACTOR" \
+            --arg server "$GITHUB_SERVER_URL" --arg run_url "$RUN_URL" '
+            def esc: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
+            def cut($n): if length > $n then .[0:$n - 1] + "…" else . end;
+            def user($login): "<\($server)/\($login)|\($login)>";
+            ($title | (split("\n")[0] // "") | cut(100) | esc) as $title |
+            ($message | (split("\n")[0] // "") | cut(100) | esc) as $message |
+            [
+              (if $fresh == "true" then ":package: *Canary published*"
+               else ":repeat: *Canary re-posted* (published by an earlier attempt of this run)" end),
+              "*Package:* `\($name)`",
+              "*Version:* `\($version)`",
+              "*PR:* <\($pr_url)|#\($pr)\(if $title == "" then "" else " \($title)" end)>",
+              "*Commit:* <\($pr_url)/commits/\($sha)|`\($sha[0:7])`\(if $message == "" then "" else " \($message)" end)>",
+              "*Label added by:* \(user($labeler))",
+              "*Triggered by:* \(user($actor))",
+              "*Run:* <\($run_url)|workflow run>",
+              "```npm install \($name)@\($version) --save-exact```"
+            ] | join("\n")')
+
+          # Prints Slack's answer. The token goes in a header read from a file descriptor, so it never
+          # appears in the command line of a process.
+          post() {
+            jq -n --arg channel "$SLACK_CHANNEL" --arg text "$text" --arg thread "$1" \
+              '{channel: $channel, text: $text, unfurl_links: false, unfurl_media: false}
+               + (if $thread == "" then {} else {thread_ts: $thread} end)' \
+              | curl --silent --show-error --fail-with-body --max-time 30 \
+                  --header @<(printf 'Authorization: Bearer %s\n' "$SLACK_TOKEN") \
+                  --header 'Content-Type: application/json; charset=utf-8' \
+                  --data @- https://slack.com/api/chat.postMessage
+          }
+
+          answer=$(post "$thread")
+          # The thread's first message may have been deleted: start a new thread then.
+          if [[ -n "$thread" ]] && [[ $(jq -r '.error // ""' <<< "$answer") =~ ^(thread_not_found|invalid_thread_ts)$ ]]; then
+            echo "::warning::The Slack thread of this pull request is gone. Starting a new one."
+            thread=""
+            answer=$(post "")
+          fi
+          if [[ $(jq -r '.ok' <<< "$answer") != "true" ]]; then
+            echo "::error::Slack refused the post: $(jq -r '.error // "unknown error"' <<< "$answer"). The canary is published, but it was not posted to Slack."
+            exit 1
+          fi
+
+          echo "thread=${thread:-$(jq -r '.ts' <<< "$answer")}" >> "$GITHUB_OUTPUT"
+
+  # Runs after notify even when the Slack post failed: the install command matters more than Slack.
   comment:
     name: Comment on pull request
-    needs: [version, publish]
-    if: needs.publish.outputs.published == 'true'
+    needs: [version, publish, notify]
+    if: always() && needs.publish.result == 'success' && needs.publish.outputs.published == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -363,10 +478,26 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
+          THREAD: ${{ needs.notify.outputs.thread }}
         run: |
           marker='<!-- npm-canary -->'
+
+          # sed, not head: head stops reading after one line, and with pipefail that can fail the step.
+          existing=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${marker}\")))
+              | \"\(.id) \(.body | capture(\"<!-- npm-canary-slack-thread: (?<ts>[0-9]+[.][0-9]+) -->\").ts // \"\")\"" \
+            | sed -n '1p')
+          read -r comment_id old_thread <<< "$existing"
+
+          # Keep the Slack thread when this run did not post, so the next canary still finds it.
+          thread=${THREAD:-$old_thread}
+          if [[ ! "$thread" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            thread=""
+          fi
+
           body=$(cat <<EOF
           ${marker}
+          ${thread:+<!-- npm-canary-slack-thread: ${thread} -->}
           ### 📦 Canary published
 
           \`${NAME}@${VERSION}\` was built from ${SHA}.
@@ -378,11 +509,6 @@ jobs:
           Each new commit to this pull request publishes a new canary while the \`canary\` label is on.
           EOF
           )
-
-          # sed, not head: head stops reading after one line, and with pipefail that can fail the step.
-          comment_id=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
-            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${marker}\"))) | .id" \
-            | sed -n '1p')
 
           if [[ -n "$comment_id" ]]; then
             gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${comment_id}" -f body="$body" > /dev/null
