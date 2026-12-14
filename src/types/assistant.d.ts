@@ -15,6 +15,7 @@ declare class Assistant {
 
   options: ConstructorClientOptions;
 
+  /** @deprecated Use agent.getChatInsights instead. */
   getAssistantResultsStream(
     intent: string,
     parameters?: IAssistantParameters,
