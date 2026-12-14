@@ -45,7 +45,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     const section = 'Products';
 
     it('Should return a response with a valid query, and section', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const { search } = new ConstructorIO({
         apiKey: testApiKey,
@@ -73,7 +73,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section and testCells', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/with-test-cells'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const testCells = { foo: 'bar' };
       const { search } = new ConstructorIO({
@@ -95,7 +95,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should only include valid string testCells in request params', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const testCells = { valid: 'bar', invalid: null, numVal: 123 };
       const { search } = new ConstructorIO({
@@ -115,7 +115,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section and segments', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/with-segments'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const segments = ['foo', 'bar'];
       const { search } = new ConstructorIO({
@@ -137,7 +137,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section and user id', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const userId = 'user-id';
       const { search } = new ConstructorIO({
@@ -158,7 +158,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should include window global userId when useWindowParameters is true and options.userId is absent', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       window.cnstrc = { userId: 'window-user-id' };
       const { search } = new ConstructorIO({
@@ -175,7 +175,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should include window global testCells when useWindowParameters is true and options.testCells is absent', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       window.cnstrc = { testCells: { experiment: 'variation_a' } };
       const { search } = new ConstructorIO({
@@ -192,7 +192,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should include window global userSegments when useWindowParameters is true and options.segments is absent', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       window.cnstrc = { userSegments: ['vip', 'beta'] };
       const { search } = new ConstructorIO({
@@ -209,7 +209,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should prefer options.userId over window global when useWindowParameters is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       window.cnstrc = { userId: 'window-user-id' };
       const { search } = new ConstructorIO({
@@ -227,7 +227,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not include window globals when useWindowParameters is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       window.cnstrc = { userId: 'window-user-id', testCells: { exp: 'var' }, userSegments: ['seg'] };
       const { search } = new ConstructorIO({
@@ -245,7 +245,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and offset', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/with-offset'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const offset = 1;
       const { search } = new ConstructorIO({
@@ -270,7 +270,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and page', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const page = 1;
       const { search } = new ConstructorIO({
@@ -294,7 +294,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and resultsPerPage', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/two-results-per-page'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/two-results-per-page'));
 
       const resultsPerPage = 2;
       const { search } = new ConstructorIO({
@@ -320,7 +320,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and filters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/filtered-by-keywords'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const filters = { keywords: ['battery-powered'] };
       const { search } = new ConstructorIO({
@@ -345,7 +345,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and fmtOptions', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/with-fmt-options'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const fmtOptions = { groups_max_depth: 2, groups_start: 'current' };
       const { search } = new ConstructorIO({
@@ -372,7 +372,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and sortBy', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const sortBy = 'relevance';
       const { search } = new ConstructorIO({
@@ -396,7 +396,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and sortOrder', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/sort-order-ascending'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const sortOrder = 'ascending';
       const { search } = new ConstructorIO({
@@ -420,7 +420,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section with a result_id appended to each result', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
@@ -437,7 +437,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a return a response with pre filter expression properly parsed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/with-pre-filter-expression'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const preFilterExpression = {
         or: [
@@ -475,16 +475,19 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
       });
 
       search.getSearchResults('Jacket', { preFilterExpression }, {}).then((res) => {
+        const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(JSON.stringify(res.request.pre_filter_expression)).to.equal(JSON.stringify(preFilterExpression));
+        expect(JSON.parse(requestedUrlParams.pre_filter_expression)).to.deep.equal(preFilterExpression);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with a valid query, section and hiddenFields', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/with-hidden-fields'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const hiddenFields = ['testField', 'hiddenField2'];
       const { search } = new ConstructorIO({
@@ -509,7 +512,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section and hiddenFacets', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/with-hidden-facets'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const hiddenFacets = ['Brand', 'testFacet'];
       const { search } = new ConstructorIO({
@@ -534,7 +537,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a redirect rule response with a valid query and section', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/redirect'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/redirect'));
 
       const redirectQuery = 'rolling';
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
@@ -552,7 +555,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly encode path parameter', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/special-characters-in-query'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/special-characters-in-query'));
 
       const specialCharacters = '+[]&';
       const querySpecialCharacters = `apple ${specialCharacters}`;
@@ -574,7 +577,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/special-characters-in-sort-by'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/special-characters-in-sort-by'));
 
       const specialCharacters = '+[]&';
       const sortBy = `relevance ${specialCharacters}`;
@@ -596,7 +599,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/non-breaking-spaces-in-sort-by'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/non-breaking-spaces-in-sort-by'));
 
       const breakingSpaces = '   ';
       const sortBy = `relevance ${breakingSpaces} relevance`;
@@ -619,7 +622,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a return a response with qs param properly parsed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/with-qs-param'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const qsParam = {
         num_results_per_page: '10',
@@ -633,17 +636,20 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
       });
 
       search.getSearchResults('Jacket', { qsParam }, {}).then((res) => {
+        const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(res.request.num_results_per_page).to.equal(parseInt(qsParam.num_results_per_page, 10));
         expect(res.request.filters.keywords[0]).to.equal(qsParam.filters.keywords[0]);
+        expect(JSON.parse(requestedUrlParams.qs)).to.deep.equal(qsParam);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a variations_map object in the response', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/with-variations-map'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const variationsMap = {
         group_by: [
@@ -666,6 +672,8 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
       });
 
       search.getSearchResults('Jacket', { variationsMap }, {}).then((res) => {
+        const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
         expect(res).to.have.property('result_id').to.be.an('string');
@@ -673,12 +681,13 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
         expect(res.response.results[0]).to.have.property('variations_map');
         expect(res.response.results[0].variations_map[0]).to.have.property('size');
         expect(res.response.results[0].variations_map[0]).to.have.property('variation');
+        expect(JSON.parse(requestedUrlParams.variations_map)).to.deep.equal(variationsMap);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with a valid filterName, filterValue and additional filters and filterMatchTypes', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/filtered-by-keywords'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const filters = { keywords: ['battery-powered'] };
       const filterMatchTypes = { keywords: 'any' };
@@ -702,7 +711,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should emit an event with response data', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
       const { search } = new ConstructorIO({
         apiKey: testApiKey,
@@ -743,7 +752,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid page parameter is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/invalid-parameters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/invalid-parameters'));
 
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
       const searchParams = {
@@ -755,7 +764,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid resultsPerPage parameter is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/invalid-parameters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/invalid-parameters'));
 
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
       const searchParams = {
@@ -767,7 +776,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid filters parameter is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/invalid-parameters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/invalid-parameters'));
 
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
       const searchParams = {
@@ -779,7 +788,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid sortBy parameter is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/invalid-parameters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/invalid-parameters'));
 
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
       const searchParams = {
@@ -791,7 +800,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid sortOrder parameter is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/invalid-parameters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/invalid-parameters'));
 
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
       const searchParams = {
@@ -803,7 +812,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid section parameter is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/invalid-parameters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/invalid-parameters'));
 
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
@@ -811,7 +820,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid apiKey is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/invalid-api-key'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/invalid-api-key'));
 
       const { search } = new ConstructorIO({ apiKey: 'fyzs7tfF8L161VoAXQ8u', fetch: fetchSpy });
 
@@ -820,7 +829,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', () => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
         const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
@@ -832,7 +841,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', () => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('search/results'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('search/results'));
 
         const { search } = new ConstructorIO({
           apiKey: testApiKey,
@@ -853,7 +862,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     const section = 'Products';
 
     it('Should return a response with a valid query, and section', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const { search } = new ConstructorIO({
         apiKey: testApiKey,
@@ -882,7 +891,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section and testCells', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-with-test-cells'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const testCells = { foo: 'bar' };
       const { search } = new ConstructorIO({
@@ -904,7 +913,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section and segments', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-with-segments'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const segments = ['foo', 'bar'];
       const { search } = new ConstructorIO({
@@ -926,7 +935,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section and user id', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const userId = 'user-id';
       const { search } = new ConstructorIO({
@@ -947,7 +956,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and offset', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-with-offset'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const offset = 1;
       const { search } = new ConstructorIO({
@@ -972,7 +981,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and page', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const page = 1;
       const { search } = new ConstructorIO({
@@ -996,7 +1005,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and resultsPerPage', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-one-result-per-page'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-one-result-per-page'));
 
       const resultsPerPage = 1;
       const { search } = new ConstructorIO({
@@ -1022,7 +1031,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and fmtOptions', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-with-fmt-options'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const fmtOptions = { groups_max_depth: 2, groups_start: 'current' };
       const { search } = new ConstructorIO({
@@ -1049,7 +1058,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section, and sortBy', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const sortBy = 'relevance';
       const { search } = new ConstructorIO({
@@ -1061,16 +1070,19 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
         section,
         sortBy,
       }).then((res) => {
+        const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(res.request.sort_by).to.equal(sortBy);
+        expect(requestedUrlParams).to.have.property('sort_by').to.equal(sortBy);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with a valid query, section with a result_id appended to each result', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
@@ -1087,7 +1099,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a return a response with pre filter expression properly parsed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-with-pre-filter-expression'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const preFilterExpression = {
         or: [
@@ -1125,16 +1137,19 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
       });
 
       search.getVoiceSearchResults(voiceSearchQuery, { preFilterExpression }, {}).then((res) => {
+        const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(JSON.stringify(res.request.pre_filter_expression)).to.equal(JSON.stringify(preFilterExpression));
+        expect(JSON.parse(requestedUrlParams.pre_filter_expression)).to.deep.equal(preFilterExpression);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with a valid query, section and hiddenFields', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-with-hidden-fields'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const hiddenFields = ['testField', 'hiddenField2'];
       const { search } = new ConstructorIO({
@@ -1159,7 +1174,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section and hiddenFacets', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-with-hidden-facets'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const hiddenFacets = ['Brand', 'testFacet'];
       const { search } = new ConstructorIO({
@@ -1184,7 +1199,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly encode path parameter', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-special-characters-in-query'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-special-characters-in-query'));
 
       const specialCharacters = '+[]&';
       const querySpecialCharacters = `${voiceSearchQuery} ${specialCharacters}`;
@@ -1206,7 +1221,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a return a response with qs param properly parsed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-with-qs-param'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const qsParam = {
         num_results_per_page: '10',
@@ -1217,16 +1232,19 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
       });
 
       search.getVoiceSearchResults(voiceSearchQuery, { qsParam }, {}).then((res) => {
+        const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(res.request.num_results_per_page).to.equal(parseInt(qsParam.num_results_per_page, 10));
+        expect(JSON.parse(requestedUrlParams.qs)).to.deep.equal(qsParam);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a variations_map object in the response', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-with-variations-map'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const variationsMap = {
         group_by: [
@@ -1249,6 +1267,8 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
       });
 
       search.getVoiceSearchResults('show me Jacket', { variationsMap }, {}).then((res) => {
+        const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
         expect(res).to.have.property('result_id').to.be.an('string');
@@ -1256,12 +1276,13 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
         expect(res.response.results[0]).to.have.property('variations_map');
         expect(res.response.results[0].variations_map[0]).to.have.property('size');
         expect(res.response.results[0].variations_map[0]).to.have.property('variation');
+        expect(JSON.parse(requestedUrlParams.variations_map)).to.deep.equal(variationsMap);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should emit an event with response data', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
       const { search } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1302,7 +1323,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid page parameter is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/invalid-parameters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/invalid-parameters'));
 
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
       const searchParams = {
@@ -1314,7 +1335,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid resultsPerPage parameter is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/invalid-parameters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/invalid-parameters'));
 
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
       const searchParams = {
@@ -1326,7 +1347,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid section parameter is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/invalid-parameters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/invalid-parameters'));
 
       const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
@@ -1334,7 +1355,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid apiKey is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('search/invalid-api-key'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('search/invalid-api-key'));
 
       const { search } = new ConstructorIO({ apiKey: 'fyzs7tfF8L161VoAXQ8u', fetch: fetchSpy });
 
@@ -1343,7 +1364,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', () => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-results'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
         const { search } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
@@ -1355,7 +1376,7 @@ describe(`ConstructorIO - Search${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', () => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('search/voice-results'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('search/voice-results'));
 
         const { search } = new ConstructorIO({
           apiKey: testApiKey,

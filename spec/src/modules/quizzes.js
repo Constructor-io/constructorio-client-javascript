@@ -50,7 +50,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
 
   describe('getQuizAllQuestions', () => {
     it('Should return a result provided a valid apiKey and quizId', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/all-questions'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/all-questions'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -74,7 +74,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result provided a valid apiKey, quizId and section', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/all-questions'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/all-questions'));
 
       const section = 'Products';
       const { quizzes } = new ConstructorIO({
@@ -93,7 +93,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result provided a valid apiKey, quizId and quizVersionId', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/all-questions'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/all-questions'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -116,7 +116,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should error when fetching quiz questions with an invalid quizId', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/quiz-not-found'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/quiz-not-found'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -135,7 +135,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should error when fetching quiz questions with an invalid apiKey', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/invalid-api-key'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/invalid-api-key'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: 'invalidKey',
@@ -146,7 +146,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected if an invalid quizVersionId is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/quiz-version-not-found'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/quiz-version-not-found'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -157,7 +157,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return 400 when quiz has jump logic', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/question-retrieval-not-supported'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/question-retrieval-not-supported'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -175,7 +175,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     const quizSessionId = 'test-session-id';
 
     it('Should return a result provided a valid apiKey and quizId', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/next-question'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/next-question'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -200,7 +200,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result provided a valid apiKey, quizId and section', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/next-question'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/next-question'));
 
       const section = 'Products';
       const { quizzes } = new ConstructorIO({
@@ -221,7 +221,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result provided a valid apiKey, quizId and quizVersionId, quizSessionId', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/next-question'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/next-question'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -247,7 +247,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result provided a valid apiKey, quizId and user id', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/next-question'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/next-question'));
 
       const userId = 'user-id';
       const { quizzes } = new ConstructorIO({
@@ -269,7 +269,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result provided a valid apiKey, quizId and segments', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/next-question'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/next-question'));
 
       const segments = ['foo', 'bar'];
       const { quizzes } = new ConstructorIO({
@@ -291,7 +291,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return result given answers parameter', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/next-question-after-answers'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/next-question-after-answers'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -307,7 +307,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should skip tracking', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/next-question-after-answers'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/next-question-after-answers'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -324,7 +324,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected if an invalid quizVersionId is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/quiz-version-not-found'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/quiz-version-not-found'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -335,7 +335,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected if an invalid quizId is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/quiz-not-found'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/quiz-not-found'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -355,7 +355,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', () => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/next-question'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/next-question'));
 
         const { quizzes } = new ConstructorIO({
           apiKey: quizApiKey,
@@ -366,7 +366,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', () => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/next-question'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/next-question'));
 
         const { quizzes } = new ConstructorIO({
           apiKey: quizApiKey,
@@ -379,7 +379,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should be rejected if an invalid apiKey is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/invalid-api-key'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/invalid-api-key'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: 'invalidKey',
@@ -394,7 +394,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     const quizSessionId = 'test-session-id';
 
     it('Should return result given valid API key and answers parameter', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -425,7 +425,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result given valid API key, answers and section parameters', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results'));
 
       const section = 'Products';
       const { quizzes } = new ConstructorIO({
@@ -450,7 +450,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result given fmtOptions parameters', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results-with-hidden-fields'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results-with-hidden-fields'));
 
       const fmtOptions = { hidden_fields: ['testField', 'hiddenField2'] };
       const { quizzes } = new ConstructorIO({
@@ -478,7 +478,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result given hiddenField parameters', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results-with-hidden-fields'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results-with-hidden-fields'));
 
       const hiddenFields = ['testField', 'hiddenField2'];
       const { quizzes } = new ConstructorIO({
@@ -506,7 +506,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result provided a valid apiKey, quizId, quizVersionId and quizSessionId', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch(['quizzes/next-question', 'quizzes/results']));
+      const fetchSpy = sinon.spy(helpers.fetchForMock(['quizzes/next-question', 'quizzes/results']));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -537,7 +537,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result provided a valid apiKey, quizId and user id', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results'));
 
       const userId = 'user-id';
       const { quizzes } = new ConstructorIO({
@@ -563,7 +563,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result provided a valid apiKey, quizId and segments', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results'));
 
       const segments = ['foo', 'bar'];
       const { quizzes } = new ConstructorIO({
@@ -588,7 +588,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result given valid API key, answers, and page parameters', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results'));
 
       const page = 1;
       const { quizzes } = new ConstructorIO({
@@ -613,7 +613,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result given valid API key, answers, and resultsPerPage parameters', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results'));
 
       const resultsPerPage = 2;
       const { quizzes } = new ConstructorIO({
@@ -638,7 +638,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result given valid API key, answers, and filters parameters', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results'));
 
       const filters = { Color: ['Blue'] };
       const { quizzes } = new ConstructorIO({
@@ -664,7 +664,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected if an invalid quizVersionId is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/missing-quiz-session-id'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/missing-quiz-session-id'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -683,7 +683,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected if an invalid quizId is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/missing-quiz-session-id'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/missing-quiz-session-id'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -694,7 +694,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected if an invalid apiKey is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/missing-quiz-session-id'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/missing-quiz-session-id'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: 'invalidKey',
@@ -722,7 +722,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', () => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results'));
 
         const { quizzes } = new ConstructorIO({
           apiKey: quizApiKey,
@@ -733,7 +733,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', () => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results'));
 
         const { quizzes } = new ConstructorIO({
           apiKey: quizApiKey,
@@ -748,7 +748,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
 
   describe('getQuizResultsConfig', () => {
     it('Should return result given valid API key and quiz id', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results-config'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results-config'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -765,7 +765,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a result provided a valid apiKey, quizId, quizVersionId', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/results-config'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/results-config'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -789,7 +789,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected if an invalid quizVersionId is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/quiz-version-not-found'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/quiz-version-not-found'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -808,7 +808,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected if an invalid quizId is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/quiz-not-found'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/quiz-not-found'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: quizApiKey,
@@ -819,7 +819,7 @@ describe(`ConstructorIO - Quizzes${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected if an invalid apiKey is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('quizzes/invalid-api-key'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('quizzes/invalid-api-key'));
 
       const { quizzes } = new ConstructorIO({
         apiKey: 'invalidKey',

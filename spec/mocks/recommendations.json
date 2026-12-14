@@ -8,11 +8,56 @@
           "drill"
         ],
         "section": "Products",
-        "pod_id": "item_page_1"
+        "pod_id": "item_page_1",
+        "variations_map": {
+          "group_by": [
+            {
+              "name": "variation",
+              "field": "data.variation_id"
+            }
+          ],
+          "values": {
+            "size": {
+              "aggregation": "all",
+              "field": "data.facets.size"
+            }
+          },
+          "dtype": "array"
+        }
       },
       "response": {
-        "results": [],
-        "total_num_results": 0,
+        "results": [
+          {
+            "data": {
+              "id": "10001",
+              "variation_id": "20001"
+            },
+            "value": "item1 variation",
+            "is_slotted": true,
+            "strategy": {
+              "id": "alternative_items"
+            },
+            "variations_map": [
+              {
+                "variation": "20001",
+                "size": [
+                  null
+                ]
+              }
+            ]
+          },
+          {
+            "data": {
+              "id": "10002"
+            },
+            "value": "Item2",
+            "is_slotted": true,
+            "strategy": {
+              "id": "alternative_items"
+            }
+          }
+        ],
+        "total_num_results": 2,
         "pod": {
           "id": "item_page_1",
           "display_name": "You may also like",
@@ -30,141 +75,15 @@
       "request": {
         "item_id": "power_drill",
         "section": "Products",
-        "pod_id": "item_page_1"
-      },
-      "response": {
-        "results": [],
-        "total_num_results": 0,
-        "pod": {
-          "id": "item_page_1",
-          "display_name": "You may also like",
-          "channels": [
-            "site"
-          ]
-        }
-      },
-      "result_id": "be460837-24ee-4458-9be3-786be9b9cb92"
-    }
-  },
-  "with-variation-id": {
-    "status": 200,
-    "body": {
-      "request": {
-        "item_id": "power_drill",
+        "pod_id": "item_page_1",
         "variation_id": "power_drill_variation",
-        "section": "Products",
-        "pod_id": "item_page_1"
-      },
-      "response": {
-        "results": [],
-        "total_num_results": 0,
-        "pod": {
-          "id": "item_page_1",
-          "display_name": "You may also like",
-          "channels": [
-            "site"
-          ]
-        }
-      },
-      "result_id": "204e4c0b-4f1d-4edf-b705-fcbef7de1de1"
-    }
-  },
-  "with-num-results": {
-    "status": 200,
-    "body": {
-      "request": {
-        "item_id": [
-          "power_drill",
-          "drill"
-        ],
         "num_results": 2,
-        "section": "Products",
-        "pod_id": "item_page_1"
-      },
-      "response": {
-        "results": [],
-        "total_num_results": 0,
-        "pod": {
-          "id": "item_page_1",
-          "display_name": "You may also like",
-          "channels": [
-            "site"
-          ]
-        }
-      },
-      "result_id": "5650e175-e3a4-4ebd-b69e-ffc5240f3aa7"
-    }
-  },
-  "with-hidden-fields": {
-    "status": 200,
-    "body": {
-      "request": {
-        "item_id": [
-          "power_drill",
-          "drill"
-        ],
-        "fmt_options": {
-          "hidden_fields": [
-            "hiddenField1",
-            "hiddenField2"
-          ]
-        },
-        "section": "Products",
-        "pod_id": "item_page_1"
-      },
-      "response": {
-        "results": [],
-        "total_num_results": 0,
-        "pod": {
-          "id": "item_page_1",
-          "display_name": "You may also like",
-          "channels": [
-            "site"
-          ]
-        }
-      },
-      "result_id": "184a6990-7052-47b6-8cfe-f5e39426a86b"
-    }
-  },
-  "with-fmt-options": {
-    "status": 200,
-    "body": {
-      "request": {
-        "item_id": [
-          "power_drill",
-          "drill"
-        ],
         "fmt_options": {
           "hidden_fields": [
             "testField",
             "hiddenField2"
           ]
         },
-        "section": "Products",
-        "pod_id": "item_page_1"
-      },
-      "response": {
-        "results": [],
-        "total_num_results": 0,
-        "pod": {
-          "id": "item_page_1",
-          "display_name": "You may also like",
-          "channels": [
-            "site"
-          ]
-        }
-      },
-      "result_id": "c8448ec0-b978-45e3-8bb6-a78f07757ac2"
-    }
-  },
-  "with-pre-filter-expression": {
-    "status": 200,
-    "body": {
-      "request": {
-        "item_id": [
-          "power_drill",
-          "drill"
-        ],
         "pre_filter_expression": {
           "or": [
             {
@@ -200,13 +119,33 @@
               ]
             }
           ]
-        },
-        "section": "Products",
-        "pod_id": "item_page_1"
+        }
       },
       "response": {
-        "results": [],
-        "total_num_results": 0,
+        "results": [
+          {
+            "data": {
+              "id": "10001",
+              "variation_id": "20001"
+            },
+            "value": "item1 variation",
+            "is_slotted": true,
+            "strategy": {
+              "id": "alternative_items"
+            }
+          },
+          {
+            "data": {
+              "id": "10002"
+            },
+            "value": "Item2",
+            "is_slotted": true,
+            "strategy": {
+              "id": "alternative_items"
+            }
+          }
+        ],
+        "total_num_results": 2,
         "pod": {
           "id": "item_page_1",
           "display_name": "You may also like",
@@ -215,10 +154,10 @@
           ]
         }
       },
-      "result_id": "cae802fa-2e87-4812-870a-24127b6a652d"
+      "result_id": "be460837-24ee-4458-9be3-786be9b9cb92"
     }
   },
-  "with-variations-map": {
+  "with-hidden-fields": {
     "status": 200,
     "body": {
       "request": {
@@ -226,20 +165,11 @@
           "power_drill",
           "drill"
         ],
-        "variations_map": {
-          "group_by": [
-            {
-              "name": "variation",
-              "field": "data.variation_id"
-            }
-          ],
-          "values": {
-            "size": {
-              "aggregation": "all",
-              "field": "data.facets.size"
-            }
-          },
-          "dtype": "array"
+        "fmt_options": {
+          "hidden_fields": [
+            "hiddenField1",
+            "hiddenField2"
+          ]
         },
         "section": "Products",
         "pod_id": "item_page_1"
@@ -255,7 +185,7 @@
           ]
         }
       },
-      "result_id": "b57205bd-34ff-4bd4-a75c-fe23e1608cdc"
+      "result_id": "184a6990-7052-47b6-8cfe-f5e39426a86b"
     }
   },
   "query-recommendations": {
@@ -334,7 +264,8 @@
           ]
         },
         "section": "Products",
-        "pod_id": "filtered_items"
+        "pod_id": "filtered_items",
+        "item_id": "power_drill"
       },
       "response": {
         "results": [],
@@ -348,33 +279,6 @@
         }
       },
       "result_id": "a456feb6-fa33-4d83-9d85-a55f746096f6"
-    }
-  },
-  "filtered-items-with-item-id": {
-    "status": 200,
-    "body": {
-      "request": {
-        "item_id": "power_drill",
-        "filters": {
-          "keywords": [
-            "battery-powered"
-          ]
-        },
-        "section": "Products",
-        "pod_id": "filtered_items"
-      },
-      "response": {
-        "results": [],
-        "total_num_results": 0,
-        "pod": {
-          "id": "filtered_items",
-          "display_name": "Filtered Items",
-          "channels": [
-            "site"
-          ]
-        }
-      },
-      "result_id": "d141a2ee-4b2f-4d06-a670-c28e25096e52"
     }
   },
   "invalid-parameters": {

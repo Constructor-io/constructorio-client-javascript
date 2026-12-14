@@ -97,12 +97,12 @@ const loadMock = (mockName) => {
   return mock;
 };
 
-// The fetch a test should use, e.g. mockFetch('search/results'):
+// The fetch a test should use, e.g. fetchForMock('search/results'):
 // - live mode (default): the real fetch, the name is ignored
 // - mock mode: a fetch that answers with that mock response
 // For tests making several requests that need different responses, pass a list of names:
 // the first request gets the first response and so on, the last one is reused after that.
-const mockFetch = (mockNames) => {
+const fetchForMock = (mockNames) => {
   if (!isMockMode) {
     return fetch;
   }
@@ -181,7 +181,7 @@ const mockEventSource = (mockName) => {
 
 module.exports = {
   isMockMode,
-  mockFetch,
+  fetchForMock,
   mockEventSource,
   triggerResize,
   triggerUnload,

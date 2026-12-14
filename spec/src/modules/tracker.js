@@ -80,7 +80,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
   describe('trackSessionStart', () => {
     it('V2 Should respond with a valid response', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -111,7 +111,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -143,7 +143,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response with segments', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -171,7 +171,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response with userId', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -199,7 +199,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -226,7 +226,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is not defined', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -252,7 +252,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -279,7 +279,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -306,7 +306,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response with testCells', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -334,7 +334,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response with multiple testCells', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = {
         foo: 'bar',
@@ -368,7 +368,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should only include valid string testCells in request params', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { valid: 'bar', invalid: null, numVal: 123 };
       const { tracker } = new ConstructorIO({
@@ -394,7 +394,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -411,7 +411,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -432,7 +432,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -461,7 +461,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const nonBreakingSpaces = '   ';
       const userId = `user-id ${nonBreakingSpaces} user-id`;
@@ -491,7 +491,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should include window globals in tracking requests when useWindowParameters is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       window.cnstrc = { userId: 'window-user-id', testCells: { exp: 'var' }, userSegments: ['seg1', 'seg2'] };
       const { tracker } = new ConstructorIO({
@@ -517,7 +517,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should prefer options.userId over window global in tracking requests when useWindowParameters is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       window.cnstrc = { userId: 'window-user-id' };
       const instance = new ConstructorIO({
@@ -541,7 +541,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
   describe('trackInputFocus', () => {
     it('V2 Should respond with a valid response', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -585,7 +585,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -612,7 +612,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -644,7 +644,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response with segments', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -672,7 +672,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response with userId', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -700,7 +700,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -727,7 +727,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -754,7 +754,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response with testCells', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -783,7 +783,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -800,7 +800,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -821,7 +821,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -850,7 +850,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -899,7 +899,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('V2 Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -948,7 +948,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Backwards Compatibility - V2 Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1004,7 +1004,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1050,7 +1050,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1083,7 +1083,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -1111,7 +1111,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -1139,7 +1139,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -1167,7 +1167,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1201,7 +1201,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1253,7 +1253,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1280,7 +1280,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1308,7 +1308,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -1325,7 +1325,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -1346,7 +1346,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode path parameter', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const termSpecialCharacters = `apple ${specialCharacters}`;
@@ -1374,7 +1374,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -1403,7 +1403,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -1445,7 +1445,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1485,7 +1485,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1518,7 +1518,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -1546,7 +1546,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -1574,7 +1574,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -1602,7 +1602,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1630,7 +1630,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1670,7 +1670,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1697,7 +1697,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1725,7 +1725,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -1742,7 +1742,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -1763,7 +1763,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should truncate url param to 2048 characters max', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const longUrl = createLongUrl(3000);
       const truncatedUrl = longUrl.slice(0, 2048);
@@ -1803,7 +1803,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Backwards Compatibility - V2 Should respond with a valid response when term and snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1849,7 +1849,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('V2 Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1890,7 +1890,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Backwards Compatibility - Should respond with a valid response when term and snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1927,7 +1927,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -1959,7 +1959,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -1987,7 +1987,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -2015,7 +2015,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -2043,7 +2043,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2070,7 +2070,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2124,7 +2124,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2151,7 +2151,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2179,7 +2179,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -2196,7 +2196,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -2217,7 +2217,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode path parameter', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const termSpecialCharacters = `apple ${specialCharacters}`;
@@ -2245,7 +2245,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -2274,7 +2274,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -2304,7 +2304,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly obfuscate PII in a path parameter', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const termWithPII = ' test-email@gmail.com';
       const replaceWith = '<email_omitted>';
@@ -2333,7 +2333,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly obfuscate PII in a query parameter', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const termWithPII = ' test-email@gmail.com';
       const replaceWith = '<email_omitted>';
@@ -2385,7 +2385,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     const transformedItems = [{ item_id: '1' }, { item_id: '2' }, { item_id: '3' }];
 
     it('Backwards Compatibility - Should respond with a valid response when term and snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2444,7 +2444,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term and parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2493,7 +2493,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2537,7 +2537,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -2571,7 +2571,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -2603,7 +2603,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -2635,7 +2635,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -2667,7 +2667,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2696,7 +2696,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term and legacy parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2724,7 +2724,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, and zero value num_results parameter are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2750,7 +2750,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should trim term parameter if extra spaces are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const spaceTerm = `   ${term}   `;
       const { tracker } = new ConstructorIO({
@@ -2797,7 +2797,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2828,7 +2828,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2860,7 +2860,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -2877,7 +2877,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -2898,7 +2898,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should send all items when more than 100 items are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -2931,7 +2931,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -2964,7 +2964,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -2998,7 +2998,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should truncate url param to 2048 characters max', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const longUrl = createLongUrl(3000);
       const truncatedUrl = longUrl.slice(0, 2048);
@@ -3028,7 +3028,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response when resultOffset is passed as an integer', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3057,7 +3057,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response and omit result_offset when resultOffset is not provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3085,7 +3085,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should receive error from backend when both resultPage and resultOffset are passed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/result-page-and-offset'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/result-page-and-offset'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3145,7 +3145,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Backwards Compatibility - V2 Should respond with a valid response when term and snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3204,7 +3204,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('V2 Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3254,7 +3254,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('V2 Should return valid response when resultOffset is passed as an integer', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3283,7 +3283,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('V2 Should return valid response and omit result_offset when resultOffset is not provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3311,7 +3311,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('V2 Should receive error from backend when both resultPage and resultOffset are passed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/result-page-and-offset'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/result-page-and-offset'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3341,7 +3341,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Backwards Compatibility - Should respond with a valid response when term and snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3380,7 +3380,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3413,7 +3413,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -3441,7 +3441,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3468,7 +3468,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -3496,7 +3496,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -3524,7 +3524,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and variation id is provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3553,7 +3553,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3586,7 +3586,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term and legacy parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3613,7 +3613,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term and item_is_convertible are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3674,7 +3674,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3701,7 +3701,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3729,7 +3729,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -3746,7 +3746,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -3767,7 +3767,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode path parameter', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const termSpecialCharacters = `apple ${specialCharacters}`;
@@ -3795,7 +3795,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -3824,7 +3824,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -3854,7 +3854,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when an invalid section is used', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/unknown-section'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/unknown-section'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3889,7 +3889,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Backwards Compatibility - Should respond with a valid response when term and snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3930,7 +3930,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -3963,7 +3963,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters, and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4001,7 +4001,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and section should be defaulted when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const clonedParameters = cloneDeep(requiredParameters);
       const { tracker } = new ConstructorIO({
@@ -4030,7 +4030,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4057,7 +4057,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -4085,7 +4085,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -4113,7 +4113,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should ensure userId is passed as a string', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 123;
       const { tracker } = new ConstructorIO({
@@ -4141,7 +4141,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -4169,7 +4169,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and conversion type are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4196,7 +4196,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and custom conversion type are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4230,7 +4230,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term and legacy parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4263,7 +4263,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('should respond with a valid response if isCustomType is true, displayName is provided, and no type is specified', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4296,7 +4296,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('should respond with an error if isCustomType is true, type is provided, and no displayName is specified', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/invalid-conversion-type'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/invalid-conversion-type'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4329,7 +4329,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('should support v1 endpoint arguments', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4373,7 +4373,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should trim term parameter if extra spaces are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const spaceTerm = `   ${term}   `;
       const { tracker } = new ConstructorIO({
@@ -4406,7 +4406,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4433,7 +4433,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4461,7 +4461,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -4478,7 +4478,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -4499,7 +4499,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -4528,7 +4528,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -4558,7 +4558,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when analyticsTags are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4619,7 +4619,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     ];
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4657,7 +4657,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4690,7 +4690,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4722,7 +4722,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4751,7 +4751,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -4779,7 +4779,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and section should be defaulted when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4805,7 +4805,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -4833,7 +4833,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -4861,7 +4861,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and limit items to no more than 100', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4902,7 +4902,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4929,7 +4929,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -4958,7 +4958,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     // store2 doesn't seem to maintain the `window` context for bundled version
     if (!bundled) {
       it('Should not send a purchase event if the order has been tracked already', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -4986,7 +4986,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should send a purchase event if the order has not been tracked yet', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -5034,7 +5034,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -5051,7 +5051,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -5072,7 +5072,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -5101,7 +5101,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -5146,7 +5146,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -5189,7 +5189,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -5223,7 +5223,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const clonedParameters = cloneDeep(requiredParameters);
       const { tracker } = new ConstructorIO({
@@ -5253,7 +5253,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and section should be defaulted when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const clonedParameters = cloneDeep(requiredParameters);
       const { tracker } = new ConstructorIO({
@@ -5282,7 +5282,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and items are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const items = [
         { itemId: '123', variationId: '234' },
@@ -5315,7 +5315,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -5343,7 +5343,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -5371,7 +5371,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -5399,7 +5399,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -5441,7 +5441,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -5468,7 +5468,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -5496,7 +5496,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -5513,7 +5513,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -5534,7 +5534,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -5563,7 +5563,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -5593,7 +5593,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when seedItemIds is an array', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const seedItemIds = ['123'];
       const { tracker } = new ConstructorIO({
@@ -5624,7 +5624,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and convert seedItemIds to an array if it\'s is a number', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const seedItemIds = 123;
       const { tracker } = new ConstructorIO({
@@ -5655,7 +5655,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and convert seedItemIds to an array if it\'s a string', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const seedItemIds = '123';
       const { tracker } = new ConstructorIO({
@@ -5686,7 +5686,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and omit seed_item_ids if seedItemIds is null', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const seedItemIds = null;
       const { tracker } = new ConstructorIO({
@@ -5717,7 +5717,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and omit seed_item_ids if seedItemIds is an object', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const seedItemIds = { seedItemIds: '123' };
       const { tracker } = new ConstructorIO({
@@ -5748,7 +5748,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should truncate url param to 2048 characters max', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const longUrl = createLongUrl(3000);
       const truncatedUrl = longUrl.slice(0, 2048);
@@ -5778,7 +5778,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response when resultOffset is passed as an integer', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -5807,7 +5807,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response and omit result_offset when resultOffset is not provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -5835,7 +5835,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should receive error from backend when both resultPage and resultOffset are passed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/result-page-and-offset'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/result-page-and-offset'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -5885,7 +5885,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -5930,7 +5930,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -5964,7 +5964,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Backwards Compatibility - Should respond with a valid response when only item_name is provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6003,7 +6003,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when only item_name is provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6042,7 +6042,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and section should be defaulted when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const clonedParameters = cloneDeep(requiredParameters);
       const { tracker } = new ConstructorIO({
@@ -6071,7 +6071,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6098,7 +6098,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -6126,7 +6126,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -6154,7 +6154,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -6182,7 +6182,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6228,7 +6228,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6255,7 +6255,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6283,7 +6283,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -6300,7 +6300,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -6321,7 +6321,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -6350,7 +6350,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -6380,7 +6380,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when seedItemIds is provided as an array of strings', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6405,7 +6405,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and convert seedItemIds to array when provided as string', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6430,7 +6430,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and convert seedItemIds to array when provided as number', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6455,7 +6455,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and omit seed_item_ids when seedItemIds is empty string', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6480,7 +6480,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and omit seed_item_ids when seedItemIds is empty array', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6505,7 +6505,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response when resultOffset is passed as an integer', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6534,7 +6534,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response and omit result_offset when resultOffset is not provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6562,7 +6562,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should receive error from backend when both resultPage and resultOffset are passed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/result-page-and-offset'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/result-page-and-offset'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6632,7 +6632,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     ];
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6680,7 +6680,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6716,7 +6716,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and section should be defaulted when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const clonedParameters = cloneDeep(requiredParameters);
       const { tracker } = new ConstructorIO({
@@ -6745,7 +6745,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6772,7 +6772,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -6800,7 +6800,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -6828,7 +6828,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -6856,7 +6856,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6888,7 +6888,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send all items when more than 100 items are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6932,7 +6932,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6959,7 +6959,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -6987,7 +6987,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -7004,7 +7004,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -7025,7 +7025,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -7054,7 +7054,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -7084,7 +7084,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should truncate url param to 2048 characters max', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const longUrl = createLongUrl(3000);
       const truncatedUrl = longUrl.slice(0, 2048);
@@ -7114,7 +7114,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response when resultOffset is passed as an integer', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7143,7 +7143,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response and omit result_offset when resultOffset is not provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7171,7 +7171,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should receive error from backend when both resultPage and resultOffset are passed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/result-page-and-offset'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/result-page-and-offset'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7217,7 +7217,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7251,7 +7251,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and section should be defaulted when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const clonedParameters = cloneDeep(requiredParameters);
       const { tracker } = new ConstructorIO({
@@ -7280,7 +7280,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7307,7 +7307,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -7335,7 +7335,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -7363,7 +7363,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -7391,7 +7391,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7433,7 +7433,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7460,7 +7460,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7488,7 +7488,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -7505,7 +7505,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -7526,7 +7526,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -7555,7 +7555,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -7613,7 +7613,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7661,7 +7661,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7696,7 +7696,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and section should be defaulted when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const clonedParameters = cloneDeep(requiredParameters);
       const { tracker } = new ConstructorIO({
@@ -7725,7 +7725,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7752,7 +7752,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -7780,7 +7780,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -7808,7 +7808,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -7836,7 +7836,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7871,7 +7871,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and non-existent item id are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7920,7 +7920,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7947,7 +7947,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -7975,7 +7975,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -7992,7 +7992,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -8013,7 +8013,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -8042,7 +8042,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -8072,7 +8072,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when legacy parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8099,7 +8099,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response when resultOffset is passed as an integer', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8128,7 +8128,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response and omit result_offset when resultOffset is not provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8156,7 +8156,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should receive error from backend when both resultPage and resultOffset are passed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/result-page-and-offset'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/result-page-and-offset'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8198,7 +8198,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8235,7 +8235,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8267,7 +8267,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response and section should be defaulted when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const clonedParameters = cloneDeep(requiredParameters);
       const { tracker } = new ConstructorIO({
@@ -8296,7 +8296,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8323,7 +8323,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -8351,7 +8351,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -8379,7 +8379,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -8409,7 +8409,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8438,7 +8438,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and non-existent item id are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8483,7 +8483,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8510,7 +8510,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8538,7 +8538,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -8555,7 +8555,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -8576,7 +8576,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -8605,7 +8605,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -8635,7 +8635,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response when resultOffset is passed as an integer', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8664,7 +8664,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response and omit result_offset when resultOffset is not provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8711,6 +8711,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when relatedSearchTerm and searchTerm are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -8753,6 +8755,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when relatedSearchTerm, filterName and filterValue are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -8781,6 +8785,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -8806,6 +8812,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8832,6 +8840,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8858,6 +8868,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -8884,6 +8896,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -8913,6 +8927,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when resultOffset and resultCount are zero', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -9004,6 +9020,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -9030,8 +9048,11 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
+          fetch: fetchSpy,
           ...requestQueueOptions,
         });
 
@@ -9044,8 +9065,11 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
+          fetch: fetchSpy,
           networkParameters: {
             timeout: 20,
           },
@@ -9062,6 +9086,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
       const { tracker } = new ConstructorIO({
@@ -9110,6 +9136,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when relatedFilterName, relatedFilterValue and searchTerm are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -9153,6 +9181,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when relatedFilterName, relatedFilterValue, filterName and filterValue are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -9182,6 +9212,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -9207,6 +9239,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -9233,6 +9267,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -9259,6 +9295,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -9285,6 +9323,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -9314,6 +9354,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when resultOffset and resultCount are zero', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -9416,6 +9458,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -9442,8 +9486,11 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
+          fetch: fetchSpy,
           ...requestQueueOptions,
         });
 
@@ -9456,8 +9503,11 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
+          fetch: fetchSpy,
           networkParameters: {
             timeout: 20,
           },
@@ -9474,6 +9524,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
       const { tracker } = new ConstructorIO({
@@ -9537,7 +9589,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     ];
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -9578,7 +9630,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -9613,7 +9665,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when result_count is zero', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -9648,7 +9700,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -9675,7 +9727,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -9703,7 +9755,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -9731,7 +9783,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -9759,7 +9811,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -9874,7 +9926,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -9901,7 +9953,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -9929,7 +9981,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -9946,7 +9998,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -9967,7 +10019,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -9996,7 +10048,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -10026,7 +10078,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should truncate url param to 2048 characters max', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const longUrl = createLongUrl(3000);
       const truncatedUrl = longUrl.slice(0, 2048);
@@ -10056,7 +10108,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response when resultOffset is passed as an integer', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10085,7 +10137,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response and omit result_offset when resultOffset is not provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10113,7 +10165,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return an error when resultOffset is not a number', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10128,7 +10180,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should receive error from backend when both resultPage and resultOffset are passed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/result-page-and-offset'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/result-page-and-offset'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10177,7 +10229,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10219,7 +10271,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10254,7 +10306,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -10282,7 +10334,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10309,7 +10361,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -10337,7 +10389,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -10365,7 +10417,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10499,7 +10551,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10526,7 +10578,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10554,7 +10606,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -10571,7 +10623,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -10592,7 +10644,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -10621,7 +10673,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -10651,7 +10703,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response when resultOffset is passed as an integer', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10680,7 +10732,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return valid response and omit result_offset when resultOffset is not provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10708,7 +10760,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return an error when resultOffset is not a number', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10723,7 +10775,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should receive error from backend when both resultPage and resultOffset are passed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/result-page-and-offset'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/result-page-and-offset'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10771,7 +10823,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10813,7 +10865,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10848,7 +10900,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -10875,7 +10927,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -10903,7 +10955,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -10931,7 +10983,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -10959,7 +11011,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11093,7 +11145,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11120,7 +11172,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11148,7 +11200,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -11165,7 +11217,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -11186,7 +11238,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -11215,7 +11267,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -11271,7 +11323,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should receive a success message when making a request to a valid endpoint', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11290,7 +11342,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should receive an error message when making a request to an endpoint that does not return valid JSON', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/not-json'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/not-json'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11310,7 +11362,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should receive an error message when making a request to an invalid endpoint', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/invalid-host'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/invalid-host'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11339,7 +11391,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when intent and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11371,7 +11423,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11398,7 +11450,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -11426,7 +11478,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -11454,7 +11506,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -11482,7 +11534,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11522,7 +11574,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11549,7 +11601,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11577,7 +11629,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -11594,7 +11646,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -11615,7 +11667,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -11644,7 +11696,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -11683,7 +11735,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11715,7 +11767,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11742,7 +11794,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -11770,7 +11822,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -11798,7 +11850,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -11826,7 +11878,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11867,7 +11919,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11894,7 +11946,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -11922,7 +11974,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -11939,7 +11991,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -11960,7 +12012,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -11989,7 +12041,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -12028,7 +12080,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12061,7 +12113,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12088,7 +12140,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -12116,7 +12168,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -12144,7 +12196,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -12172,7 +12224,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12213,7 +12265,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12240,7 +12292,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12268,7 +12320,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -12285,7 +12337,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -12306,7 +12358,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -12335,7 +12387,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -12380,7 +12432,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12415,7 +12467,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12442,7 +12494,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -12470,7 +12522,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -12498,7 +12550,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -12526,7 +12578,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12568,7 +12620,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12595,7 +12647,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12623,7 +12675,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -12640,7 +12692,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -12661,7 +12713,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -12690,7 +12742,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -12753,7 +12805,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     ];
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12787,7 +12839,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12814,7 +12866,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -12842,7 +12894,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -12870,7 +12922,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -12898,7 +12950,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12939,7 +12991,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12966,7 +13018,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -12994,7 +13046,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -13011,7 +13063,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -13032,7 +13084,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -13061,7 +13113,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -13100,7 +13152,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13134,7 +13186,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13161,7 +13213,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -13189,7 +13241,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -13217,7 +13269,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -13245,7 +13297,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13285,7 +13337,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13312,7 +13364,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13340,7 +13392,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -13357,7 +13409,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -13378,7 +13430,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -13407,7 +13459,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -13447,7 +13499,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13481,7 +13533,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13508,7 +13560,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -13536,7 +13588,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -13564,7 +13616,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -13592,7 +13644,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13652,7 +13704,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13679,7 +13731,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13707,7 +13759,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -13724,7 +13776,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -13745,7 +13797,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -13774,7 +13826,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -13830,7 +13882,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when intent and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13862,7 +13914,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -13889,7 +13941,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -13917,7 +13969,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -13945,7 +13997,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -13973,7 +14025,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14011,7 +14063,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14038,7 +14090,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14066,7 +14118,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -14083,7 +14135,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -14104,7 +14156,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -14133,7 +14185,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -14171,7 +14223,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14203,7 +14255,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14230,7 +14282,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -14258,7 +14310,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -14286,7 +14338,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -14314,7 +14366,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14354,7 +14406,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14381,7 +14433,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14409,7 +14461,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -14426,7 +14478,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -14447,7 +14499,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -14476,7 +14528,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -14514,7 +14566,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14547,7 +14599,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14574,7 +14626,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -14602,7 +14654,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -14630,7 +14682,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -14658,7 +14710,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14698,7 +14750,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14725,7 +14777,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14753,7 +14805,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -14770,7 +14822,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -14791,7 +14843,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -14820,7 +14872,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -14864,7 +14916,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14899,7 +14951,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -14926,7 +14978,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -14954,7 +15006,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -14982,7 +15034,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -15010,7 +15062,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15051,7 +15103,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15078,7 +15130,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15106,7 +15158,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -15123,7 +15175,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -15144,7 +15196,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -15173,7 +15225,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -15235,7 +15287,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     ];
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15269,7 +15321,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15296,7 +15348,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -15324,7 +15376,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -15352,7 +15404,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -15380,7 +15432,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15420,7 +15472,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15447,7 +15499,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15475,7 +15527,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -15492,7 +15544,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -15513,7 +15565,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -15542,7 +15594,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -15580,7 +15632,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15614,7 +15666,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15641,7 +15693,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -15669,7 +15721,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -15697,7 +15749,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -15725,7 +15777,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15764,7 +15816,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15791,7 +15843,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15819,7 +15871,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -15836,7 +15888,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -15857,7 +15909,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -15886,7 +15938,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -15943,7 +15995,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -15978,7 +16030,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16005,7 +16057,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -16033,7 +16085,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -16061,7 +16113,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -16089,7 +16141,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16132,7 +16184,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16159,7 +16211,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16187,7 +16239,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -16204,7 +16256,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -16225,7 +16277,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -16254,7 +16306,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -16301,7 +16353,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16335,7 +16387,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16362,7 +16414,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -16390,7 +16442,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -16418,7 +16470,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -16446,7 +16498,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16489,7 +16541,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16516,7 +16568,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16544,7 +16596,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -16561,7 +16613,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -16582,7 +16634,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -16611,7 +16663,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -16650,7 +16702,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16683,7 +16735,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -16712,7 +16764,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -16740,7 +16792,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -16768,7 +16820,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -16796,7 +16848,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16839,7 +16891,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16866,7 +16918,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -16894,7 +16946,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -16911,7 +16963,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -16932,7 +16984,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -16961,7 +17013,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -17000,7 +17052,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17033,7 +17085,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17060,7 +17112,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -17088,7 +17140,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -17116,7 +17168,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -17144,7 +17196,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17187,7 +17239,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17214,7 +17266,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17242,7 +17294,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -17259,7 +17311,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -17280,7 +17332,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -17309,7 +17361,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -17349,7 +17401,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17383,7 +17435,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17410,7 +17462,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -17438,7 +17490,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -17466,7 +17518,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -17494,7 +17546,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17538,7 +17590,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17565,7 +17617,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17593,7 +17645,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -17610,7 +17662,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -17631,7 +17683,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -17660,7 +17712,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -17700,7 +17752,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17734,7 +17786,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17761,7 +17813,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -17789,7 +17841,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -17817,7 +17869,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -17845,7 +17897,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17889,7 +17941,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17916,7 +17968,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -17944,7 +17996,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -17961,7 +18013,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -17982,7 +18034,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -18011,7 +18063,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -18053,7 +18105,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18088,7 +18140,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18115,7 +18167,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -18143,7 +18195,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -18171,7 +18223,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -18199,7 +18251,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18248,7 +18300,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18275,7 +18327,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18303,7 +18355,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -18320,7 +18372,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -18341,7 +18393,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -18370,7 +18422,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -18410,7 +18462,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when term and required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18444,7 +18496,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along document_referrer and canonical_url query param', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18471,7 +18523,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -18499,7 +18551,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -18527,7 +18579,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -18555,7 +18607,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18598,7 +18650,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18625,7 +18677,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18653,7 +18705,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -18670,7 +18722,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -18691,7 +18743,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -18720,7 +18772,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -18763,7 +18815,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18798,7 +18850,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -18844,7 +18896,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -18872,7 +18924,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -18901,7 +18953,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -18918,7 +18970,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -18965,7 +19017,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -19019,7 +19071,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -19052,7 +19104,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and segments are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const segments = ['foo', 'bar'];
       const { tracker } = new ConstructorIO({
@@ -19084,7 +19136,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and userId are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const userId = 'user-id';
       const { tracker } = new ConstructorIO({
@@ -19116,7 +19168,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and testCells are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const testCells = { foo: 'bar' };
       const { tracker } = new ConstructorIO({
@@ -19148,7 +19200,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -19179,7 +19231,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
@@ -19253,7 +19305,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -19270,7 +19322,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
@@ -19299,7 +19351,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     before(async () => {
-      const response = await helpers.mockFetch('display-ads/home-banner-ad')(`https://display.media-cnstrc.com/display-ads?key=${testApiKeyWithAdPlacements}&placement_ids=${testPlacementId}`);
+      const response = await helpers.fetchForMock('display-ads/home-banner-ad')(`https://display.media-cnstrc.com/display-ads?key=${testApiKeyWithAdPlacements}&placement_ids=${testPlacementId}`);
       const data = await response.json();
       const ad = data.display_ads[testPlacementId];
       requiredParameters = {
@@ -19309,7 +19361,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKeyWithAdPlacements,
@@ -19350,7 +19402,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKeyWithAdPlacements,
@@ -19395,7 +19447,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKeyWithAdPlacements,
@@ -19425,7 +19477,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKeyWithAdPlacements,
@@ -19455,7 +19507,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -19488,7 +19540,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKeyWithAdPlacements,
@@ -19508,7 +19560,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKeyWithAdPlacements,
@@ -19540,7 +19592,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     };
 
     before(async () => {
-      const response = await helpers.mockFetch('display-ads/home-banner-ad')(`https://display.media-cnstrc.com/display-ads?key=${testApiKeyWithAdPlacements}&placement_ids=${testPlacementId}`);
+      const response = await helpers.fetchForMock('display-ads/home-banner-ad')(`https://display.media-cnstrc.com/display-ads?key=${testApiKeyWithAdPlacements}&placement_ids=${testPlacementId}`);
       const data = await response.json();
       const ad = data.display_ads[testPlacementId];
 
@@ -19551,7 +19603,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKeyWithAdPlacements,
@@ -19592,7 +19644,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required and optional parameters are provided', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKeyWithAdPlacements,
@@ -19637,7 +19689,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send along origin_referrer query param if sendReferrerWithTrackingEvents is true', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKeyWithAdPlacements,
@@ -19667,7 +19719,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send along origin_referrer query param if sendReferrerWithTrackingEvents is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const { tracker } = new ConstructorIO({
         apiKey: testApiKeyWithAdPlacements,
@@ -19697,7 +19749,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not encode body parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const specialCharacters = '+[]&';
       const userId = `user-id ${specialCharacters}`;
@@ -19730,7 +19782,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKeyWithAdPlacements,
@@ -19750,7 +19802,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const { tracker } = new ConstructorIO({
           apiKey: testApiKeyWithAdPlacements,
@@ -19774,7 +19826,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
       const breakingSpaces = '   ';
       const userId = `user-id ${breakingSpaces} user-id`;
@@ -19812,7 +19864,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
   describe('additionalTrackingKeys', () => {
     it('Should send tracking events to both primary and additional keys', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch(['tracking/success', 'tracking/invalid-api-key']));
+      const fetchSpy = sinon.spy(helpers.fetchForMock(['tracking/success', 'tracking/invalid-api-key']));
 
       const additionalKey = 'extra-test-key';
       const { tracker } = new ConstructorIO({
@@ -19853,7 +19905,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send identical request bodies for primary and additional keys', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch(['tracking/success', 'tracking/invalid-api-key']));
+      const fetchSpy = sinon.spy(helpers.fetchForMock(['tracking/success', 'tracking/invalid-api-key']));
 
       const additionalKey = 'extra-test-key';
       const { tracker } = new ConstructorIO({

@@ -9,19 +9,6 @@
       "message": "You have supplied an invalid `key` or `autocomplete_key`. You can find your key at app.constructor.io/dashboard/accounts/api_integration."
     }
   },
-  "missing-api-key": {
-    "status": 400,
-    "body": {
-      "message": "Invalid parameters",
-      "errors": [
-        {
-          "code": "missing",
-          "message": "Field required",
-          "source": "key"
-        }
-      ]
-    }
-  },
   "result-page-and-offset": {
     "status": 400,
     "body": {

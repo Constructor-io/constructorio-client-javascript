@@ -44,7 +44,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     const query = 'item';
 
     it('Should return a response with a valid query', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const { autocomplete } = new ConstructorIO({
         apiKey: testApiKey,
@@ -69,7 +69,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a / query', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/slash-query'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/slash-query'));
 
       const { autocomplete } = new ConstructorIO({
         apiKey: testApiKey,
@@ -94,7 +94,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, and testCells', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/with-test-cells'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const testCells = { foo: 'bar' };
       const { autocomplete } = new ConstructorIO({
@@ -116,7 +116,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should only include valid string testCells in request params', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const testCells = { valid: 'bar', invalid: null, numVal: 123 };
       const { autocomplete } = new ConstructorIO({
@@ -136,7 +136,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, and segments', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/with-segments'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const segments = ['foo', 'bar'];
       const { autocomplete } = new ConstructorIO({
@@ -158,7 +158,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, and user id', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const userId = 'user-id';
       const { autocomplete } = new ConstructorIO({
@@ -179,7 +179,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, and numResults', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/two-results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/two-results'));
 
       const numResults = 2;
       const { autocomplete } = new ConstructorIO({
@@ -209,7 +209,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, and resultsPerSection', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results-per-section'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const resultsPerSection = {
         Products: 1,
@@ -235,7 +235,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, and filters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/filtered-by-keywords'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const filters = { keywords: ['battery-powered'] };
       const { autocomplete } = new ConstructorIO({
@@ -257,7 +257,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, and multiple filters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/filtered-by-group-and-brand'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const filters = { group_id: ['All'], Brand: ['XYZ'] };
       const { autocomplete } = new ConstructorIO({
@@ -282,7 +282,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query and filtersPerSection', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/filters-per-section'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/filters-per-section'));
 
       const filtersPerSection = { 'Search Suggestions': { keywords: ['battery-powered'] } };
       const { autocomplete } = new ConstructorIO({
@@ -303,7 +303,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, and multiple filtersPerSection', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/multiple-filters-per-section'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/multiple-filters-per-section'));
 
       const filtersPerSection = {
         Products: { group_id: ['All', 'shop'] },
@@ -329,7 +329,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, with a result_id appended to each result', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const { autocomplete } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
@@ -352,7 +352,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query and hiddenFields', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/with-hidden-fields'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const hiddenFields = ['testField', 'hiddenField2'];
       const { autocomplete } = new ConstructorIO({
@@ -376,7 +376,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly encode path parameter', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/special-characters-in-query'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/special-characters-in-query'));
 
       const specialCharacters = '+[]&';
       const querySpecialCharacters = `apple ${specialCharacters}`;
@@ -398,7 +398,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should properly encode query parameters', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/special-characters-in-filters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/special-characters-in-filters'));
 
       const specialCharacters = '+[]&';
       const filters = { keywords: [`battery-powered ${specialCharacters}`] };
@@ -421,7 +421,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section and preFilterExpression', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/with-pre-filter-expression'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/with-pre-filter-expression'));
 
       const preFilterExpression = {
         or: [
@@ -460,7 +460,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query and preFilterExpressionPerSection', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const preFilterExpressionPerSection = {
         Products: {
@@ -499,7 +499,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, and multiple preFilterExpressionPerSection', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const preFilterExpressionPerSection = {
         Products: {
@@ -535,7 +535,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a response with a valid query, section and fmtOptions', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/with-hidden-fields'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const hiddenFields = ['testField', 'hiddenField2'];
       const fmtOptions = { hidden_fields: hiddenFields };
@@ -560,7 +560,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should return a return a response with qs param properly parsed', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/with-qs-param'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/with-qs-param'));
 
       const qsParam = {
         us: 'dogs',
@@ -571,15 +571,18 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
       });
 
       autocomplete.getAutocompleteResults('Jacket', { qsParam }).then((res) => {
+        const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
         expect(res).to.have.property('request').to.be.an('object');
         expect(res.request.us.length).to.equal(1);
         expect(res.request.us[0]).to.equal(qsParam.us);
+        expect(JSON.parse(requestedUrlParams.qs)).to.deep.equal(qsParam);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a variations_map object in the response', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/with-variations-map'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const variationsMap = {
         group_by: [
@@ -602,6 +605,8 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
       });
 
       autocomplete.getAutocompleteResults('Jacket', { variationsMap }, {}).then((res) => {
+        const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('sections').to.be.an('object');
         expect(res).to.have.property('result_id').to.be.an('string');
@@ -609,12 +614,13 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
         expect(res.sections.Products[0]).to.have.property('variations_map');
         expect(res.sections.Products[0].variations_map[0]).to.have.property('size');
         expect(res.sections.Products[0].variations_map[0]).to.have.property('variation');
+        expect(JSON.parse(requestedUrlParams.variations_map)).to.deep.equal(variationsMap);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should emit an event with response data', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       const { autocomplete } = new ConstructorIO({
         apiKey: testApiKey,
@@ -643,7 +649,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should include window global userId when useWindowParameters is true and options.userId is absent', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       window.cnstrc = { userId: 'window-user-id' };
       const { autocomplete } = new ConstructorIO({
@@ -660,7 +666,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should include window global testCells when useWindowParameters is true and options.testCells is absent', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       window.cnstrc = { testCells: { experiment: 'variation_a' } };
       const { autocomplete } = new ConstructorIO({
@@ -677,7 +683,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should include window global userSegments when useWindowParameters is true and options.segments is absent', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       window.cnstrc = { userSegments: ['vip', 'beta'] };
       const { autocomplete } = new ConstructorIO({
@@ -694,7 +700,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not include window globals when useWindowParameters is false', (done) => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
       window.cnstrc = { userId: 'window-user-id', testCells: { exp: 'var' }, userSegments: ['seg'] };
       const { autocomplete } = new ConstructorIO({
@@ -726,7 +732,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid numResults parameter is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/invalid-parameters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/invalid-parameters'));
 
       const { autocomplete } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
@@ -734,7 +740,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid filters parameter is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/invalid-parameters'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/invalid-parameters'));
 
       const { autocomplete } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
@@ -742,7 +748,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid apiKey is provided', () => {
-      const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/invalid-api-key'));
+      const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/invalid-api-key'));
 
       const { autocomplete } = new ConstructorIO({ apiKey: 'fyzs7tfF8L161VoAXQ8u', fetch: fetchSpy });
 
@@ -751,7 +757,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', () => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
         const { autocomplete } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
@@ -763,7 +769,7 @@ describe(`ConstructorIO - Autocomplete${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', () => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('autocomplete/results'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('autocomplete/results'));
 
         const { autocomplete } = new ConstructorIO({
           apiKey: testApiKey,

@@ -432,7 +432,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
 
       describe('Single Instance', () => {
         it('Should send all url tracking requests if queue is populated and user is human', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
@@ -453,7 +453,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should send all object tracking requests if queue is populated and user is human - POST with body', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           store.session.set(humanityStorageKey, true);
           const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
@@ -474,7 +474,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not send tracking requests if queue was populated and user is not human', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
@@ -504,7 +504,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not send tracking requests if queue is populated and user is human and page is unloading', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
@@ -535,7 +535,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not send tracking requests if queue is populated and user is human and page is unloading and send was called before unload', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
@@ -566,7 +566,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should send all tracking requests if requests exist in storage and user is human - backwards compatibility', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           store.local.set(storageKey, [
             'https://ac.cnstrc.com/behavior?action=session_start',
@@ -588,7 +588,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should send all tracking requests if requests exist in storage and user is human', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           store.local.set(storageKey, [
             {
@@ -619,7 +619,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should send all tracking requests on initialization if requests exist in storage and user is human', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           store.local.set(storageKey, [
             {
@@ -650,7 +650,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not send tracking requests if requests exist in storage and user is not human', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           store.local.set(storageKey, [
             {
@@ -679,7 +679,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not send tracking requests if requests exist in storage and user is human and page is unloading', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           store.local.set(storageKey, [
             {
@@ -710,7 +710,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should clear all tracking requests if requests exist in storage and request is older than TTL value', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           const requestTTL = 180000; // 3 minutes in milliseconds
           const oneMinuteInMS = 3600;
@@ -746,7 +746,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not clear all tracking requests if request exists in storage and request _dt parameter is not an integer', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           store.local.set(storageKey, [
             {
@@ -779,7 +779,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not clear all tracking requests if requests exist in storage and request is younger than TTL value', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           const requestTTL = 180000; // 3 minutes in milliseconds
           const oneMinuteInMS = 3600;
@@ -807,7 +807,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not clear all tracking requests if requests exist in storage and no _dt parameter is set', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           store.local.set(storageKey, [
             {
@@ -834,7 +834,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
 
       describe('Two Instances', () => {
         it('Should send tracking requests using multiple queues if requests exist in storage and user is human', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           store.local.set(storageKey, [
             {
@@ -880,7 +880,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should send tracking requests using multiple queues when items are queued in one and user is human', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           const requests1 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
           const requests2 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
@@ -925,7 +925,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should send tracking requests using multiple queues when items are queued in both and user is human', (done) => {
-          const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
           const requests1 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
           const requests2 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
@@ -992,7 +992,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
       });
 
       it('Should add url requests to the queue if the user is domless', async () => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
@@ -1004,7 +1004,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
       });
 
       it('Should send  requests from the queue if the user is domless', (done) => {
-        const fetchSpy = sinon.spy(helpers.mockFetch('tracking/success'));
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
 
         const requests1 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
         const requests2 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
