@@ -403,6 +403,8 @@ describe(`ConstructorIO - Pia${bundledDescriptionSuffix}`, () => {
     }
 
     describe('requestContext (stubbed fetch)', () => {
+      // fetch is stubbed, so no real key is needed
+      const stubApiKey = 'key_stub';
       const answerResponse = { qna_result_id: 'qna-1', value: 'An answer' };
       let fetchStub;
 
@@ -434,7 +436,7 @@ describe(`ConstructorIO - Pia${bundledDescriptionSuffix}`, () => {
           store: { chosen: 'Downtown' },
         };
         const { agent: { pia } } = new ConstructorIO({
-          apiKey: piaApiKey,
+          apiKey: stubApiKey,
           fetch: fetchStub,
         });
 
@@ -466,7 +468,7 @@ describe(`ConstructorIO - Pia${bundledDescriptionSuffix}`, () => {
 
       it('Should leave out requestContext keys other than prices, notes, offers, shopper and store', () => {
         const { agent: { pia } } = new ConstructorIO({
-          apiKey: piaApiKey,
+          apiKey: stubApiKey,
           fetch: fetchStub,
         });
 
@@ -481,7 +483,7 @@ describe(`ConstructorIO - Pia${bundledDescriptionSuffix}`, () => {
 
       it('Should pass keys inside requestContext.shopper through, snake_cased', () => {
         const { agent: { pia } } = new ConstructorIO({
-          apiKey: piaApiKey,
+          apiKey: stubApiKey,
           fetch: fetchStub,
         });
 
@@ -498,7 +500,7 @@ describe(`ConstructorIO - Pia${bundledDescriptionSuffix}`, () => {
 
       it('Should not pass request_context when requestContext is not provided', () => {
         const { agent: { pia } } = new ConstructorIO({
-          apiKey: piaApiKey,
+          apiKey: stubApiKey,
           fetch: fetchStub,
         });
 
