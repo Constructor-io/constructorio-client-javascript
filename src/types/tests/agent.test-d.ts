@@ -374,7 +374,7 @@ expectType<Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>>(
   agent.getChatInsights(typedParameters),
 );
 
-/* ---------- Legacy getAgentResultsStream: requestContext ---------- */
+/* ---------- IAgentParameters: requestContext ---------- */
 
 expectAssignable<IAgentParameters>({
   domain: 'shopping',
