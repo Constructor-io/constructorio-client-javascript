@@ -17,7 +17,7 @@ chai.use(sinonChai);
 dotenv.config();
 
 const testApiKey = process.env.TEST_REQUEST_API_KEY;
-// Unit tests don't need a real media key, the display ad comes from spec/mocks/display-ads.json
+// Mock tests don't need a real media key, the display ad comes from spec/mocks/display-ads.json
 const testApiKeyWithAdPlacements = process.env.TEST_MEDIA_REQUEST_API_KEY;
 const clientVersion = 'cio-mocha';
 const delayBetweenTests = 50;
