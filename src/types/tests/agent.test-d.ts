@@ -8,6 +8,7 @@ import Agent, {
   IAgentInsightsQnaZeroStateParameters,
   IAgentInsightsRecommendationsParameters,
   IAgentInsightsQueryRefinementParameters,
+  IAgentParameters,
 } from '../agent';
 
 declare const agent: Agent;
@@ -372,3 +373,24 @@ const typedParameters: IAgentInsightsChatParameters = {
 expectType<Promise<ReadableStream<AgentInsightsEvent> | AgentInsightsResponse>>(
   agent.getChatInsights(typedParameters),
 );
+
+/* ---------- Legacy getAgentResultsStream: requestContext ---------- */
+
+expectAssignable<IAgentParameters>({
+  domain: 'shopping',
+  requestContext: {
+    notes: 'Shopper rated every vanilla fragrance 1/5.',
+    shopper: { loggedIn: true, membership: 'member' },
+    store: { chosen: 'Downtown', nearest: ['Downtown', 'Uptown'] },
+  },
+});
+
+// /v1/intent has no page item, so prices and offers are not accepted
+expectNotAssignable<IAgentParameters>({
+  domain: 'shopping',
+  requestContext: {
+    prices: [{
+      itemId: 'i1', amount: '29.95', currency: 'USD', expiresAt: '2027-01-01T00:00:00Z', source: 'integration',
+    }],
+  },
+});

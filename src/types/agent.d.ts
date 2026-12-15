@@ -21,6 +21,8 @@ export interface IAgentParameters {
   qsParam?: Record<string, any>;
   preFilterExpression?: FilterExpression;
   fmtOptions?: Pick<FmtOptions, 'fields' | 'hidden_fields'>;
+  /** Only accepted when enabled for the domain. `prices` and `offers` are not accepted by this endpoint */
+  requestContext?: Omit<AgentInsightsRequestContext, 'prices' | 'offers'>;
 }
 
 export interface AgentEventTypes {
@@ -187,20 +189,29 @@ export interface AgentInsightsListingPageContext extends AgentInsightsBasePageCo
 /* ---------- Agent Insights: Request Parameters - Request Context Types ---------- */
 
 export interface AgentInsightsRequestContext {
-  /** At most one item-level and one variation-level price. Requires `pageContext.itemId` */
+  /**
+   * At most one item-level and one variation-level price. Requires the request's item
+   * (`pageContext.itemId`, or `itemId` on `pia.getAnswerResults`)
+   */
   prices?: [AgentInsightsRequestScopedPrice] | [AgentInsightsRequestScopedPrice, AgentInsightsRequestScopedPrice];
   /** Free-text facts about the shopper, page or session. At most 40 lines. */
   notes?: string;
-  /** Up to 6 offers on `pageContext.itemId`. Requires `pageContext.itemId` */
+  /**
+   * Up to 6 offers on the request's item. Requires the request's item
+   * (`pageContext.itemId`, or `itemId` on `pia.getAnswerResults`)
+   */
   offers?: AgentInsightsRequestScopedOffer[];
   shopper?: AgentInsightsRequestShopperState;
   store?: AgentInsightsRequestStoreContext;
 }
 
 export interface AgentInsightsRequestScopedPrice {
-  /** Must equal `pageContext.itemId` */
+  /** Must equal the request's item ID (`pageContext.itemId`, or `itemId` on `pia.getAnswerResults`) */
   itemId: string;
-  /** Must equal `pageContext.variationId`; omit for an item-level price */
+  /**
+   * Must equal the request's variation ID
+   * (`pageContext.variationId`, or `parameters.variationId` on `pia.getAnswerResults`); omit for an item-level price
+   */
   variationId?: string;
   /** Decimal string greater than zero */
   amount: string;
@@ -215,9 +226,12 @@ export interface AgentInsightsRequestScopedPrice {
 
 export interface AgentInsightsRequestOfferBase {
   id: string;
-  /** Must equal `pageContext.itemId` */
+  /** Must equal the request's item ID (`pageContext.itemId`, or `itemId` on `pia.getAnswerResults`) */
   itemId: string;
-  /** Must equal `pageContext.variationId`; omit for an item-level offer */
+  /**
+   * Must equal the request's variation ID
+   * (`pageContext.variationId`, or `parameters.variationId` on `pia.getAnswerResults`); omit for an item-level offer
+   */
   variationId?: string;
   /** ISO 8601 date-time. An expired offer is treated as absent */
   expiresAt: string;

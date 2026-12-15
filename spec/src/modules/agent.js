@@ -1112,6 +1112,71 @@ describe(`ConstructorIO - Agent${bundledDescriptionSuffix}`, () => {
         .to.have.property('ef-cellB')
         .to.equal('variant2');
     });
+
+    it('should include requestContext as a JSON string with snake_case keys when provided', () => {
+      const requestContext = {
+        notes: 'Shopper rated every vanilla fragrance 1/5.',
+        shopper: { loggedIn: true, membership: 'member' },
+        store: { chosen: 'Downtown', nearest: ['Downtown', 'Uptown'] },
+      };
+      const url = createAgentUrl(
+        'running shoes',
+        { ...defaultParameters, requestContext },
+        defaultOptions,
+      );
+      const requestedUrlParams = parseUrlParams(url);
+
+      expect(requestedUrlParams).to.have.property('request_context');
+      expect(JSON.parse(requestedUrlParams.request_context)).to.deep.equal({
+        notes: 'Shopper rated every vanilla fragrance 1/5.',
+        shopper: { logged_in: true, membership: 'member' },
+        store: { chosen: 'Downtown', nearest: ['Downtown', 'Uptown'] },
+      });
+    });
+
+    it('should keep requestContext keys that are already snake_case', () => {
+      const url = createAgentUrl(
+        'running shoes',
+        { ...defaultParameters, requestContext: { shopper: { logged_in: false } } },
+        defaultOptions,
+      );
+      const requestedUrlParams = parseUrlParams(url);
+
+      expect(JSON.parse(requestedUrlParams.request_context)).to.deep.equal({
+        shopper: { logged_in: false },
+      });
+    });
+
+    it('should leave out requestContext keys other than prices, notes, offers, shopper and store', () => {
+      const url = createAgentUrl(
+        'running shoes',
+        { ...defaultParameters, requestContext: { notes: 'x', pastRatings: [1, 5] } },
+        defaultOptions,
+      );
+      const requestedUrlParams = parseUrlParams(url);
+
+      expect(JSON.parse(requestedUrlParams.request_context)).to.deep.equal({ notes: 'x' });
+    });
+
+    it('should pass keys inside requestContext.shopper through, snake_cased', () => {
+      const url = createAgentUrl(
+        'running shoes',
+        { ...defaultParameters, requestContext: { shopper: { loyaltyTier: 'gold' } } },
+        defaultOptions,
+      );
+      const requestedUrlParams = parseUrlParams(url);
+
+      expect(JSON.parse(requestedUrlParams.request_context)).to.deep.equal({
+        shopper: { loyalty_tier: 'gold' },
+      });
+    });
+
+    it('should not include request_context when requestContext is not provided', () => {
+      const url = createAgentUrl('running shoes', defaultParameters, defaultOptions);
+      const requestedUrlParams = parseUrlParams(url);
+
+      expect(requestedUrlParams).to.not.have.property('request_context');
+    });
   });
 
   // setupEventListeners util Tests

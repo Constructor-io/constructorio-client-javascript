@@ -5,6 +5,7 @@ import {
   NetworkParameters,
   Item,
 } from '.';
+import { AgentInsightsRequestContext } from './agent';
 
 export default Pia;
 
@@ -25,6 +26,8 @@ export interface PiaSuggestedQuestionsParameters extends PiaBaseParameters {
 export interface PiaAnswerResultsParameters extends PiaBaseParameters {
   guard?: boolean;
   fmtOptions?: FmtOptions;
+  /** Only accepted when enabled for the integration. `prices` and `offers` must be for `itemId` */
+  requestContext?: AgentInsightsRequestContext;
 }
 
 export interface PiaSuggestedQuestionsResponse {

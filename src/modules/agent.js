@@ -6,7 +6,7 @@ const {
   isNil,
   applyNetworkTimeout,
   throwHttpErrorFromResponse,
-  toSnakeCaseKeys,
+  toRequestContextPayload,
 } = require('../utils/helpers');
 
 // Create URL from supplied intent (term) and parameters
@@ -68,6 +68,7 @@ function createAgentUrl(intent, parameters, options) {
       qsParam,
       preFilterExpression,
       fmtOptions,
+      requestContext,
     } = parameters;
 
     // Pull domain from parameters
@@ -113,6 +114,11 @@ function createAgentUrl(intent, parameters, options) {
     // Pull fmt_options from parameters
     if (fmtOptions) {
       queryParams.fmt_options = fmtOptions;
+    }
+
+    // Pull request_context from parameters
+    if (requestContext) {
+      queryParams.request_context = JSON.stringify(toRequestContextPayload(requestContext));
     }
   }
 
@@ -315,22 +321,7 @@ function createInsightsBody(parameters) {
   }
 
   if (requestContext) {
-    const {
-      prices,
-      notes,
-      offers,
-      shopper,
-      store,
-    } = requestContext;
-
-    // `notes` and `store` have no camelCase keys, so they are sent as they are
-    body.request_context = {
-      prices: Array.isArray(prices) ? prices.map((price) => toSnakeCaseKeys(price)) : prices,
-      notes,
-      offers: Array.isArray(offers) ? offers.map((offer) => toSnakeCaseKeys(offer)) : offers,
-      shopper: shopper && typeof shopper === 'object' ? toSnakeCaseKeys(shopper) : shopper,
-      store,
-    };
+    body.request_context = toRequestContextPayload(requestContext);
   }
 
   return body;
@@ -692,6 +683,16 @@ class Agent {
    * @param {string[]} [parameters.fmtOptions.fields] - Product fields to return
    * @param {string[]} [parameters.fmtOptions.hidden_fields] - Hidden fields to return
    * @param {object} [parameters.qsParam] - Parameters listed above can be serialized into a JSON object and parsed through this parameter. Please refer to https://docs.constructor.com/reference/v1-asa-retrieve-intent#query-params
+   * @param {object} [parameters.requestContext] - Facts that apply to this request only, sent as JSON.
+   *  Only accepted when enabled for the domain. The API rejects `prices` and `offers` here
+   * @param {string} [parameters.requestContext.notes] - Free-text facts about the shopper, page or session.
+   *  At most 40 lines, and no personal data
+   * @param {object} [parameters.requestContext.shopper] - The shopper's login and membership state
+   * @param {boolean} [parameters.requestContext.shopper.loggedIn] - Whether the shopper is logged in
+   * @param {string} [parameters.requestContext.shopper.membership] - 'member', 'non_member' or 'unknown'
+   * @param {object} [parameters.requestContext.store] - The shopper's chosen and nearest stores
+   * @param {string} [parameters.requestContext.store.chosen] - The store the shopper chose on the site
+   * @param {string[]} [parameters.requestContext.store.nearest] - Up to 5 nearest stores, nearest first
    * @returns {ReadableStream} Returns a ReadableStream.
    * @example
    * const readableStream = constructorio.agent.getAgentResultsStream('I want to get shoes', {
