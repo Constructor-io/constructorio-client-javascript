@@ -36,7 +36,7 @@ class HumanityCheck {
 
       // Without consent the result is kept in memory only
       if (helpers.hasConsent(this.options)) {
-        this.store.set(storageKey, true);
+        this.persistHumanFlag();
       }
 
       humanEvents.forEach((eventType) => {
@@ -52,8 +52,8 @@ class HumanityCheck {
     }
   }
 
-  // Write a human event seen while consent was false to storage
-  // - Called only once consent is given
+  // Write the human flag to storage if a human event was seen
+  // - Called only with consent, including for an event seen before consent was given
   persistHumanFlag() {
     if (this.hasPerformedHumanEvent) {
       this.store.set(storageKey, true);

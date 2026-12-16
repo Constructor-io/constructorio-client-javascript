@@ -20,6 +20,7 @@ const clientVersion = 'cio-mocha';
 const bundled = process.env.BUNDLED === 'true';
 const humanityStorageKey = '_constructorio_is_human';
 const requestQueueStorageKey = '_constructorio_requests';
+const purchaseStorageKey = '_constructorio_purchase_order_ids';
 const bundledDescriptionSuffix = bundled ? ' - Bundled' : '';
 
 // Assert an option on the client and every sub-module that shares its `options` reference.
@@ -953,7 +954,7 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
       expect(localStorage.length).to.equal(0);
       expect(sessionStorage.length).to.equal(0);
       expectSharedOption(instance, 'clientId', undefined);
-      expectSharedOption(instance, 'sessionId', undefined);
+      expectSharedOption(instance, 'sessionId', 1);
     });
 
     it('Should not read or write browser storage when consent is false', async () => {
@@ -979,13 +980,13 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
     readModuleRequests.forEach((readModuleRequest) => {
       const { name, testCells } = readModuleRequest;
 
-      it(`Should not send client or session IDs but keep user parameters in ${name} requests when consent is false`, () => {
+      it(`Should send a session ID of 1 and no client or user ID but keep segments and test cells in ${name} requests when consent is false`, () => {
         const instance = new ConstructorIO({ apiKey: validApiKey, fetch: fetchStub, consent: false, ...callerOptions });
         const requestParams = sendReadRequest(instance, readModuleRequest, requestUrls);
 
         expect(requestParams).to.not.have.property('i');
-        expect(requestParams).to.not.have.property('s');
-        expect(requestParams).to.have.property('ui').to.equal(callerOptions.userId);
+        expect(requestParams).to.have.property('s').to.equal('1');
+        expect(requestParams).to.not.have.property('ui');
         expect(requestParams).to.have.property('us').to.equal(callerOptions.segments[0]);
 
         if (testCells) {
@@ -993,8 +994,8 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
         }
       });
 
-      it(`Should send client and session IDs in ${name} requests after consent is set to true`, () => {
-        const instance = new ConstructorIO({ apiKey: validApiKey, fetch: fetchStub, consent: false });
+      it(`Should send client, session and user IDs in ${name} requests after consent is set to true`, () => {
+        const instance = new ConstructorIO({ apiKey: validApiKey, fetch: fetchStub, consent: false, userId: 'user-id' });
 
         instance.setClientOptions({ consent: true });
 
@@ -1003,19 +1004,33 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
         expect(instance.options.clientId).to.be.a('string');
         expect(requestParams).to.have.property('i').to.equal(instance.options.clientId);
         expect(requestParams).to.have.property('s').to.equal(instance.options.sessionId.toString());
+        expect(requestParams).to.have.property('ui').to.equal('user-id');
       });
 
-      it(`Should stop sending client and session IDs in ${name} requests after consent is set to false`, () => {
-        const instance = new ConstructorIO({ apiKey: validApiKey, fetch: fetchStub });
+      it(`Should send a user ID set while consent is false in ${name} requests only after consent is set to true`, () => {
+        const instance = new ConstructorIO({ apiKey: validApiKey, fetch: fetchStub, consent: false, userId: 'user-id' });
 
-        expect(sendReadRequest(instance, readModuleRequest, requestUrls)).to.have.property('i');
+        instance.setClientOptions({ userId: 'new-user-id' });
+
+        expect(sendReadRequest(instance, readModuleRequest, requestUrls)).to.not.have.property('ui');
+
+        instance.setClientOptions({ consent: true });
+
+        expect(sendReadRequest(instance, readModuleRequest, requestUrls)).to.have.property('ui').to.equal('new-user-id');
+      });
+
+      it(`Should send a session ID of 1 and no client or user ID in ${name} requests after consent is set to false`, () => {
+        const instance = new ConstructorIO({ apiKey: validApiKey, fetch: fetchStub, userId: 'user-id' });
+
+        expect(sendReadRequest(instance, readModuleRequest, requestUrls)).to.have.property('ui').to.equal('user-id');
 
         instance.setClientOptions({ consent: false });
 
         const requestParams = sendReadRequest(instance, readModuleRequest, requestUrls);
 
         expect(requestParams).to.not.have.property('i');
-        expect(requestParams).to.not.have.property('s');
+        expect(requestParams).to.have.property('s').to.equal('1');
+        expect(requestParams).to.not.have.property('ui');
       });
     });
 
@@ -1037,7 +1052,7 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
       expect(store.local.get(requestQueueStorageKey)).to.equal(null);
     });
 
-    it('Should not send tracking events left in storage by an earlier page when consent is false', async () => {
+    it('Should keep but not send tracking events left in storage by an earlier page when consent is false', async () => {
       store.session.set(humanityStorageKey, true);
       store.local.set(requestQueueStorageKey, [queuedRequest]);
 
@@ -1056,9 +1071,6 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send tracking events left in storage when the page becomes visible again while consent is false', async () => {
-      store.session.set(humanityStorageKey, true);
-      store.local.set(requestQueueStorageKey, [queuedRequest]);
-
       new ConstructorIO({
         apiKey: validApiKey,
         fetch: fetchStub,
@@ -1066,6 +1078,10 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
         sendTrackingEvents: true,
         trackingSendDelay: 1,
       });
+
+      // Written after construction, as another page of the site could do
+      store.session.set(humanityStorageKey, true);
+      store.local.set(requestQueueStorageKey, [queuedRequest]);
 
       const visibilityState = sinon.stub(document, 'visibilityState').value('hidden');
 
@@ -1088,7 +1104,14 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should start the humanity check after consent is set to true', () => {
-      const instance = new ConstructorIO({ apiKey: validApiKey, consent: false, sendTrackingEvents: true });
+      // A short send delay, so the send this schedules does not run during a later test
+      const instance = new ConstructorIO({
+        apiKey: validApiKey,
+        fetch: fetchStub,
+        consent: false,
+        sendTrackingEvents: true,
+        trackingSendDelay: 1,
+      });
 
       instance.setClientOptions({ consent: true });
       helpers.triggerResize();
@@ -1161,7 +1184,7 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
       });
 
       expectSharedOption(instance, 'clientId', undefined);
-      expectSharedOption(instance, 'sessionId', undefined);
+      expectSharedOption(instance, 'sessionId', 1);
 
       instance.setClientOptions({ consent: true });
 
@@ -1170,8 +1193,6 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should send tracking events after consent is set to true when sendTrackingEvents is true', async () => {
-      store.session.set(humanityStorageKey, true);
-
       const instance = new ConstructorIO({
         apiKey: validApiKey,
         fetch: fetchStub,
@@ -1180,6 +1201,8 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
         trackingSendDelay: 1,
       });
 
+      // A human event on this page, so the client is not taken for a bot
+      helpers.triggerResize();
       instance.setClientOptions({ consent: true });
       instance.tracker.trackSessionStart();
       await wait(50);
@@ -1193,8 +1216,6 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should not send tracking events after consent is set to true when sendTrackingEvents is not set', async () => {
-      store.session.set(humanityStorageKey, true);
-
       const instance = new ConstructorIO({
         apiKey: validApiKey,
         fetch: fetchStub,
@@ -1202,6 +1223,8 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
         trackingSendDelay: 1,
       });
 
+      // A human event on this page, so the client is not taken for a bot
+      helpers.triggerResize();
       instance.setClientOptions({ consent: true });
       instance.tracker.trackSessionStart();
       await wait(50);
@@ -1210,8 +1233,6 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should keep sendTrackingEvents set while consent is false and send only after consent is set to true', async () => {
-      store.session.set(humanityStorageKey, true);
-
       const instance = new ConstructorIO({
         apiKey: validApiKey,
         fetch: fetchStub,
@@ -1219,6 +1240,8 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
         trackingSendDelay: 1,
       });
 
+      // A human event on this page, so the client is not taken for a bot
+      helpers.triggerResize();
       instance.setClientOptions({ sendTrackingEvents: true });
       expectSharedOption(instance, 'sendTrackingEvents', true);
 
@@ -1250,7 +1273,7 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
       await wait(50);
 
       expect(fetchStub).to.have.been.calledOnce;
-      expect(fetchStub.firstCall.args[0]).to.equal(queuedRequest.url);
+      expect(fetchStub.firstCall.args[0]).to.include('action=session_start');
     });
 
     it('Should stop queueing and sending tracking events after consent is set to false', async () => {
@@ -1282,32 +1305,63 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
       });
 
       instance.tracker.trackSessionStart();
+      expect(store.local.get(requestQueueStorageKey)).to.be.an('array').length(1);
+
       instance.setClientOptions({ consent: false });
       await wait(60);
 
       expect(fetchStub).to.not.have.been.called;
-      expect(store.local.get(requestQueueStorageKey)).to.be.an('array').length(1);
+      expect(store.local.get(requestQueueStorageKey)).to.equal(null);
     });
 
-    it('Should not delete cookies or stored data after consent is set to false', () => {
-      const instance = new ConstructorIO({ apiKey: validApiKey });
+    it('Should delete cookies and stored data after consent is set to false', () => {
+      const instance = new ConstructorIO({ apiKey: validApiKey, fetch: fetchStub, sendTrackingEvents: true });
 
       helpers.triggerResize();
+      instance.tracker.trackPurchase({ orderId: 'A-1001', items: [{ itemId: 'item-1' }], revenue: 10 });
+      document.cookie = 'ConstructorioID_session=stale; path=/';
+      document.cookie = 'other_cookie=kept; path=/';
+      localStorage.setItem('ConstructorioID_custom', 'stale');
+      localStorage.setItem('other_key', 'kept');
+      sessionStorage.setItem('_constructorio_custom', 'stale');
 
-      const cookies = document.cookie;
-      const storedKeys = Object.keys(localStorage);
-
-      expect(cookies).to.include('ConstructorioID_client_id=');
+      expect(document.cookie).to.include('ConstructorioID_client_id=');
       expect(store.session.get(humanityStorageKey)).to.equal(true);
+      expect(store.local.get(requestQueueStorageKey)).to.be.an('array').length(1);
+      expect(Object.keys(localStorage)).to.include('_constructorio_search_session');
 
       instance.setClientOptions({ consent: false });
 
-      expect(document.cookie).to.equal(cookies);
-      expect(Object.keys(localStorage)).to.deep.equal(storedKeys);
-      expect(store.session.get(humanityStorageKey)).to.equal(true);
+      expect(document.cookie).to.equal('other_cookie=kept');
+      expect(Object.keys(localStorage)).to.deep.equal(['other_key']);
+      expect(Object.keys(sessionStorage)).to.deep.equal([]);
     });
 
-    it('Should set the same client ID again when consent is set to false and then to true', () => {
+    it('Should drop tracking events kept in memory when storage is full after consent is set to false', () => {
+      const instance = new ConstructorIO({ apiKey: validApiKey });
+
+      store.local.overflow[requestQueueStorageKey] = [queuedRequest];
+      instance.setClientOptions({ consent: false });
+
+      expect(store.local.get(requestQueueStorageKey)).to.equal(null);
+    });
+
+    it('Should delete the ID cookies set on the cookie domain after consent is set to false', () => {
+      cleanup();
+      cleanup = jsdom({ url: 'http://shop.example.com' });
+
+      const instance = new ConstructorIO({ apiKey: validApiKey, idOptions: { cookie_domain: 'example.com' } });
+
+      document.cookie = 'ConstructorioID_session=stale; path=/; domain=shop.example.com';
+
+      expect(document.cookie).to.include(`ConstructorioID_client_id=${instance.options.clientId}`);
+
+      instance.setClientOptions({ consent: false });
+
+      expect(document.cookie).to.equal('');
+    });
+
+    it('Should create a new client ID when consent is set to false and then to true', () => {
       const instance = new ConstructorIO({ apiKey: validApiKey });
       const { clientId } = instance.options;
 
@@ -1315,8 +1369,125 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
       expectSharedOption(instance, 'clientId', undefined);
 
       instance.setClientOptions({ consent: true });
-      expectSharedOption(instance, 'clientId', clientId);
+      expect(instance.options.clientId).to.be.a('string').and.not.equal(clientId);
+      expect(document.cookie).to.include(`ConstructorioID_client_id=${instance.options.clientId}`);
       expect(instance.options.sessionId).to.be.a('number');
+    });
+
+    it('Should keep cookies and stored data left by an earlier page when consent is false', () => {
+      document.cookie = 'ConstructorioID_client_id=old-client-id; path=/';
+      localStorage.setItem('_constructorio_search_session', '{"sessionId":3}');
+      localStorage.setItem(requestQueueStorageKey, JSON.stringify([queuedRequest]));
+      localStorage.setItem(purchaseStorageKey, JSON.stringify(['order-hash']));
+      sessionStorage.setItem(humanityStorageKey, 'true');
+
+      const instance = new ConstructorIO({ apiKey: validApiKey, consent: false });
+
+      expectSharedOption(instance, 'clientId', undefined);
+      expect(document.cookie).to.equal('ConstructorioID_client_id=old-client-id');
+      expect(Object.keys(localStorage)).to.have.members(['_constructorio_search_session', requestQueueStorageKey, purchaseStorageKey]);
+      expect(Object.keys(sessionStorage)).to.deep.equal([humanityStorageKey]);
+    });
+
+    it('Should keep the client ID left by an earlier page after consent is set to true', () => {
+      document.cookie = 'ConstructorioID_client_id=old-client-id; path=/';
+
+      const instance = new ConstructorIO({ apiKey: validApiKey, consent: false });
+
+      instance.setClientOptions({ consent: true });
+
+      expectSharedOption(instance, 'clientId', 'old-client-id');
+    });
+
+    it('Should delete cookies and stored data left by an earlier page when consent is set to false while it is already false', () => {
+      document.cookie = 'ConstructorioID_client_id=old-client-id; path=/';
+      document.cookie = 'other_cookie=kept; path=/';
+      localStorage.setItem('_constructorio_search_session', '{"sessionId":3}');
+      localStorage.setItem(requestQueueStorageKey, JSON.stringify([queuedRequest]));
+      localStorage.setItem('other_key', 'kept');
+      sessionStorage.setItem(humanityStorageKey, 'true');
+
+      const instance = new ConstructorIO({ apiKey: validApiKey, consent: false });
+      const start = sinon.spy(instance.tracker.requests, 'start');
+
+      instance.setClientOptions({ consent: false });
+
+      expect(document.cookie).to.equal('other_cookie=kept');
+      expect(Object.keys(localStorage)).to.deep.equal(['other_key']);
+      expect(Object.keys(sessionStorage)).to.deep.equal([]);
+      expect(start).to.not.have.been.called;
+      expectSharedOption(instance, 'consent', false);
+      expectSharedOption(instance, 'clientId', undefined);
+    });
+
+    it('Should delete the ID cookies set on the cookie domain by an earlier page when consent is set to false while it is already false', () => {
+      cleanup();
+      cleanup = jsdom({ url: 'http://shop.example.com' });
+      document.cookie = 'ConstructorioID_client_id=old-client-id; path=/; domain=example.com';
+
+      const instance = new ConstructorIO({ apiKey: validApiKey, consent: false, idOptions: { cookie_domain: 'example.com' } });
+
+      instance.setClientOptions({ consent: false });
+
+      expect(document.cookie).to.equal('');
+    });
+
+    it('Should delete the cookies and storage keys named in idOptions after consent is set to false', () => {
+      const idOptions = {
+        cookie_name_client_id: 'custom_client_id',
+        cookie_name_session_id: 'custom_cookie_session_id',
+        cookie_name_session_data: 'custom_cookie_session',
+        local_name_client_id: 'custom_local_client_id',
+        local_name_session_id: 'custom_local_session_id',
+        local_name_session_data: 'custom_local_session',
+      };
+      const instance = new ConstructorIO({ apiKey: validApiKey, idOptions });
+      const { clientId } = instance.options;
+
+      document.cookie = 'custom_cookie_session_id=3; path=/';
+      document.cookie = 'custom_cookie_session=stale; path=/';
+      document.cookie = 'other_cookie=kept; path=/';
+      localStorage.setItem('custom_local_client_id', 'stale');
+      localStorage.setItem('other_key', 'kept');
+
+      expect(document.cookie).to.include(`custom_client_id=${clientId}`);
+      expect(Object.keys(localStorage)).to.include.members(['custom_local_session_id', 'custom_local_session']);
+
+      instance.setClientOptions({ consent: false });
+
+      expect(document.cookie).to.equal('other_cookie=kept');
+      expect(Object.keys(localStorage)).to.deep.equal(['other_key']);
+
+      instance.setClientOptions({ consent: true });
+
+      expect(instance.options.clientId).to.be.a('string').and.not.equal(clientId);
+    });
+
+    it('Should not delete cookies or stored data when consent is true', () => {
+      document.cookie = 'ConstructorioID_client_id=old-client-id; path=/';
+      localStorage.setItem(requestQueueStorageKey, JSON.stringify([queuedRequest]));
+
+      const instance = new ConstructorIO({ apiKey: validApiKey });
+
+      expect(instance.options.clientId).to.equal('old-client-id');
+      expect(store.local.get(requestQueueStorageKey)).to.deep.equal([queuedRequest]);
+    });
+
+    it('Should send no user ID from window parameters when consent is false', () => {
+      window.cnstrc = { userId: 'window-user-id' };
+
+      const instance = new ConstructorIO({
+        apiKey: validApiKey,
+        fetch: fetchStub,
+        consent: false,
+        useWindowParameters: true,
+      });
+
+      expect(sendReadRequest(instance, readModuleRequests[0], requestUrls)).to.not.have.property('ui');
+
+      instance.setClientOptions({ consent: true });
+
+      expect(sendReadRequest(instance, readModuleRequests[0], requestUrls)).to.have.property('ui').to.equal('window-user-id');
     });
 
     it('Should update consent for every module via setClientOptions', () => {
@@ -1548,7 +1719,26 @@ if (!bundled) {
         })).to.throw('sessionId is a required user parameter of type number');
       });
 
-      it('Should not send client or session IDs but keep the user ID in requests when consent is false', () => {
+      readModuleRequests.forEach((readModuleRequest) => {
+        it(`Should send a session ID of 1 and no client or user ID in ${readModuleRequest.name} requests when consent is false`, () => {
+          const instance = new ConstructorIO({
+            apiKey: validApiKey,
+            clientId,
+            sessionId,
+            userId: 'user-id',
+            fetch: fetchStub,
+            consent: false,
+          });
+          const requestParams = sendReadRequest(instance, readModuleRequest, requestUrls);
+
+          expectSharedOption(instance, 'consent', false);
+          expect(requestParams).to.not.have.property('i');
+          expect(requestParams).to.have.property('s').to.equal('1');
+          expect(requestParams).to.not.have.property('ui');
+        });
+      });
+
+      it('Should send the user ID passed by the caller after consent is set to true', () => {
         const instance = new ConstructorIO({
           apiKey: validApiKey,
           clientId,
@@ -1557,12 +1747,10 @@ if (!bundled) {
           fetch: fetchStub,
           consent: false,
         });
-        const requestParams = sendReadRequest(instance, searchRequest, requestUrls);
 
-        expectSharedOption(instance, 'consent', false);
-        expect(requestParams).to.not.have.property('i');
-        expect(requestParams).to.not.have.property('s');
-        expect(requestParams).to.have.property('ui').to.equal('user-id');
+        instance.setClientOptions({ consent: true });
+
+        expect(sendReadRequest(instance, searchRequest, requestUrls)).to.have.property('ui').to.equal('user-id');
       });
 
       it('Should send the client and session IDs passed by the caller after consent is set to true', () => {
@@ -1594,7 +1782,7 @@ if (!bundled) {
 
         instance.setClientOptions({ sessionId: newSessionId });
 
-        expect(sendReadRequest(instance, searchRequest, requestUrls)).to.not.have.property('s');
+        expect(sendReadRequest(instance, searchRequest, requestUrls)).to.have.property('s').to.equal('1');
 
         instance.setClientOptions({ consent: true });
 

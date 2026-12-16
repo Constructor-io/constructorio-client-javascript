@@ -1266,7 +1266,7 @@ class Tracker {
 
       if (orderId) {
         // Without consent nothing is sent, so the order ID is neither checked nor recorded
-        if (this.requests.hasConsent()) {
+        if (helpers.hasConsent(this.options)) {
           // Don't send another purchase event if we have already tracked the order for the current key
           if (helpers.hasOrderIdRecord({ orderId, apiKey })) {
             return false;

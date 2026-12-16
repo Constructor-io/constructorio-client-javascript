@@ -38,11 +38,6 @@ class RequestQueue {
     }
   }
 
-  // Tracking is allowed unless the `consent` option is explicitly false
-  hasConsent() {
-    return helpers.hasConsent(this.options);
-  }
-
   // Store a human event seen before consent and send queued requests
   // - Runs when the client is given consent after construction
   start() {
@@ -60,7 +55,8 @@ class RequestQueue {
   // Add request to queue to be dispatched
   queue(url, method = 'GET', body = {}, networkParameters = {}) {
     // Consider user "human" if no DOM context is available
-    if (this.sendTrackingEvents && this.hasConsent() && (!helpers.canUseDOM() || !this.humanity.isBot())) {
+    if (this.sendTrackingEvents && helpers.hasConsent(this.options)
+      && (!helpers.canUseDOM() || !this.humanity.isBot())) {
       const queue = RequestQueue.get();
 
       // PII Detection & Obfuscation
@@ -100,7 +96,7 @@ class RequestQueue {
   sendEvents() {
     // Send nothing without consent, even when the send was scheduled before consent was withdrawn
     // - Checked before the queue is read, as reading storage writes a test key
-    if (!this.hasConsent()) {
+    if (!helpers.hasConsent(this.options)) {
       return;
     }
 
@@ -226,7 +222,7 @@ class RequestQueue {
 
   // Read from queue and send requests to server
   send() {
-    if (this.sendTrackingEvents && this.hasConsent()) {
+    if (this.sendTrackingEvents && helpers.hasConsent(this.options)) {
       if (this.options && this.options.trackingSendDelay === 0) {
         this.sendEvents();
       } else {
