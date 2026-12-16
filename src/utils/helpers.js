@@ -19,6 +19,11 @@ const PII_REGEX = [
   },
   // Add more PII REGEX
 ];
+// How many urls inside urls get masked part by part: the tracking url, its document_referrer,
+// a link inside that (like a login page's return_to) and one more. Deeper ones are checked as text.
+const MAX_NESTED_URL_DEPTH = 3;
+// Splits an absolute url into origin, path, query and hash, keeping the raw characters
+const URL_PARTS_REGEX = /^([a-z][a-z\d+\-.]*:\/\/[^/?#]*)([^?#]*)(\?[^#]*)?(#.*)?$/i;
 const URL_MAX_LEN = 2000;
 
 const utils = {
@@ -313,34 +318,93 @@ const utils = {
     const normalizedTerm = query.toLowerCase();
     return piiPattern.test(normalizedTerm);
   },
-  obfuscatePiiRequest(urlString) {
-    let obfuscatedUrl = urlString;
+  // Placeholder for the first PII pattern a plain text value matches, or null
+  getPiiPlaceholder(value) {
+    const match = PII_REGEX.find(({ pattern }) => utils.containsPii(value, pattern));
+
+    return match ? match.replaceWith : null;
+  },
+
+  // Mask one raw url part (a path segment or a query value). It's decoded first, because the SDK
+  // encodes every value. A part that is itself a url, like document_referrer, is masked part by
+  // part so the rest of it is kept, and only re-encoded when it changed. Any other part with PII
+  // is replaced whole by the placeholder, as before. A part that can't be decoded is checked as raw text.
+  maskPiiInUrlPart(rawPart, depth) {
+    let decodedPart = rawPart;
 
     try {
-      const url = new URL(urlString);
-      const paths = url?.pathname?.split('/');
-      const paramValues = url?.search?.split('&')?.map((param) => param.split('=')?.[1]);
-
-      PII_REGEX.forEach(({ pattern, replaceWith }) => {
-        paths.forEach((path) => {
-          const decodedPath = decodeURIComponent(path);
-          if (utils.containsPii(decodedPath, pattern)) {
-            obfuscatedUrl = obfuscatedUrl.replaceAll(path, replaceWith);
-          }
-        });
-
-        paramValues.forEach((paramValue) => {
-          const decodedParamValue = decodeURIComponent(paramValue);
-          if (utils.containsPii(decodedParamValue, pattern)) {
-            obfuscatedUrl = obfuscatedUrl.replaceAll(decodedParamValue, replaceWith);
-          }
-        });
-      });
+      decodedPart = decodeURIComponent(rawPart);
     } catch (e) {
-      // do nothing
+      // Not valid percent-encoding, check the raw text
     }
 
-    return obfuscatedUrl;
+    if (depth < MAX_NESTED_URL_DEPTH) {
+      const maskedUrl = utils.maskPiiInUrl(decodedPart, depth + 1);
+
+      // PII left outside the path and query (like 'https://john@example.com') falls through to the text check
+      if (maskedUrl !== null && !utils.getPiiPlaceholder(maskedUrl)) {
+        return maskedUrl === decodedPart ? rawPart : utils.encodeURIComponentRFC3986(maskedUrl);
+      }
+    }
+
+    // Past MAX_NESTED_URL_DEPTH a nested url is checked as text, so PII in it replaces the whole part.
+    // Its inner values are still percent-encoded there, so decode it fully first.
+    return utils.getPiiPlaceholder(utils.decodeURIComponentFully(decodedPart)) || rawPart;
+  },
+
+  // Decode until nothing changes or the text is not valid percent-encoding, at most 10 times
+  decodeURIComponentFully(text) {
+    let decodedText = text;
+
+    for (let i = 0; i < 10; i += 1) {
+      let nextText;
+
+      try {
+        nextText = decodeURIComponent(decodedText);
+      } catch (e) {
+        return decodedText;
+      }
+
+      if (nextText === decodedText) {
+        return decodedText;
+      }
+
+      decodedText = nextText;
+    }
+
+    return decodedText;
+  },
+
+  // Mask PII in each path segment and query value of a url, working on the raw string so parts
+  // without PII keep their exact encoding. Returns null when the string isn't a hierarchical url
+  // (like mailto:), so the caller checks it as text instead.
+  maskPiiInUrl(urlString, depth = 0) {
+    const urlParts = typeof urlString === 'string' && urlString.match(URL_PARTS_REGEX);
+
+    if (!urlParts) {
+      return null;
+    }
+
+    try {
+      // eslint-disable-next-line no-new
+      new URL(urlString);
+    } catch (e) {
+      return null;
+    }
+
+    const [, origin, path, search = '', hash = ''] = urlParts;
+    const maskedPath = path.replace(/[^/]+/g, (segment) => utils.maskPiiInUrlPart(segment, depth));
+    const maskedSearch = search.replace(/([?&][^=&]*=)([^&]*)/g, (match, prefix, value) => `${prefix}${utils.maskPiiInUrlPart(value, depth)}`);
+
+    return `${origin}${maskedPath}${maskedSearch}${hash}`;
+  },
+
+  obfuscatePiiRequest(urlString) {
+    try {
+      return utils.maskPiiInUrl(urlString) ?? urlString;
+    } catch (e) {
+      return urlString;
+    }
   },
   convertResponseToJson(response) {
     if (response.ok) {
