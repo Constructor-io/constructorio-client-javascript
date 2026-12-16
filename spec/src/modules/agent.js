@@ -4,7 +4,6 @@ const chai = require('chai');
 const chaiAsPromised = require('chai-as-promised');
 const sinon = require('sinon');
 const sinonChai = require('sinon-chai');
-const EventSource = require('eventsource');
 const {
   createAgentUrl,
   setupEventListeners,
@@ -1322,6 +1321,8 @@ describe(`ConstructorIO - Agent${bundledDescriptionSuffix}`, () => {
 
   describe('getAgentResultsStream', () => {
     beforeEach(() => {
+      const EventSource = helpers.mockEventSource('agent/results-stream');
+
       global.EventSource = EventSource;
       window.EventSource = EventSource;
     });
