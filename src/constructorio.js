@@ -31,6 +31,21 @@ const computePackageVersion = () => {
   return `${versionPrefix}${versionModifiers.join('-')}${versionModifiers.length ? '-' : ''}${packageVersion}`;
 };
 
+// What each client needs to set up its IDs again when consent is given after construction
+const idSources = new WeakMap();
+
+// Run the ID setup in a DOM context; client and session IDs passed by the caller take precedence
+const resolveIds = ({ clientId, sessionId, idOptions }) => {
+  let session_id;
+  let client_id;
+
+  if (helpers.canUseDOM()) {
+    ({ session_id, client_id } = new ConstructorioID(idOptions || {}));
+  }
+
+  return { clientId: clientId || client_id, sessionId: sessionId || session_id };
+};
+
 /**
  * Class to instantiate the ConstructorIO client.
  */
@@ -62,6 +77,7 @@ class ConstructorIO {
    * @param {string} [parameters.humanityCheckLocation='session'] - Storage location for the humanity check flag ('session' for sessionStorage, 'local' for localStorage)
    * @param {boolean} [parameters.useWindowParameters=false] - Indicates if window globals (cnstrc/cnstrcUserId/cnstrcTestCells/cnstrcUserSegments) should be used as fallback for userId, testCells, and segments
    * @param {string[]|null} [parameters.additionalTrackingKeys] - Additional API keys that each receive a duplicate of every tracking event. Events are always sent to the primary `apiKey` and, in addition, to every key in this array. Pass an empty array or `null` to stop sending events to additional keys.
+   * @param {boolean} [parameters.consent=true] - Indicates if the user has given consent to behavioral tracking. When `false`, the client creates no client or session ID, writes no cookies or storage, and sends no tracking events. Requests send `s=1` and no `i` or `ui`; a `userId` or `sessionId` passed in is kept and sent once consent is given. Cookies and storage left by an earlier page view are kept, so a user who gives consent keeps their client ID and queued tracking events. To delete them, call `setClientOptions({ consent: false })`
    * @property {object} search - Interface to {@link module:search}
    * @property {object} browse - Interface to {@link module:browse}
    * @property {object} autocomplete - Interface to {@link module:autocomplete}
@@ -105,14 +121,9 @@ class ConstructorIO {
       throw new Error('API key is a required parameter of type string');
     }
 
-    let session_id;
-    let client_id;
     const versionFromGlobal = typeof global !== 'undefined' && global.CLIENT_VERSION;
 
-    // Initialize ID session if DOM context is available
-    if (helpers.canUseDOM()) {
-      ({ session_id, client_id } = new ConstructorioID(idOptions || {}));
-    } else {
+    if (!helpers.canUseDOM()) {
       // Validate session ID is provided
       if (!sessionId || typeof sessionId !== 'number') {
         throw new Error('sessionId is a required user parameter of type number');
@@ -124,6 +135,10 @@ class ConstructorIO {
       }
     }
 
+    // Without consent no IDs are created, stored or sent, and no tracking events are sent
+    // - Data left by an earlier page view is kept, as sites often pass `consent: false` until their consent banner loads
+    const hasConsent = helpers.hasConsent(options);
+    const ids = hasConsent ? resolveIds({ clientId, sessionId, idOptions }) : {};
     const normalizedServiceUrl = serviceUrl && serviceUrl.replace(/\/$/, '');
 
     this.options = {
@@ -135,8 +150,8 @@ class ConstructorIO {
       agentServiceUrl: (agentServiceUrl && agentServiceUrl.replace(/\/$/, '')) || 'https://agent.cnstrc.com',
       assistantServiceUrl: (assistantServiceUrl && assistantServiceUrl.replace(/\/$/, '')) || 'https://assistant.cnstrc.com',
       mediaServiceUrl: (mediaServiceUrl && mediaServiceUrl.replace(/\/$/, '')) || 'https://media-cnstrc.com',
-      sessionId: sessionId || session_id,
-      clientId: clientId || client_id,
+      sessionId: ids.sessionId,
+      clientId: ids.clientId,
       userId,
       segments,
       testCells: helpers.toValidTestCells(testCells),
@@ -150,11 +165,17 @@ class ConstructorIO {
       humanityCheckLocation: humanityCheckLocation || 'session',
       useWindowParameters: useWindowParameters === true,
       additionalTrackingKeys: helpers.toValidAdditionalTrackingKeys(additionalTrackingKeys, apiKey),
+      consent: hasConsent,
     };
+
+    idSources.set(this, { clientId, sessionId, idOptions });
 
     if (useWindowParameters === true) {
       helpers.applyWindowParameterGetters(this.options);
     }
+
+    // Applied after the window getters, so a user ID from the window is also hidden without consent
+    helpers.applyConsentGetters(this.options);
 
     // Expose global modules
     this.search = new Search(this.options);
@@ -183,10 +204,11 @@ class ConstructorIO {
    * @param {boolean} [options.sendTrackingEvents] - Indicates if tracking events should be dispatched
    * @param {string} [options.serviceUrl] - API URL endpoint (normalized to include an HTTPS protocol and strip a trailing slash)
    * @param {string[]|null} [options.additionalTrackingKeys] - Additional API keys that each receive a duplicate of every tracking event. Events are always sent to the primary `apiKey` and, in addition, to every key in this array. Pass an empty array or `null` to stop sending events to additional keys.
+   * @param {boolean} [options.consent] - Indicates if the user has given consent to behavioral tracking. Setting it to `false` stops tracking events, makes requests send `s=1` and no `i` or `ui`, and deletes the cookies whose names start with `ConstructorioID_` and the localStorage and sessionStorage keys whose names start with `ConstructorioID_` or contain `_constructorio_`, plus the cookie and storage names set in `idOptions`, which drops queued tracking events. The data is deleted each time `false` is passed, even when consent is already `false`. Setting it to `true` creates the IDs again (a new client ID, as the old one was deleted, unless one was passed in) and sends the `userId` and DOM-less `sessionId` that were kept
    */
   setClientOptions(options) {
     if (Object.keys(options).length) {
-      const { apiKey, segments, testCells, sessionId, userId, sendTrackingEvents, serviceUrl, additionalTrackingKeys } = options;
+      const { apiKey, segments, testCells, sessionId, userId, sendTrackingEvents, serviceUrl, additionalTrackingKeys, consent } = options;
 
       if (apiKey) {
         this.options.apiKey = apiKey;
@@ -211,7 +233,9 @@ class ConstructorIO {
         this.tracker.requests.sendTrackingEvents = sendTrackingEvents;
       }
 
+      // Also kept in `idSources`, so it is used again when consent is given
       if (sessionId && !helpers.canUseDOM()) {
+        idSources.get(this).sessionId = sessionId;
         this.options.sessionId = sessionId;
       }
 
@@ -230,6 +254,23 @@ class ConstructorIO {
           additionalTrackingKeys,
           this.options.apiKey,
         );
+      }
+
+      if (typeof consent === 'boolean' && consent !== this.options.consent) {
+        const ids = consent ? resolveIds(idSources.get(this)) : {};
+
+        this.options.consent = consent;
+        this.options.clientId = ids.clientId;
+        this.options.sessionId = ids.sessionId;
+
+        if (consent) {
+          this.tracker.requests.start();
+        }
+      }
+
+      // Deleted on every `false`, as that is how a site applies a denied consent on page load
+      if (consent === false) {
+        helpers.clearConstructorioData(idSources.get(this).idOptions);
       }
     }
   }

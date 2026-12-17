@@ -20,17 +20,25 @@ class HumanityCheck {
   constructor(options = {}) {
     const { humanityCheckLocation } = options;
 
+    // Read at event time, as the client can change `consent` after construction
+    this.options = options;
+
     // Resolve storage backend: 'local' for localStorage, 'session' (default) for sessionStorage
     this.store = humanityCheckLocation === 'local' ? store.local : store.session;
 
     // Check if a human event has been performed in the past
-    this.hasPerformedHumanEvent = this.getIsHumanFromStorage();
+    // - Without consent storage is not read, as the storage check itself writes a test key
+    this.hasPerformedHumanEvent = helpers.hasConsent(options) ? this.getIsHumanFromStorage() : false;
 
     // Humanity proved, remove handlers
     const remove = () => {
       this.hasPerformedHumanEvent = true;
 
-      this.store.set(storageKey, true);
+      // Without consent the result is kept in memory only
+      if (helpers.hasConsent(this.options)) {
+        this.persistHumanFlag();
+      }
+
       humanEvents.forEach((eventType) => {
         helpers.removeEventListener(eventType, remove, true);
       });
@@ -41,6 +49,14 @@ class HumanityCheck {
       humanEvents.forEach((eventType) => {
         helpers.addEventListener(eventType, remove, true);
       });
+    }
+  }
+
+  // Write the human flag to storage if a human event was seen
+  // - Called only with consent, including for an event seen before consent was given
+  persistHumanFlag() {
+    if (this.hasPerformedHumanEvent) {
+      this.store.set(storageKey, true);
     }
   }
 
