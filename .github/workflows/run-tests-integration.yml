@@ -52,5 +52,7 @@ jobs:
           notification_title: "🧪 constructorio-client-javascript weekly integration tests: ${{ needs.integration.result }}"
           message_format: "{emoji} *{workflow}* {status_message} on <{repo_url}|{repo}@{branch}>"
           footer: "<{run_url}|View the run>"
+          mention_groups: "S08NN2NF1MX"
+          mention_groups_when: "failure,cancelled"
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.CUSTOMER_INTEGRATIONS_SLACK_WEBHOOK }}
