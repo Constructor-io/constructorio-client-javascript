@@ -11,7 +11,7 @@ Node 22.18.0 and npm 11, pinned through `volta` in `package.json`.
 | Purpose | Command | Notes |
 |---|---|---|
 | Lint | `npm run lint` | eslint with spell check over `src/` and `spec/`. Also the pre-push hook. About 5 seconds |
-| Type tests | `npm run compile && npm run test:types` | tsd reads the compiled `lib/`, so compile first. No CI workflow runs it |
+| Type tests | `npm run compile && npm run test:types` | tsd reads the compiled `lib/`, so compile first. Every `test:all*` script runs it too. No CI workflow runs it |
 | Build the test copy | `npm run pretest` | Compiles `src/` to `lib/` and copies it to `test/`, which is what the specs load |
 | One spec block | `npx mocha spec/src/modules/<module>.js --retries 3 --grep "<title>"` | While you work. Run `npm run pretest` after every source change. `npx mocha` retries only when told to; leave `--retries` off for a run you expect to fail |
 | Whole suite, mocks | `npm run test:parallel -- --jobs 3` | Once, before the pull request. Every request gets a named mock response, so it needs no keys or network. About a minute. Should be fully green. It runs every spec file, so do not also run a spec file whole |
