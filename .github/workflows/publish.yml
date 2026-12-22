@@ -6,7 +6,7 @@ name: Publish
 # the CDN and GitHub Pages.
 #
 # If a job after the tests fails, use "Re-run failed jobs" on this run: it reuses the build, and the tag,
-# release and npm steps skip what is already done. Starting a new run would release the next version instead.
+# release and npm steps skip what is already done. "Re-run all jobs" and new runs stop once the commit has a release tag.
 
 on:
   workflow_dispatch:
@@ -60,6 +60,12 @@ jobs:
         env:
           STRATEGY: ${{ inputs.version-strategy }}
         run: |
+          RELEASED_AS=$(git tag --points-at HEAD --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ -n "$RELEASED_AS" ]; then
+            echo "::error::Commit $GITHUB_SHA is already released as $RELEASED_AS. To finish that release, use \"Re-run failed jobs\" on its run, not \"Re-run all jobs\"."
+            exit 1
+          fi
+
           LAST_TAG=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
           if [ -z "$LAST_TAG" ]; then
             echo "::error::No vX.Y.Z tag found."
@@ -275,6 +281,7 @@ jobs:
     needs: [next_version, github_release]
     runs-on: ubuntu-latest
     # Trusted Publishing (OIDC): the npmjs.com trusted publisher names publish.yml
+    environment: release
     permissions:
       contents: read
       id-token: write
@@ -304,6 +311,10 @@ jobs:
           # Don't move npm's latest dist-tag back when an older run is retried
           NEWEST=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --paginate --jq '.[].ref | ltrimstr("refs/tags/v")' \
             | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ -z "$NEWEST" ]; then
+            echo "::error::Couldn't read the release tags from GitHub. Re-run the failed jobs."
+            exit 1
+          fi
           DIST_TAG=latest
           if [ "$NEWEST" != "$VERSION" ]; then
             echo "::warning::v$NEWEST is newer than v$VERSION, so npm keeps it as latest. Publishing under the superseded dist-tag."
@@ -351,6 +362,10 @@ jobs:
         run: |
           NEWEST=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --paginate --jq '.[].ref | ltrimstr("refs/tags/v")' \
             | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ -z "$NEWEST" ]; then
+            echo "::error::Couldn't read the release tags from GitHub. Re-run the failed jobs."
+            exit 1
+          fi
           if [ "$NEWEST" = "$VERSION" ]; then
             echo "newest=true" >> "$GITHUB_OUTPUT"
           else
