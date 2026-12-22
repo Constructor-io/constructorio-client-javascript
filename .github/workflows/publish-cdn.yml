@@ -21,6 +21,7 @@ jobs:
   publish-to-cdn:
     name: Publish to CDN
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: release
     env:
       VERSION: ${{ inputs.version }}

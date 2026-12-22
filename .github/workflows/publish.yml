@@ -41,6 +41,7 @@ jobs:
   next_version:
     name: Work out the next version
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       version: ${{ steps.next.outputs.version }}
     steps:
@@ -107,6 +108,7 @@ jobs:
     name: Build v${{ needs.next_version.outputs.version }}
     needs: next_version
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       VERSION: ${{ needs.next_version.outputs.version }}
     steps:
@@ -169,6 +171,7 @@ jobs:
     name: Test (${{ matrix.variant }})
     needs: [next_version, build]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -217,6 +220,7 @@ jobs:
     name: Tag and create the GitHub release
     needs: [next_version, build, test]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
     env:
@@ -280,6 +284,7 @@ jobs:
     name: Publish to npm
     needs: [next_version, github_release]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Trusted Publishing (OIDC): the npmjs.com trusted publisher names publish.yml
     environment: release
     permissions:
@@ -345,6 +350,7 @@ jobs:
     name: Deploy the docs to GitHub Pages
     needs: [next_version, publish_to_cdn]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       pages: write
@@ -383,6 +389,7 @@ jobs:
     if: always()
     needs: [next_version, build, test, github_release, publish_to_npm, publish_to_cdn, deploy_docs]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Report the release status to Slack
         uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
