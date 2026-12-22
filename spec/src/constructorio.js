@@ -1337,18 +1337,25 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
       expect(Object.keys(sessionStorage)).to.deep.equal([]);
     });
 
-    it('Should drop tracking events kept in memory when storage is full after consent is set to false', () => {
-      const instance = new ConstructorIO({ apiKey: validApiKey });
+    // The bundle has its own copy of `store`, so this test can't reach its memory
+    if (!bundled) {
+      it('Should drop tracking events kept in memory when storage is full after consent is set to false', () => {
+        const instance = new ConstructorIO({ apiKey: validApiKey });
 
-      store.local.overflow[requestQueueStorageKey] = [queuedRequest];
-      instance.setClientOptions({ consent: false });
+        store.local.overflow[requestQueueStorageKey] = [queuedRequest];
+        instance.setClientOptions({ consent: false });
 
-      expect(store.local.get(requestQueueStorageKey)).to.equal(null);
-    });
+        expect(store.local.get(requestQueueStorageKey)).to.equal(null);
+      });
+    }
 
     it('Should delete the ID cookies set on the cookie domain after consent is set to false', () => {
       cleanup();
       cleanup = jsdom({ url: 'http://shop.example.com' });
+
+      if (bundled) {
+        ConstructorIO = window.ConstructorioClient;
+      }
 
       const instance = new ConstructorIO({ apiKey: validApiKey, idOptions: { cookie_domain: 'example.com' } });
 
@@ -1423,6 +1430,11 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
     it('Should delete the ID cookies set on the cookie domain by an earlier page when consent is set to false while it is already false', () => {
       cleanup();
       cleanup = jsdom({ url: 'http://shop.example.com' });
+
+      if (bundled) {
+        ConstructorIO = window.ConstructorioClient;
+      }
+
       document.cookie = 'ConstructorioID_client_id=old-client-id; path=/; domain=example.com';
 
       const instance = new ConstructorIO({ apiKey: validApiKey, consent: false, idOptions: { cookie_domain: 'example.com' } });
