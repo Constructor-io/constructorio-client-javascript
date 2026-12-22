@@ -11,6 +11,7 @@ The `.d.ts` files in `src/types/` are written by hand and are the types customer
 
 - **Tracker:** one `declare class Tracker` in `tracker.d.ts`. Each method declares its parameter object inline; there is no named interface per method. Fields are camelCase. Snake_case aliases are never declared.
 - **Read modules:** a named parameters interface per module (`SearchParameters`, `IBrowseParameters`, `IAutocompleteParameters`, `RecommendationsParameters`, the quiz and PIA interfaces, `IAgentParameters`), plus request and response types. When the API echoes a parameter back in `request`, add its wire name to the request type as well.
+- **Methods** are declared as methods of the class, each overload written out: `getX(parameters: P): Promise<R>;`. A property with a function type (`getX: SomeFunction;`) is shorter, but a subclass that declares the same method then fails to compile (TS2425).
 - **Shared types** (`NetworkParameters`, `FmtOptions`, `FilterExpression`, `VariationsMap`, `ItemTracked`, `ConstructorClientOptions`) live in `index.d.ts`. Reuse one before declaring a new shape.
 - **Narrowed lists:** browse methods and voice search build their parameter types with `Pick` and `Omit`. A field added to the base interface reaches only the methods whose list lets it through, so check each list.
 - **A new module:** see `.claude/rules/client-entry.md`.

@@ -21,14 +21,12 @@ const timeoutRejectionMessage = 'This operation was aborted';
 
 describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
   const jsdomOptions = { url: 'http://localhost' };
-  let fetchSpy;
   let cleanup;
 
   beforeEach(() => {
     cleanup = jsdom(jsdomOptions);
     global.CLIENT_VERSION = clientVersion;
     window.CLIENT_VERSION = clientVersion;
-    fetchSpy = sinon.spy(fetch);
 
     if (bundled) {
       ConstructorIO = window.ConstructorioClient;
@@ -40,8 +38,6 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
     delete window.CLIENT_VERSION;
     delete window.cnstrc;
     cleanup();
-
-    fetchSpy = null;
   });
 
   describe('getRecommendations', () => {
@@ -53,6 +49,8 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
     const variationId = 'power_drill_variation';
 
     it('Should return a response with valid itemIds (singular)', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/single-item-recommendations'));
+
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -63,6 +61,7 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
 
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
+        expect(res.response.results).to.not.be.empty;
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(res.request.item_id).to.equal(itemId);
         expect(res.response).to.have.property('results').to.be.an('array');
@@ -77,10 +76,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         expect(requestedUrlParams).to.have.property('item_id').to.equal(itemId);
         expect(requestedUrlParams).to.have.property('_dt');
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid itemIds (multiple)', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/item-recommendations'));
+
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -91,6 +92,7 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
 
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
+        expect(res.response.results).to.not.be.empty;
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(res.request.item_id).to.deep.equal(itemIds);
         expect(res.response).to.have.property('results').to.be.an('array');
@@ -100,10 +102,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         expect(requestedUrlParams).to.have.property('item_id').to.deep.equal(itemIds);
         expect(requestedUrlParams).to.have.property('_dt');
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid variationId', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/single-item-recommendations'));
+
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -114,6 +118,7 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
 
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
+        expect(res.response.results).to.not.be.empty;
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(res.request.item_id).to.equal(itemId);
         expect(res.response).to.have.property('results').to.be.an('array');
@@ -130,10 +135,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         expect(requestedUrlParams).to.have.property('variation_id').to.equal(variationId);
         expect(res.request.variation_id).to.equal(variationId);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid term for query recommendations strategy pod', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/query-recommendations'));
+
       const term = 'apple';
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
@@ -153,10 +160,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         expect(res.response.pod).to.have.property('display_name');
         expect(requestedUrlParams).to.have.property('term').to.deep.equal(term);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid filters for filtered items strategy pod', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/filtered-items'));
+
       const filters = { keywords: ['battery-powered'] };
       const urlParamFilters = { keywords: 'battery-powered' };
       const { recommendations } = new ConstructorIO({
@@ -177,10 +186,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         expect(res.response.pod).to.have.property('display_name');
         expect(requestedUrlParams).to.have.property('filters').to.deep.equal(urlParamFilters);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid filters and item id for filtered items strategy pod', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/filtered-items'));
+
       const filters = { keywords: ['battery-powered'] };
       const urlParamFilters = { keywords: 'battery-powered' };
       const { recommendations } = new ConstructorIO({
@@ -206,10 +217,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         expect(requestedUrlParams).to.have.property('filters').to.deep.equal(urlParamFilters);
         expect(requestedUrlParams).to.have.property('item_id').to.equal(itemId);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid itemIds, and segments', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/item-recommendations'));
+
       const segments = ['foo', 'bar'];
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
@@ -222,13 +235,16 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
 
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
+        expect(res.response.results).to.not.be.empty;
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(requestedUrlParams).to.have.property('us').to.deep.equal(segments);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid itemIds, and user id', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/item-recommendations'));
+
       const userId = 'user-id';
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
@@ -241,13 +257,16 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
 
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
+        expect(res.response.results).to.not.be.empty;
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(requestedUrlParams).to.have.property('ui').to.equal(userId);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid itemIds, and hiddenFields', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/with-hidden-fields'));
+
       const hiddenFields = ['hiddenField1', 'hiddenField2'];
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
@@ -263,10 +282,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         expect(res.request.fmt_options.hidden_fields).to.eql(hiddenFields);
         expect(requestedUrlParams.fmt_options).to.have.property('hidden_fields').to.deep.equal(hiddenFields);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid itemIds, and fmtOptions', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/single-item-recommendations'));
+
       const hiddenFields = ['testField', 'hiddenField2'];
       const fmtOptions = { hidden_fields: hiddenFields };
       const { recommendations } = new ConstructorIO({
@@ -279,14 +300,17 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
 
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
+        expect(res.response.results).to.not.be.empty;
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(res.request.fmt_options.hidden_fields).to.eql(hiddenFields);
         expect(requestedUrlParams.fmt_options).to.have.property('hidden_fields').to.eql(hiddenFields);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid itemIds, and numResults', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/single-item-recommendations'));
+
       const numResults = 2;
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
@@ -301,14 +325,17 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
 
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
+        expect(res.response.results).to.not.be.empty;
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(res.request.num_results).to.equal(numResults);
         expect(requestedUrlParams).to.have.property('num_results').to.equal(numResults.toString());
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid itemIds, and section', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/item-recommendations'));
+
       const section = 'Products';
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
@@ -323,29 +350,35 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
 
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
+        expect(res.response.results).to.not.be.empty;
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(res.request.section).to.equal(section);
         expect(requestedUrlParams).to.have.property('section').to.equal(section);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a response with valid itemIds, with a result_id appended to each result', (done) => {
-      const { recommendations } = new ConstructorIO({ apiKey: testApiKey });
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/item-recommendations'));
+
+      const { recommendations } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
       recommendations.getRecommendations(podId, { itemIds }).then((res) => {
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(res.response).to.have.property('results').to.be.an('array');
+        expect(res.response.results).to.not.be.empty;
         res.response.results.forEach((item) => {
           expect(item).to.have.property('result_id').to.be.a('string').to.equal(res.result_id);
         });
         done();
-      });
+      }).catch(done);
     });
 
-    it('Should return a return a response with pre filter expression properly parsed', (done) => {
+    it('Should return a response with pre filter expression properly parsed', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/single-item-recommendations'));
+
       const preFilterExpression = {
         or: [
           {
@@ -382,15 +415,20 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
       });
 
       recommendations.getRecommendations(podId, { itemIds, preFilterExpression }, {}).then((res) => {
+        const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(JSON.stringify(res.request.pre_filter_expression)).to.equal(JSON.stringify(preFilterExpression));
+        expect(JSON.parse(requestedUrlParams.pre_filter_expression)).to.deep.equal(preFilterExpression);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should properly encode query parameters', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/query-recommendations-special-characters'));
+
       const specialCharacters = '+[]&';
       const term = `apple ${specialCharacters}`;
       const { recommendations } = new ConstructorIO({
@@ -411,10 +449,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         expect(res.response.pod).to.have.property('display_name');
         expect(requestedUrlParams).to.have.property('term').to.deep.equal(term);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should properly transform non-breaking spaces in parameters', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/query-recommendations-non-breaking-spaces'));
+
       const breakingSpaces = '   ';
       const term = `apple ${breakingSpaces} apple`;
       const termExpected = 'apple     apple';
@@ -436,10 +476,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         expect(res.response.pod).to.have.property('display_name');
         expect(requestedUrlParams).to.have.property('term').to.deep.equal(termExpected);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should return a variations_map object in the response', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/item-recommendations'));
+
       const variationsMap = {
         group_by: [
           {
@@ -455,24 +497,31 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         },
         dtype: 'array',
       };
-      const { recommendations } = new ConstructorIO({ apiKey: testApiKey });
+      const { recommendations } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
       recommendations.getRecommendations(podId, { itemIds, variationsMap }).then((res) => {
+        const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
+
         expect(res).to.have.property('request').to.be.an('object');
         expect(res).to.have.property('response').to.be.an('object');
         expect(res).to.have.property('result_id').to.be.an('string');
         expect(res.response).to.have.property('results').to.be.an('array');
         expect(JSON.stringify(res.request.variations_map)).to.eql(JSON.stringify(variationsMap));
+        expect(res.response.results).to.not.be.empty;
         res.response.results.forEach((item) => {
           expect(item).to.have.property('result_id').to.be.a('string').to.equal(res.result_id);
         });
+        expect(JSON.parse(requestedUrlParams.variations_map)).to.deep.equal(variationsMap);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should emit an event with response data', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/item-recommendations'));
+
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
+        fetch: fetchSpy,
         eventDispatcher: {
           waitForBeacon: false,
         },
@@ -489,6 +538,7 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         expect(customEventSpyArgs[0]).to.equal(eventName);
         expect(customEventDetails).to.have.property('request').to.be.an('object');
         expect(customEventDetails).to.have.property('response').to.be.an('object');
+        expect(customEventDetails.response.results).to.not.be.empty;
         expect(customEventDetails).to.have.property('result_id').to.be.an('string');
         done();
       }, false);
@@ -530,7 +580,9 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid numResults parameter is provided', () => {
-      const { recommendations } = new ConstructorIO({ apiKey: testApiKey });
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/invalid-parameters'));
+
+      const { recommendations } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
       return expect(recommendations.getRecommendations(podId, {
         itemIds,
@@ -539,7 +591,9 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid section parameter is provided', () => {
-      const { recommendations } = new ConstructorIO({ apiKey: testApiKey });
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/invalid-parameters'));
+
+      const { recommendations } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
       return expect(recommendations.getRecommendations(podId, {
         itemIds,
@@ -548,7 +602,9 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should be rejected when invalid apiKey is provided', () => {
-      const { recommendations } = new ConstructorIO({ apiKey: 'fyzs7tfF8L161VoAXQ8u' });
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/invalid-api-key'));
+
+      const { recommendations } = new ConstructorIO({ apiKey: 'fyzs7tfF8L161VoAXQ8u', fetch: fetchSpy });
 
       return expect(recommendations.getRecommendations(podId, {
         itemIds,
@@ -557,7 +613,9 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
 
     if (!skipNetworkTimeoutTests) {
       it('Should be rejected when network request timeout is provided and reached', () => {
-        const { recommendations } = new ConstructorIO({ apiKey: testApiKey });
+        const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/item-recommendations'));
+
+        const { recommendations } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchSpy });
 
         return expect(recommendations.getRecommendations(
           podId,
@@ -567,8 +625,11 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
       });
 
       it('Should be rejected when global network request timeout is provided and reached', () => {
+        const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/item-recommendations'));
+
         const { recommendations } = new ConstructorIO({
           apiKey: testApiKey,
+          fetch: fetchSpy,
           networkParameters: { timeout: 20 },
         });
 
@@ -580,6 +641,8 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
     }
 
     it('Should include window global userId when useWindowParameters is true and options.userId is absent', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/single-item-recommendations'));
+
       window.cnstrc = { userId: 'window-user-id' };
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
@@ -591,10 +654,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
         expect(requestedUrlParams).to.have.property('ui').to.equal('window-user-id');
         done();
-      });
+      }).catch(done);
     });
 
     it('Should include window global testCells when useWindowParameters is true and options.testCells is absent', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/single-item-recommendations'));
+
       window.cnstrc = { testCells: { experiment: 'variation_a' } };
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
@@ -606,10 +671,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
         expect(requestedUrlParams).to.have.property('ef-experiment').to.equal('variation_a');
         done();
-      });
+      }).catch(done);
     });
 
     it('Should include window global userSegments when useWindowParameters is true and options.segments is absent', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/single-item-recommendations'));
+
       window.cnstrc = { userSegments: ['vip', 'beta'] };
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
@@ -621,10 +688,12 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchSpy);
         expect(requestedUrlParams).to.have.property('us').to.deep.equal(['vip', 'beta']);
         done();
-      });
+      }).catch(done);
     });
 
     it('Should not include window globals when useWindowParameters is false', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('recommendations/single-item-recommendations'));
+
       window.cnstrc = { userId: 'window-user-id', testCells: { exp: 'var' }, userSegments: ['seg'] };
       const { recommendations } = new ConstructorIO({
         apiKey: testApiKey,
@@ -637,7 +706,7 @@ describe(`ConstructorIO - Recommendations${bundledDescriptionSuffix}`, () => {
         expect(requestedUrlParams).to.not.have.property('ef-exp');
         expect(requestedUrlParams).to.not.have.property('us');
         done();
-      });
+      }).catch(done);
     });
   });
 });

@@ -5,14 +5,18 @@ paths:
 
 # Specs
 
-The specs are integration tests: almost every test sends a real request to the live API and checks both the request that went out and the response that came back.
+Each spec checks both the request that went out and the response that came back. The same specs run in two modes:
+
+- **Integration** (`npm run test:integration`, also the default for `npm test` and a bare `npx mocha`): almost every test sends a real request to the live API.
+- **Mocks** (`npm run test:mocks`, or `NETWORK_MODE=mock` on any mocha command): nothing reaches the network. Each request is answered by the named mock the test chose, from `spec/mocks/`.
 
 ## How a spec runs
 
 - **The code under test is a built copy.** Specs `require` the client from `test/`, which `npm run pretest` builds from `src/`. Run `npm run pretest` once on a new branch before you write a spec, because `test/` may still hold another branch's build, and again after any source change, or the spec runs against the old code. `npm test` does not rebuild. A few specs (agent, assistant, tracker) also import internals straight from `src/`.
 - **One block:** `npx mocha spec/src/modules/<module>.js --retries 3 --grep "<title>"`. Retries exist only in the npm scripts, so pass them yourself. The default timeout is 5,000 ms.
 - **A run you expect to fail:** the same command without `--retries`. Each retry of a failing test waits out the timeout again, so six failing tests with three retries take two minutes to say what one pass says in thirty seconds.
-- **Each test gets a fresh jsdom**, sets `global.CLIENT_VERSION = 'cio-mocha'` so the `c` parameter is fixed, and passes `fetch: sinon.spy(fetch)` to the client so the request can be read back.
+- **Each test gets a fresh jsdom**, sets `global.CLIENT_VERSION = 'cio-mocha'` so the `c` parameter is fixed, and passes `fetch: sinon.spy(helpers.fetchForMock('<file>/<name>'))` to the client so the request can be read back. Do not pass a bare `sinon.spy(fetch)`: under `NETWORK_MODE=mock` (`npm run test:mocks`) the global `fetch` throws for any request that has no mock chosen. In live mode the name is ignored and the real `fetch` is used. For a test that sends several requests needing different answers, pass a list of names: each request gets the next one, and the last is reused.
+- **Adding a named mock:** add an entry `"<name>": { "status": 200, "body": { ... } }` to `spec/mocks/<file>.json`, using a real response from the API as the body. Use `"body": null` for an empty response (such as a tracking `204`), `"text"` for a body that is not JSON, or `"networkError": "<message>"` for a request that never reaches a server. Streams (agent, assistant) use `helpers.mockEventSource('<file>/<name>')` with an `events` list instead.
 - **With `BUNDLED=true`** the same specs run against the bundle in `dist/`, which `npm run bundle` builds. `dist/` is not committed.
 - **Keys** come from `.env`; see the Tests section of `AGENTS.md`. Specs also depend on fixtures that already exist in the test index (pods, items, redirects). A spec cannot create a fixture.
 
@@ -44,6 +48,15 @@ const { agent: { pia } } = new ConstructorIO({ apiKey: testApiKey, fetch: fetchS
 A stubbed test proves the request the SDK builds. It does not prove the API accepts it.
 
 A spec whose key is missing fails in the client's constructor (`API key is a required parameter of type string`) before it reaches any stub. Give it a placeholder on the command line: `TEST_PIA_REQUEST_API_KEY=placeholder npx mocha spec/src/modules/pia.js --grep "<title>"`. A variable that is already set wins over `.env`, so `.env` itself is never edited, moved or printed.
+
+## A run with nothing stubbed
+
+A stub returns what its author expected `fetch` to return. To see what the client does with a real answer, call the built client from a Node script kept outside the repository, against a server the script starts itself with `http.createServer`:
+
+- Build first with `npm run pretest`, then `require('<repository>/test/constructorio')`.
+- Outside a browser the constructor needs `clientId` (a string) and `sessionId` (a number) next to `apiKey`.
+- Leave the `fetch` option out: the client then uses Node's own `fetch`.
+- Point the client at the local server with the service URL options. `agentServiceUrl`, `quizzesServiceUrl` and `mediaServiceUrl` are used as given, so `http://127.0.0.1:<port>` works. `serviceUrl` is rewritten to `https` unless `allowHttpServiceUrl` is `true`.
 
 ## Writing tests
 

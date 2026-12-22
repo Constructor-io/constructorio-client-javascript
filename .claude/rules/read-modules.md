@@ -28,7 +28,7 @@ A parameter added to a shared builder is sent by every method that uses the buil
 Files: `src/modules/<module>.js`, `src/types/<module>.d.ts`, `spec/src/modules/<module>.js`. Nothing else changes, apart from the case in step 7 where only a shared type and its type test change. Exemplar: `variationId` in `createRecommendationsUrl`.
 
 1. **Destructure** the camelCase name from `parameters` in the builder.
-2. **Map it by hand** onto `queryParams` under the wire name: `queryParams.variation_id = variationId;`. There is no automatic case conversion here.
+2. **Map it by hand** onto `queryParams` under the wire name: `queryParams.variation_id = variationId;`. There is no automatic case conversion here. An object goes on whole, with the API's own key names inside it (`fmtOptions.groups_max_depth`, `variationsMap.group_by`): the builder neither converts nor picks its keys.
 3. **Presence.** Numbers and booleans: `if (!helpers.isNil(value))`, as `guard` does in `createPiaUrl`. Strings, objects and arrays: `if (value)`. Do not copy `numResults` in autocomplete or `skipTracking` in quizzes; both drop a valid falsy value.
 4. **Serialisation** is done by `helpers.stringify`. Which form a parameter takes comes from the contract.
 
@@ -71,4 +71,4 @@ A new method in a module that already has a URL builder uses that builder as it 
 - Agent returns a `ReadableStream`, throws synchronously, takes no `networkParameters` and has no event dispatcher.
 - `result_id` is stamped only on search results, browse results, recommendations and autocomplete items.
 - Existing code writes `hidden_fields` and `hidden_facets` into the caller's `fmtOptions` object. That is old behaviour; do not mutate a caller's object for a new parameter.
-- `assistant.js` is a deprecated wrapper around `agent.js`. Keep it working; add nothing new to it unless the story says so.
+- `assistant.js` is a deprecated wrapper around `agent.js`: `Assistant` extends `Agent`, so a method added to `agent.js` can be called on `assistant` at run time as well. Keep it working; add nothing to `assistant.js` or its types unless the story says so, and say in the pull request that the new method is reachable there.

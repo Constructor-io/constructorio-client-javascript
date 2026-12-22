@@ -33,15 +33,41 @@ Use these headings, in this order. Summary, Contract, Evidence, Release notes an
 |---|---|
 | `## Summary` | One to three bullets: what a caller can now do and how the request changes. Behaviour, not code |
 | `## Usage` | A short call example that uses only values the API accepts |
-| `## Contract` | The contract table, then one line naming where it was verified: repository, file and commit, or a page URL |
+| `## Contract` | The contract table, the Conflicts list from the gate when it is not "None", then one line naming where it was verified: repository, file and commit, or a page URL |
 | `## Changes` | One line per file: what it now does, not how |
 | `## Evidence` | One line per command: the command and its result, the failing run first. Then one line naming the failures that predate the change, and one line for what was not run |
 | `## Decisions and assumptions` | One line per decision a reviewer could disagree with, with its reason |
 | `## Not in this PR` | One line each: the release, sibling endpoints, items the story flags, follow-up stories |
 | `## Release notes` | One customer-facing sentence, and the suggested version bump with its reason. When the change adds a `section` fallback to an existing method (`api-conventions.md`, rule 9), a second sentence says which indexes must now pass `section` |
-| `## Related` | `Resolves <TICKET>`, the story link, and a link to each file the contract table cites |
+| `## Related` | `Resolves <TICKET>`, the story link, and a link to each file the contract table cites. For a second implementation of a story someone else has in progress, `Related to <TICKET>` (`contract.md`, under "When to stop") |
 
-A reviewer has five minutes, so the body is about 600 words. Lead with behaviour and do not walk through the code. Detail that does not fit goes in your final report, not in the pull request.
+A reviewer has five minutes, so the part of the body they read is about 600 words. Lead with behaviour and do not walk through the code.
+
+Count the words when the body is written, and again after the review's fixes, which add text. A folded block does not count:
+
+```bash
+sed '/<details>/,/<\/details>/d' <file> | wc -w
+```
+
+When the count is over 800, shorten in this order. Count again after each step and stop at the first step that brings it under.
+
+1. **Decisions and assumptions** keeps what a reviewer could turn round: a choice that changes what a caller sees, and a departure from a rule, from the guide or, for a new method, from the nearest method (`contract.md`, under Find siblings). A choice that follows one of those moves to your final report.
+2. **Evidence** keeps the failing run, one line for each check that Verify ran, the line that names the failures from before the change, and the line for what was not run. The checks you added yourself share one line.
+3. **The shape of each nested object** moves from under the contract table into a folded block there, with a summary that names it:
+
+   ```markdown
+   <details>
+   <summary>Shape of <code>page_context</code></summary>
+
+   - `page_type` (required): ...
+
+   </details>
+   ```
+
+4. **Changes, Evidence and Not in this PR** are folded the same way, under a summary that says what is inside.
+5. **The contract table** is folded too, under a summary that gives its number of rows. The lines that name its sources, and the Conflicts list, stay outside.
+
+Only steps 1 and 2 take text out of the body, and what they take out is in your final report. They never take out a line that this skill or the repo guide says the pull request carries, such as a test that was not seen failing, a test that is stubbed, or acceptance that was not verified. Folding takes nothing out: every row and column of the table and every line of Not in this PR is still there. Summary, Usage, Decisions and assumptions, Release notes and Related are never folded. A body that is still over after step 5 stays as it is, and your final report says so.
 
 Write the body to a file outside the repository, such as one in a temporary directory, so that nothing untracked is left behind.
 
