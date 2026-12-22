@@ -463,6 +463,7 @@ declare class Tracker {
       variationId?: string;
       threadId?: string;
       questionTopic?: string;
+      questionSource?: string;
       section?: string;
     },
     networkParameters?: NetworkParameters
@@ -476,6 +477,7 @@ declare class Tracker {
       variationId?: string;
       threadId?: string;
       questionTopic?: string;
+      questionSource?: string;
       section?: string;
     },
     networkParameters?: NetworkParameters

@@ -3985,6 +3985,7 @@ class Tracker {
    * @param {string} [parameters.variationId] - Variation id whose page we are on
    * @param {string} [parameters.threadId] - Thread ID for grouping events within a conversation
    * @param {string} [parameters.questionTopic] - Topic category of the question.
+   * @param {string} [parameters.questionSource] - Question origin: 'pre_generated' (suggested), 'follow_up' (suggested after an answer) or 'online' (typed by the user)
    * @param {string} [parameters.section] - The section name for the item Ex. "Products"
    * @param {object} [networkParameters] - Parameters relevant to the network request
    * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
@@ -4012,6 +4013,7 @@ class Tracker {
         question,
         threadId,
         questionTopic,
+        questionSource,
       } = parameters;
       const queryParams = {};
       const bodyParams = {
@@ -4027,6 +4029,10 @@ class Tracker {
 
       if (questionTopic) {
         bodyParams.question_topic = questionTopic;
+      }
+
+      if (questionSource) {
+        bodyParams.question_source = questionSource;
       }
 
       if (section) {
@@ -4065,6 +4071,7 @@ class Tracker {
    * @param {string} [parameters.variationId] - Variation id whose page we are on
    * @param {string} [parameters.threadId] - Thread ID for grouping events within a conversation
    * @param {string} [parameters.questionTopic] - Topic category of the question
+   * @param {string} [parameters.questionSource] - Question origin: 'pre_generated' (suggested), 'follow_up' (suggested after an answer) or 'online' (typed by the user)
    * @param {string} [parameters.section] - The section name for the item Ex. "Products"
    * @param {object} [networkParameters] - Parameters relevant to the network request
    * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
@@ -4092,6 +4099,7 @@ class Tracker {
         question,
         threadId,
         questionTopic,
+        questionSource,
       } = parameters;
       const queryParams = {};
       const bodyParams = {
@@ -4107,6 +4115,10 @@ class Tracker {
 
       if (questionTopic) {
         bodyParams.question_topic = questionTopic;
+      }
+
+      if (questionSource) {
+        bodyParams.question_source = questionSource;
       }
 
       if (section) {
