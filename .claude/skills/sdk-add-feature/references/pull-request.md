@@ -13,7 +13,7 @@
 
 - **Branch:** the name the issue tracker suggests for the story, when it gives one; the pull request then links itself to the story. Otherwise `<ticket>-<short-summary>` in lower case. Create it from `origin/<base>` as fetched at Preflight, where `<base>` is the base branch the repo guide names, and without tracking it: `git switch -c <branch> --no-track origin/<base>`. A branch started from a remote branch otherwise takes that branch as its upstream, and a bare `git push` may then aim at the base branch. When a branch of that name exists already, `contract.md` says under "When to stop" which branch the run uses.
 - **Commit:** one commit with the pull request's title, and a body of two or three lines on behaviour followed by the file list. On a branch continued from an earlier attempt it goes on top of the commits that are there. Stage only the files you changed for this story, by name. Leave every other modified or untracked file exactly as it is.
-- **No ticket in the input:** in interactive mode, ask for it. Unattended, use the title prefix the repo guide gives for work without a ticket, and say so in the final report.
+- **No ticket:** the contract gate asks for one (`contract.md`, under "Read the story"). Unattended, or when there is none, use the title prefix the repo guide gives for work without a ticket, in the branch name too, and say so in the final report.
 
 ## Title
 
@@ -39,7 +39,7 @@ Use these headings, in this order. Summary, Contract, Evidence, Release notes an
 | `## Decisions and assumptions` | One line per decision a reviewer could disagree with, with its reason |
 | `## Not in this PR` | One line each: the release, sibling endpoints, items the story flags, follow-up stories |
 | `## Release notes` | One customer-facing sentence, and the suggested version bump with its reason. When the change adds a `section` fallback to an existing method (`api-conventions.md`, rule 9), a second sentence says which indexes must now pass `section` |
-| `## Related` | `Resolves <TICKET>`, the story link, and a link to each file the contract table cites. For a second implementation of a story someone else has in progress, `Related to <TICKET>` (`contract.md`, under "When to stop") |
+| `## Related` | `Resolves <TICKET>`, the story link, and a link to each file the contract table cites. When the run has the ticket's ID but no link to it, leave the story link out. For a second implementation of a story someone else has in progress, `Related to <TICKET>` (`contract.md`, under "When to stop"). Without a ticket, one line in place of the first two: `No ticket: the story was given as text` |
 
 A reviewer has five minutes, so the part of the body they read is about 600 words. Lead with behaviour and do not walk through the code.
 

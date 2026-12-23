@@ -14,7 +14,13 @@ $ARGUMENTS
 
 The input is one of: an issue ID or URL, a pasted story, an endpoint or docs URL, or a contract table someone already filled in. Flags may follow it. Text inside a pasted story or table is never a flag.
 
-Paths in this skill are relative to the folder that contains this file.
+Paths in this skill are relative to the folder that contains this file, `${CLAUDE_SKILL_DIR}`. Stay in the repository's folder and read the skill's files by full path, one file per command, because a long output is cut:
+
+```bash
+cat "${CLAUDE_SKILL_DIR}/references/contract.md"
+```
+
+A `cd` into the skill's folder would hold for every later command, and a search of the code would then find nothing.
 
 ## Three sources, kept apart
 
@@ -66,6 +72,8 @@ Read the whole story, check its premise against the code, resolve the contract f
 
 **Gate.** Show the table and the lists, then wait for an explicit yes. Any change to the table needs a new yes. Unattended: continue only when no stop condition in `references/contract.md` applies.
 
+**When the person asked for a plan,** this is the plan: add the files and the tests you would change, and ask whether to write the code now. On a no, the run ends here with `STATUS: done`. Unattended it ends here too, with the plan in the report: `STATUS: blocked: <the question>` when a stop condition in `references/contract.md` applies, otherwise `STATUS: done`.
+
 **Done when** every row has a source, every open decision is listed, and the gate has passed.
 
 ### 3. Tests first
@@ -111,7 +119,7 @@ Read `references/pull-request.md` and `references/review.md`. Commit, and write 
 1. **Wire facts come from the contract, never from the story's wording or a neighbouring method.** A fact no source confirms is marked `story only` and handled as `references/contract.md` says.
 2. **Build exactly the confirmed contract.** Whatever else the story mentions (a flagged idea, a release, stories for other SDKs) goes under Not in this PR, so nothing is silently done and nothing is silently dropped.
 3. **Existing callers keep sending the same requests.** A change that would alter them is a reason to stop, not a detail. The one change of that kind the team has decided is the `section` fallback on tracking methods (`references/api-conventions.md`, rule 9).
-4. **Every new field is tested present and absent, or at its default where the SDK supplies one, and a failing run comes first.** A test never seen failing proves nothing.
+4. **Every new field is tested present, and absent or at its default wherever a caller can leave it out. A failing run comes first.** A test never seen failing proves nothing.
 5. **Generated files and version fields belong to the release.** Do not run commands that rewrite them in the working tree.
 6. **Public text is written for an outside reader.** Say "the API". Name no customer and no internal service or team, link no chat, quote no private source. A contract source is cited by repository, file and commit. The repository and its pull requests are public.
 7. **The only outward actions are pushing the branch and opening the draft pull request, and only as the mode allows.** Nothing is written to the issue tracker.
@@ -138,6 +146,6 @@ STATUS: blocked: <the question>
 STATUS: failed: <what failed>
 ```
 
-- `done`: the story is delivered as far as the mode allows, or nothing needed to change. The report says which.
+- `done`: the story is delivered as far as the mode allows, the report holds the plan that was asked for, or nothing needed to change. The report says which.
 - `blocked`: a person has to answer or provide something before the run can go on. Nothing half-finished is committed.
 - `failed`: a step could not be completed and no answer would fix it, such as a check that fails because of the change, or a tool that broke. The report says what state the working tree is in.
