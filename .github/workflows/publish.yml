@@ -36,6 +36,7 @@ permissions:
 env:
   PACKAGE_NAME: '@constructor-io/constructorio-client-javascript'
   NODE_VERSION: '22.18.0'
+  NPM_VERSION: '11.21.3'
 
 jobs:
   next_version:
@@ -300,7 +301,7 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install an npm with Trusted Publishing
-        run: npm install -g npm@11 && npm --version
+        run: npm install -g "npm@$NPM_VERSION" && npm --version
 
       - name: Download the build
         uses: actions/download-artifact@v4
