@@ -200,6 +200,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
       });
 
       afterEach(() => {
+        sinon.restore();
         requestQueueOptions = {};
 
         window.navigator.__defineGetter__('userAgent', () => defaultAgent);
@@ -346,6 +347,80 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         expect(RequestQueue.get()).to.be.an('array').length(0);
         expect(store.local.get(storageKey)).to.be.null;
         helpers.triggerUnload();
+      });
+
+      it('Should not add requests to the queue if the consent option is false', () => {
+        store.session.set(humanityStorageKey, true);
+        const requests = new RequestQueue({ ...requestQueueOptions, consent: false });
+
+        requests.queue('https://ac.cnstrc.com/behavior?action=session_start');
+
+        expect(RequestQueue.get()).to.be.an('array').length(0);
+        expect(store.local.get(storageKey)).to.be.null;
+      });
+
+      it('Should not write the humanity check flag to storage if the consent option is false', () => {
+        new RequestQueue({ ...requestQueueOptions, consent: false }); // eslint-disable-line no-new
+
+        helpers.triggerResize();
+
+        expect(store.session.get(humanityStorageKey)).to.be.null;
+      });
+
+      it('Should not read storage when a send runs after the consent option is set to false', () => {
+        const options = { ...requestQueueOptions, consent: true };
+        const requests = new RequestQueue(options);
+
+        options.consent = false;
+        const storageCalls = ['getItem', 'setItem', 'removeItem'].map((method) => sinon.spy(window.Storage.prototype, method));
+        requests.sendEvents();
+
+        storageCalls.forEach((storageCall) => expect(storageCall).to.not.have.been.called);
+      });
+
+      it('Should add requests to the queue after the consent option is set to true and start is called', () => {
+        store.session.set(humanityStorageKey, true);
+        const fetchStub = sinon.spy(() => Promise.resolve({ ok: true }));
+        const options = { ...requestQueueOptions, fetch: fetchStub, consent: false };
+        const requests = new RequestQueue(options);
+
+        options.consent = true;
+        requests.start();
+        requests.queue('https://ac.cnstrc.com/behavior?action=session_start');
+
+        expect(RequestQueue.get()).to.be.an('array').length(1);
+      });
+
+      it('Should drop expired requests and keep tracking on when the consent option is set to true and start is called', (done) => {
+        const requestTTL = 180000; // 3 minutes in milliseconds
+        const fetchStub = sinon.spy(() => Promise.resolve({ ok: true }));
+        const options = { ...requestQueueOptions, fetch: fetchStub, consent: false, trackingSendDelay: 0 };
+
+        store.session.set(humanityStorageKey, true);
+        store.local.set(storageKey, [
+          {
+            url: `https://ac.cnstrc.com/behavior?action=session_start&_dt=${+new Date() - (requestTTL + 60000)}`,
+            method: 'GET',
+          },
+        ]);
+
+        const requests = new RequestQueue(options);
+
+        options.consent = true;
+        requests.start();
+
+        expect(requests.sendTrackingEvents).to.be.true;
+        expect(store.local.get(storageKey)).to.be.null;
+
+        requests.queue(`https://ac.cnstrc.com/behavior?action=focus&_dt=${+new Date()}`);
+        requests.send();
+
+        setTimeout(() => {
+          expect(fetchStub).to.have.been.calledOnce;
+          expect(fetchStub.firstCall.args[0]).to.include('action=focus');
+          expect(requests.sendTrackingEvents).to.be.true;
+          done();
+        }, 100);
       });
     });
 

@@ -114,6 +114,91 @@ const utils = {
     (typeof window !== 'undefined' && window.document && window.document.createElement)
   ),
 
+  // Consent counts unless the `consent` option is exactly false, so leaving it out keeps the default behavior
+  hasConsent: (options) => !(options && options.consent === false),
+
+  // Make the client, session and user IDs read as "no consent" values while consent is false
+  // - Every module reads them from the shared options at request time, so this one place covers all requests
+  // - Writes still go to the stored value, so an ID set while consent is false is used once consent is given
+  // - Without consent the session ID reads as 1, as the API expects `s` on every request
+  applyConsentGetters: (options) => {
+    const defineConsentGetter = (key, valueWithoutConsent) => {
+      const descriptor = Object.getOwnPropertyDescriptor(options, key) || {};
+      let backing = descriptor.value;
+      const read = descriptor.get ? () => descriptor.get.call(options) : () => backing;
+      const write = descriptor.set ? (value) => descriptor.set.call(options, value) : (value) => { backing = value; };
+
+      Object.defineProperty(options, key, {
+        get() { return utils.hasConsent(options) ? read() : valueWithoutConsent; },
+        set: write,
+        enumerable: true,
+        configurable: true,
+      });
+    };
+
+    defineConsentGetter('clientId', undefined);
+    defineConsentGetter('sessionId', 1);
+    defineConsentGetter('userId', undefined);
+  },
+
+  // Delete the cookies and storage keys Constructor uses in the browser, including the request queue
+  // - Cookies whose names start with `ConstructorioID_`, for the current host and each parent domain,
+  //   and for the `cookie_domain` the IDs were set on
+  // - localStorage and sessionStorage keys that start with `ConstructorioID_` or contain `_constructorio_`
+  // - The cookie and storage names set in `idOptions`, so IDs kept under custom names are deleted too
+  clearConstructorioData: (idOptions) => {
+    if (!utils.canUseDOM()) {
+      return;
+    }
+
+    const options = idOptions || {};
+    const customNames = [
+      'cookie_name_client_id',
+      'cookie_name_session_id',
+      'cookie_name_session_data',
+      'local_name_client_id',
+      'local_name_session_id',
+      'local_name_session_data',
+    ].map((option) => options[option]).filter(Boolean);
+    const isConstructorioCookie = (name) => name.indexOf('ConstructorioID_') === 0 || customNames.indexOf(name) !== -1;
+    const isConstructorioKey = (key) => typeof key === 'string'
+      && (isConstructorioCookie(key) || key.indexOf('_constructorio_') !== -1);
+    const hostnameParts = window.location.hostname.split('.');
+    const domains = hostnameParts.slice(0, -1).map((part, index) => hostnameParts.slice(index).join('.'));
+
+    if (options.cookie_domain && domains.indexOf(options.cookie_domain) === -1) {
+      domains.push(options.cookie_domain);
+    }
+
+    try {
+      document.cookie.split(';')
+        .map((cookie) => cookie.split('=')[0].trim())
+        .filter(isConstructorioCookie)
+        .forEach((name) => {
+          const expiredCookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/`;
+
+          document.cookie = expiredCookie;
+          domains.forEach((domain) => {
+            document.cookie = `${expiredCookie}; domain=${domain}`;
+          });
+        });
+    } catch (e) {
+      // Cookies are not available
+    }
+
+    // `store` covers the values kept in memory when storage was full or not available
+    [store.local, store.session].forEach((storeType) => {
+      const keys = [];
+      const length = storeType.length();
+
+      for (let i = 0; i < length; i += 1) {
+        keys.push(storeType.key(i));
+      }
+
+      keys.filter(isConstructorioKey).forEach((key) => storeType.remove(key));
+    });
+  },
+
   addEventListener: (eventType, callback, useCapture) => {
     if (utils.canUseDOM()) {
       window.addEventListener(eventType, callback, useCapture);

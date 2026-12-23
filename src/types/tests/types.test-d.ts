@@ -1,5 +1,5 @@
-import { expectAssignable } from 'tsd';
-import { FilterExpression } from '../index';
+import { expectAssignable, expectNotAssignable } from 'tsd';
+import { ConstructorClientOptions, FilterExpression } from '../index';
 
 expectAssignable<FilterExpression>({
   or: [
@@ -31,3 +31,6 @@ expectAssignable<FilterExpression>({
     },
   ],
 });
+
+expectAssignable<ConstructorClientOptions>({ apiKey: 'key', consent: false });
+expectNotAssignable<ConstructorClientOptions>({ apiKey: 'key', consent: 'false' });
