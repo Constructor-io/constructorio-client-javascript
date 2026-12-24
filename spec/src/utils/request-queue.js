@@ -286,6 +286,35 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         helpers.triggerUnload();
       });
 
+      it('Should obfuscate requests if encoded PII is detected only in query values', () => {
+        store.session.set(humanityStorageKey, true); // Enabled for the test to run
+        const requests = new RequestQueue(requestQueueOptions);
+        const allExamples = [];
+
+        piiExamples.forEach((example) => {
+          example.queries.forEach((query) => {
+            allExamples.push({ query, replaceWith: example.replaceWith });
+          });
+        });
+
+        const endpoint = 'https://ac.cnstrc.com/behavior';
+        const otherQueryParams = 'c=ciojs-2.686.3&i=c8a838d3-b7e0-48bd-92f1-81e08f84b9ee&s=5';
+        const { trimNonBreakingSpaces, encodeURIComponentRFC3986 } = utilsHelpers;
+
+        allExamples.forEach(({ query }) => {
+          const encodedQuery = encodeURIComponentRFC3986(trimNonBreakingSpaces(query));
+          requests.queue(`${endpoint}?action=search&original_query=${encodedQuery}&${otherQueryParams}`);
+        });
+
+        const queue = RequestQueue.get();
+
+        allExamples.forEach(({ replaceWith }, index) => {
+          expect(queue[index].url).to.equal(`${endpoint}?action=search&original_query=${replaceWith}&${otherQueryParams}`);
+        });
+
+        helpers.triggerUnload();
+      });
+
       it('Should not obfuscate requests if no PII is detected', () => {
         store.session.set(humanityStorageKey, true); // Enabled for the test to run
         const requests = new RequestQueue(requestQueueOptions);

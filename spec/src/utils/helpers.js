@@ -28,6 +28,8 @@ const {
   cleanAndValidateUrl,
   toValidTestCells,
   applyWindowParameterGetters,
+  obfuscatePiiRequest,
+  decodeURIComponentFully: utilsDecodeFully,
 } = require('../../../test/utils/helpers'); // eslint-disable-line import/extensions
 const jsdom = require('./jsdom-global');
 const store = require('../../../test/utils/store'); // eslint-disable-line import/extensions
@@ -733,6 +735,176 @@ describe('ConstructorIO - Utils - Helpers', () => {
 
         expect(result).to.not.be.null;
         expect(result.length).to.be.at.most(2000);
+      });
+    });
+
+    describe('obfuscatePiiRequest', () => {
+      const baseUrl = 'https://ac.cnstrc.com/behavior?';
+      const getParam = (url, name) => new URL(url).searchParams.get(name);
+
+      it('Should obfuscate an encoded email in a query value', () => {
+        const url = `${baseUrl}${stringify({ term: 'john@example.com', key: 'key_test' })}`;
+
+        expect(obfuscatePiiRequest(url)).to.equal(`${baseUrl}term=<email_omitted>&key=key_test`);
+      });
+
+      it('Should obfuscate an encoded phone number in a query value', () => {
+        const url = `${baseUrl}${stringify({ term: '+12363334011', key: 'key_test' })}`;
+
+        expect(obfuscatePiiRequest(url)).to.equal(`${baseUrl}term=<phone_omitted>&key=key_test`);
+      });
+
+      it('Should obfuscate an encoded email in a path segment', () => {
+        const url = 'https://ac.cnstrc.com/autocomplete/john%40example.com/search?key=key_test';
+
+        expect(obfuscatePiiRequest(url)).to.equal('https://ac.cnstrc.com/autocomplete/<email_omitted>/search?key=key_test');
+      });
+
+      it('Should obfuscate an email in a document_referrer query value and keep the rest of the referrer', () => {
+        const documentReferrer = 'https://shop.com/reset?email=john@example.com&step=2';
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+        const obfuscatedUrl = obfuscatePiiRequest(url);
+
+        expect(getParam(obfuscatedUrl, 'document_referrer')).to.equal('https://shop.com/reset?email=<email_omitted>&step=2');
+        expect(getParam(obfuscatedUrl, 'key')).to.equal('key_test');
+      });
+
+      it('Should obfuscate an encoded email in a document_referrer query value', () => {
+        const documentReferrer = 'https://shop.com/reset?email=john%40example.com';
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+
+        expect(getParam(obfuscatePiiRequest(url), 'document_referrer')).to.equal('https://shop.com/reset?email=<email_omitted>');
+      });
+
+      it('Should obfuscate an email in a document_referrer path segment', () => {
+        const documentReferrer = 'https://shop.com/users/john@example.com/orders';
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+
+        expect(getParam(obfuscatePiiRequest(url), 'document_referrer')).to.equal('https://shop.com/users/<email_omitted>/orders');
+      });
+
+      it('Should obfuscate an email in a link nested in the document_referrer', () => {
+        const returnTo = 'https://shop.com/account?email=john@example.com';
+        const documentReferrer = `https://shop.com/login?return_to=${encodeURIComponent(returnTo)}`;
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+        const maskedReferrer = getParam(obfuscatePiiRequest(url), 'document_referrer');
+
+        expect(new URL(maskedReferrer).searchParams.get('return_to')).to.equal('https://shop.com/account?email=<email_omitted>');
+      });
+
+      it('Should obfuscate the whole value when an email is nested deeper than the max depth', () => {
+        let documentReferrer = 'https://shop.com/?email=john@example.com';
+
+        for (let i = 0; i < 5; i += 1) {
+          documentReferrer = `https://shop.com/?next=${encodeURIComponent(documentReferrer)}`;
+        }
+
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+        const obfuscatedUrl = obfuscatePiiRequest(url);
+
+        expect(obfuscatedUrl).to.include('email_omitted');
+        expect(obfuscatedUrl).to.not.include('john');
+      });
+
+      it('Should obfuscate a document_referrer with an email outside its path and query', () => {
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: 'https://john@example.com/' })}`;
+
+        expect(getParam(obfuscatePiiRequest(url), 'document_referrer')).to.equal('<email_omitted>');
+      });
+
+      it('Should not change a document_referrer without PII', () => {
+        const documentReferrer = 'https://shop.com/search?q=red%20shoes&utm_source=newsletter';
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+
+        expect(obfuscatePiiRequest(url)).to.equal(url);
+      });
+
+      it('Should not change a document_referrer without PII that a url parser would normalize', () => {
+        const documentReferrer = 'https://SHOP.com:443/a b/"x"/./c?q=red shoes#top';
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+
+        expect(obfuscatePiiRequest(url)).to.equal(url);
+      });
+
+      it('Should obfuscate an email in a document_referrer path segment removed by a dot segment', () => {
+        ['https://shop.com/a/john@example.com/../b', 'https://shop.com/a/john%40example.com/%2e%2e/b'].forEach((documentReferrer) => {
+          const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+          const obfuscatedUrl = obfuscatePiiRequest(url);
+
+          expect(getParam(obfuscatedUrl, 'document_referrer')).to.include('/a/<email_omitted>/');
+          expect(obfuscatedUrl).to.not.include('john');
+        });
+      });
+
+      it('Should obfuscate a double-encoded email in a document_referrer query value', () => {
+        const documentReferrer = 'https://shop.com/reset?email=john%2540example.com&step=2';
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+
+        expect(getParam(obfuscatePiiRequest(url), 'document_referrer')).to.equal('https://shop.com/reset?email=<email_omitted>&step=2');
+      });
+
+      it('Should obfuscate an encoded email in a document_referrer fragment', () => {
+        const documentReferrer = 'https://shop.com/account#email=john%40example.com&tab=2';
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+
+        expect(getParam(obfuscatePiiRequest(url), 'document_referrer')).to.equal('https://shop.com/account#email=<email_omitted>&tab=2');
+      });
+
+      it('Should obfuscate a form-encoded phone number in a document_referrer query value', () => {
+        const documentReferrer = 'https://shop.com/reset?phone=%2B1+236+333+4011';
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+
+        expect(getParam(obfuscatePiiRequest(url), 'document_referrer')).to.equal('https://shop.com/reset?phone=<phone_omitted>');
+      });
+
+      [
+        { name: 'phone number', value: '+12363334011', replaceWith: '<phone_omitted>' },
+        { name: 'card number', value: '4111111111111111', replaceWith: '<credit_omitted>' },
+      ].forEach(({ name, value, replaceWith }) => {
+        it(`Should obfuscate the whole value when a ${name} is nested deeper than the max depth`, () => {
+          let documentReferrer = `https://shop.com/?number=${encodeURIComponent(value)}`;
+
+          for (let i = 0; i < 5; i += 1) {
+            documentReferrer = `https://shop.com/?next=${encodeURIComponent(documentReferrer)}`;
+          }
+
+          const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+          const obfuscatedUrl = obfuscatePiiRequest(url);
+
+          expect(decodeURIComponent(obfuscatedUrl)).to.include(replaceWith.slice(1, -1));
+          expect(utilsDecodeFully(obfuscatedUrl)).to.not.include(value);
+        });
+
+        it(`Should obfuscate a ${name} in a scheme-less origin_referrer`, () => {
+          const url = `${baseUrl}${stringify({ key: 'key_test', origin_referrer: `shop.com/users/${value}` })}`;
+
+          expect(getParam(obfuscatePiiRequest(url), 'origin_referrer')).to.equal(replaceWith);
+        });
+      });
+
+      it('Should obfuscate an email in a mailto document_referrer', () => {
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: 'mailto:john@example.com' })}`;
+
+        expect(getParam(obfuscatePiiRequest(url), 'document_referrer')).to.equal('<email_omitted>');
+      });
+
+      it('Should obfuscate a deeply nested url with many delimiters in linear time', () => {
+        const documentReferrer = `https://shop.com/p?${'?'.repeat(50000)}`;
+        const url = `${baseUrl}${stringify({ key: 'key_test', document_referrer: documentReferrer })}`;
+        const start = Date.now();
+
+        expect(obfuscatePiiRequest(url)).to.equal(url);
+        expect(Date.now() - start).to.be.below(1000);
+      });
+
+      it('Should still obfuscate other values when one value cannot be decoded', () => {
+        const url = `${baseUrl}bad=%E0%A4%A&term=john%40example.com`;
+
+        expect(obfuscatePiiRequest(url)).to.equal(`${baseUrl}bad=%E0%A4%A&term=<email_omitted>`);
+      });
+
+      it('Should return the input unchanged when it is not a url', () => {
+        expect(obfuscatePiiRequest('not a url john@example.com')).to.equal('not a url john@example.com');
       });
     });
 
