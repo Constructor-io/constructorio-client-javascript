@@ -84,7 +84,7 @@ Any file placed under `src/` is copied into the npm package. Keep notes and guid
 
 ## Releases
 
-Maintainers release after the merge by running the `Publish` workflow (`.github/workflows/publish.yml`) from `master`; the README's Releasing section has the steps. The workflow works out the version from the latest `vX.Y.Z` tag, sets it at build time, runs `scripts/verify-release-version.js` and the full suite, then pushes the tag, creates the GitHub release, and publishes the same build to npm (Trusted Publishing), the CDN and GitHub Pages. It commits nothing. A feature pull request never changes the version fields.
+Maintainers release after the merge by running the `Publish` workflow (`.github/workflows/publish.yml`) from `master`; the README's Releasing section has the steps. The workflow works out the version from the latest `vX.Y.Z` tag, sets it at build time, runs `scripts/verify-release-version.js` and the mock suite (`test:release`), then pushes the tag, creates the GitHub release, and publishes the same build to npm (Trusted Publishing), the CDN and GitHub Pages. It commits nothing. A feature pull request never changes the version fields.
 
 There is no changelog file. GitHub generates the release notes from pull request titles, so the title is the changelog line. Put a one-sentence release note and a suggested bump in the pull request body.
 

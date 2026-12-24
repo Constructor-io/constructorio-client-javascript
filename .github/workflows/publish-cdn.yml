@@ -54,6 +54,10 @@ jobs:
           # Also create a latest version for easy access, unless a newer release exists
           NEWEST=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --paginate --jq '.[].ref | ltrimstr("refs/tags/v")' \
             | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ -z "$NEWEST" ]; then
+            echo "::error::Couldn't read the release tags from GitHub. Re-run the failed jobs."
+            exit 1
+          fi
           if [ "$NEWEST" = "$VERSION" ]; then
             cp "dist/constructorio-client-javascript-$VERSION.js" s3_dist/latest.js
             cp "dist/esm/constructorio-client-javascript-$VERSION.esm.js" s3_dist/latest.esm.js
