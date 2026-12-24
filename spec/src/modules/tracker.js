@@ -20,7 +20,7 @@ const testApiKey = process.env.TEST_REQUEST_API_KEY;
 // Mock tests don't need a real media key, the display ad comes from spec/mocks/display-ads.json
 const testApiKeyWithAdPlacements = process.env.TEST_MEDIA_REQUEST_API_KEY;
 const clientVersion = 'cio-mocha';
-const delayBetweenTests = 50;
+const delayBetweenTests = helpers.isMockMode ? 0 : 50;
 const bundled = process.env.BUNDLED === 'true';
 const skipNetworkTimeoutTests = process.env.SKIP_NETWORK_TIMEOUT_TESTS === 'true';
 const bundledDescriptionSuffix = bundled ? ' - Bundled' : '';
@@ -4981,7 +4981,7 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
           expect(fetchSpy).to.not.have.been.called;
 
           done();
-        }, 1000);
+        }, helpers.isMockMode ? 100 : 1000);
       });
     }
 

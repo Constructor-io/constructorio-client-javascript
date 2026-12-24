@@ -78,7 +78,8 @@ window.addEventListener('cio.client.search.getSearchResults.completed', (event) 
 ```bash
 npm run prepare       # one-time after cloning: install husky git hooks (pre-push lint)
 npm run lint          # run lint on source code and tests
-npm run test          # run tests
+npm run test          # run tests against mock responses (no API keys needed)
+npm run test:integration  # run tests against the live API (needs the keys in .env)
 npm run coverage      # run tests and serves coverage reports from localhost:8081
 npm run docs          # output documentation to `./docs` directory (not committed)
 npm run bundle        # output the browser bundles to `./dist` directory (not committed)
