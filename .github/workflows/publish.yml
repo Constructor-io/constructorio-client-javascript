@@ -2,8 +2,9 @@ name: Publish
 
 # Releases the client from master with one manual run: Actions → Publish → Run workflow.
 # The workflow commits nothing. It works out the next version from the latest vX.Y.Z tag, builds and tests
-# that version once, then pushes the tag, creates the GitHub release, and publishes the same build to npm,
-# the CDN and GitHub Pages.
+# that version once, then pushes the tag, creates the GitHub release, and publishes the same build to npm
+# and the CDN in parallel, then to GitHub Pages. The npm and CDN jobs share the release environment and
+# wait for it together, so one approval covers both.
 #
 # If a job after the tests fails, use "Re-run failed jobs" on this run: it reuses the build, and the tag,
 # release and npm steps skip what is already done. "Re-run all jobs" and new runs stop once the commit has a release tag.
@@ -331,7 +332,7 @@ jobs:
 
   publish_to_cdn:
     name: Publish to CDN
-    needs: [next_version, publish_to_npm]
+    needs: [next_version, github_release]
     permissions:
       contents: read
       id-token: write
@@ -342,7 +343,7 @@ jobs:
 
   deploy_docs:
     name: Deploy the docs to GitHub Pages
-    needs: [next_version, publish_to_cdn]
+    needs: [next_version, publish_to_npm, publish_to_cdn]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
