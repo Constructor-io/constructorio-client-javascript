@@ -24,7 +24,7 @@ Paths in this skill are relative to the folder that contains this file.
 | **Contract** | What the API accepts on the wire | Every wire fact: path, name, query or body, type, limits |
 | **Repo guide** | How this repository builds, tests, documents and ships a change | Files, idioms, commands, pull request conventions |
 
-Stories are written from memory and go stale. Code copied from the nearest method inherits that method's quirks. Keeping the three sources apart prevents both.
+Stories are written from memory and go stale. Code copied from a neighbouring method inherits that method's quirks. Keeping the three sources apart prevents both.
 
 ## Modes
 
@@ -62,7 +62,7 @@ Read `references/repo-guide.md`, then the repository's own guide.
 
 Read `references/contract.md`, `references/api-conventions.md` and the repository's recipe for this change type. The recipe decides the table's aliases and methods.
 
-Read the whole story, check its premise against the code, resolve the contract from the source for its API family (`scripts/openapi_params.py` prints an endpoint's parameters from a spec), and find sibling endpoints and methods. Fill in the contract table and its three lists.
+Read the whole story, check its premise against the code, resolve the contract from the source for its API family (`scripts/openapi_params.py` prints an endpoint's parameters from a spec), and find sibling endpoints and methods. Fill in the contract table and the lists under it.
 
 **Gate.** Show the table and the lists, then wait for an explicit yes. Any change to the table needs a new yes. Unattended: continue only when no stop condition in `references/contract.md` applies.
 
@@ -72,15 +72,15 @@ Read the whole story, check its premise against the code, resolve the contract f
 
 Read `references/testing.md`.
 
-Create the branch from the fetched base without tracking it: `git switch -c <branch> --no-track origin/<base>` (naming is in `references/pull-request.md`). When an earlier branch for the story exists, `references/contract.md` says under "When to stop" which branch this step switches to or creates. Write the cases the recipe and the case table call for, run them, and keep the output of the failing run.
+Create the branch from the fetched base without tracking it: `git switch -c <branch> --no-track origin/<base>` (naming is in `references/pull-request.md`). When an earlier branch for the story exists, `references/contract.md` says under "When to stop" which branch this step switches to or creates. Write the cases the recipe and `references/testing.md` call for, run them, and keep the output of the failing run.
 
 **Done when** at least one test that expects what the story adds has failed because it is missing, for the reason `references/testing.md` gives for that kind of change. The one exception is a continued branch that already had the code: there the note `references/testing.md` asks for takes the place of the failing run.
 
 ### 4. Implement
 
-Follow the recipe and copy the shape of its exemplar. Implement each contract row and nothing else.
+Follow the recipe and copy the shape of its exemplar. Implement each contract row and add nothing else. Do not trim what the caller passes either, even where the API would refuse it, unless a decision listed at the gate has the SDK filter: rule 11 of `references/api-conventions.md`.
 
-**Done when** the new tests pass and every row of the table is matched to a passing assertion.
+**Done when** the new tests pass and every row of the table is matched to a passing assertion. A method that talks to the API in a new way has also had its run with nothing stubbed (`references/testing.md`).
 
 ### 5. Docs and types
 

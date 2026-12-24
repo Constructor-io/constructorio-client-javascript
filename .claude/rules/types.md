@@ -11,6 +11,7 @@ The `.d.ts` files in `src/types/` are written by hand and are the types customer
 
 - **Tracker:** one `declare class Tracker` in `tracker.d.ts`. Each method declares its parameter object inline; there is no named interface per method. Fields are camelCase. Snake_case aliases are never declared.
 - **Read modules:** a named parameters interface per module (`SearchParameters`, `IBrowseParameters`, `IAutocompleteParameters`, `RecommendationsParameters`, the quiz and PIA interfaces, `IAgentParameters`), plus request and response types. When the API echoes a parameter back in `request`, add its wire name to the request type as well.
+- **Methods** are declared as methods of the class, each overload written out: `getX(parameters: P): Promise<R>;`. A property with a function type (`getX: SomeFunction;`) is shorter, but a subclass that declares the same method then fails to compile (TS2425).
 - **Shared types** (`NetworkParameters`, `FmtOptions`, `FilterExpression`, `VariationsMap`, `ItemTracked`, `ConstructorClientOptions`) live in `index.d.ts`. Reuse one before declaring a new shape.
 - **Narrowed lists:** browse methods and voice search build their parameter types with `Pick` and `Omit`. A field added to the base interface reaches only the methods whose list lets it through, so check each list.
 - **A new module:** see `.claude/rules/client-entry.md`.
@@ -24,7 +25,7 @@ The `.d.ts` files in `src/types/` are written by hand and are the types customer
 
 ## Type tests
 
-- `npm run compile && npm run test:types` runs tsd over `src/types/tests/*.test-d.ts`. It needs the compiled `lib/`, and no CI workflow runs it, so run it yourself.
+- `npm run compile && npm run test:types` runs tsd over `src/types/tests/*.test-d.ts`. It needs the compiled `lib/`. Every `test:all*` script runs it, but no CI workflow does, so run it yourself.
 - One file per module (`search.test-d.ts`, `browse.test-d.ts`, ...), and `types.test-d.ts` for the shared types in `index.d.ts`. The tracker, agent and PIA modules have no file yet: create `<module>.test-d.ts` when one of them needs an assertion.
 - `npm run lint` does not cover these files. Its `src/**/*.d.ts` pattern does not match `*.test-d.ts`, so keep to the style of the existing test files by hand.
 - Existing tests assert response shapes with `expectAssignable<...Response>`. Add a response assertion for a new read method.

@@ -4,7 +4,7 @@ The repository's recipe says where tests live and how they are written. This fil
 
 ## Which cases
 
-For each parameter, on each method that gains it, write one case per kind of input:
+For each parameter, on each method the contract table lists for it, write one case per kind of input:
 
 | Case | Write it when | It asserts |
 |---|---|---|
@@ -13,12 +13,29 @@ For each parameter, on each method that gains it, write one case per kind of inp
 | Alias | The method accepts a second public name | The alias reaches the same wire field |
 | Omitted | The SDK supplies no default for the field | The wire field is absent, not `null` and not empty |
 | Default | The SDK supplies a value when the caller passes none, as it does for `section` on tracking methods | The request carries the default, in the place the contract table gives. The field's Present case then passes some other value, or it could pass on the default alone |
-| Bad value | The contract says the SDK filters or rejects | One representative per kind: wrong case, empty, unknown value, wrong type |
+| Bad value | A decision listed at the gate has the SDK filter or reject | One representative per kind: wrong case, empty, unknown value, wrong type |
+| Passed through | The parameter is an object, or a list of objects, that the caller supplies, and no listed decision has the SDK filter its keys | A key the contract does not list, put inside it, reaches the request with its value, as rule 11 of `api-conventions.md` asks |
 | Merge | A client-level default exists for a dictionary | Per-call keys win and default keys remain |
 
 Aim for at most ten new cases per method for one parameter. Where tests call the live API, each case is a network round trip that can be rate-limited. A second member of the same kind adds time and flakiness without adding coverage.
 
+The Passed through case tests only what the SDK sends. Where the tests call the live API and that API refuses a key it does not know, stub the transport for this one case, as the repo guide shows.
+
 When an existing test already sends every optional parameter, add the new one to it and assert it there. Add a separate Present case only if that leaves a kind of input uncovered.
+
+## When the method talks to the API in a new way
+
+This applies when no existing method of the repository sends this kind of request or reads this kind of answer: the first to send a body, the first to read a stream, the first on another host. The parameter cases above do not reach the code that is new here. Add one case for each way the answer can differ from what the API document promises:
+
+| Case | The answer | It asserts |
+|---|---|---|
+| Refused | An error status with the documented error body | The caller gets the status and the API's error fields |
+| Refused by something else | An error status whose body is not the documented one, such as an HTML page from a proxy | The caller still gets the status, not a parser's complaint |
+| Not what was asked for | A success status with another kind of body than the request asked for | An error that says so |
+| Cut short | A body that stops before its documented end | An error, after everything that arrived before it |
+| Fails part-way | A failure the API reports inside a body that began well | What the contract says the caller gets, after everything that arrived before it |
+
+A stub answers the way you believed the transport behaves, so these cases prove less than they seem to. After the implementation and before Verify, run the new code once with nothing stubbed: with the real HTTP client against a local server that plays each case above, and against the live API where the guide's keys allow it. The repo guide says how its client is pointed at another host. Keep the script outside the repository, and give the command and what it showed under Evidence. A fault it finds gets a test that fails first, like any other.
 
 ## Prove the tests can fail
 

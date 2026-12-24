@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="utf-8">
+    <title>Global - Documentation</title>
+    
+    
+    <script src="scripts/prettify/prettify.js"></script>
+    <script src="scripts/prettify/lang-css.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc.css">
+    <script src="scripts/nav.js" defer></script>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<input type="checkbox" id="nav-trigger" class="nav-trigger" />
+<label for="nav-trigger" class="navicon-button x">
+  <div class="navicon"></div>
+</label>
+
+<label for="nav-trigger" class="overlay"></label>
+
+<nav >
+    
+    <input type="text" id="nav-search" placeholder="Search" />
+    
+    
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="ConstructorIO.html">ConstructorIO</a><ul class='methods'><li data-type='method'><a href="ConstructorIO.html#setClientOptions">setClientOptions</a></li></ul></li></ul><h3>Modules</h3><ul><li><a href="module-agent.html">agent</a><ul class='methods'><li data-type='method'><a href="module-agent.html#~getAgentResultsStream">getAgentResultsStream</a></li><li data-type='method'><a href="module-agent.html#~getChatInsights">getChatInsights</a></li><li data-type='method'><a href="module-agent.html#~getQnaInsights">getQnaInsights</a></li><li data-type='method'><a href="module-agent.html#~getQnaZeroStateInsights">getQnaZeroStateInsights</a></li><li data-type='method'><a href="module-agent.html#~getQueryRefinementInsights">getQueryRefinementInsights</a></li><li data-type='method'><a href="module-agent.html#~getRecommendationsInsights">getRecommendationsInsights</a></li><li data-type='method'><a href="module-agent.html#~getSearchInsights">getSearchInsights</a></li></ul></li><li><a href="module-assistant.html">assistant</a><ul class='methods'><li data-type='method'><a href="module-assistant.html#~getAssistantResultsStream">getAssistantResultsStream</a></li></ul></li><li><a href="module-autocomplete.html">autocomplete</a><ul class='methods'><li data-type='method'><a href="module-autocomplete.html#~getAutocompleteResults">getAutocompleteResults</a></li></ul></li><li><a href="module-browse.html">browse</a><ul class='methods'><li data-type='method'><a href="module-browse.html#~getBrowseFacetOptions">getBrowseFacetOptions</a></li><li data-type='method'><a href="module-browse.html#~getBrowseFacets">getBrowseFacets</a></li><li data-type='method'><a href="module-browse.html#~getBrowseGroups">getBrowseGroups</a></li><li data-type='method'><a href="module-browse.html#~getBrowseResults">getBrowseResults</a></li><li data-type='method'><a href="module-browse.html#~getBrowseResultsForItemIds">getBrowseResultsForItemIds</a></li></ul></li><li><a href="module-pia.html">pia</a><ul class='methods'><li data-type='method'><a href="module-pia.html#~getAnswerResults">getAnswerResults</a></li><li data-type='method'><a href="module-pia.html#~getSuggestedQuestions">getSuggestedQuestions</a></li></ul></li><li><a href="module-quizzes.html">quizzes</a><ul class='methods'><li data-type='method'><a href="module-quizzes.html#~getQuizAllQuestions">getQuizAllQuestions</a></li><li data-type='method'><a href="module-quizzes.html#~getQuizNextQuestion">getQuizNextQuestion</a></li><li data-type='method'><a href="module-quizzes.html#~getQuizResults">getQuizResults</a></li><li data-type='method'><a href="module-quizzes.html#~getQuizResultsConfig">getQuizResultsConfig</a></li></ul></li><li><a href="module-recommendations.html">recommendations</a><ul class='methods'><li data-type='method'><a href="module-recommendations.html#~getRecommendations">getRecommendations</a></li></ul></li><li><a href="module-search.html">search</a><ul class='methods'><li data-type='method'><a href="module-search.html#~getSearchResults">getSearchResults</a></li><li data-type='method'><a href="module-search.html#~getVoiceSearchResults">getVoiceSearchResults</a></li></ul></li><li><a href="module-tracker.html">tracker</a><ul class='methods'><li data-type='method'><a href="module-tracker.html#~on">on</a></li><li data-type='method'><a href="module-tracker.html#~trackAgentButtonClick">trackAgentButtonClick</a></li><li data-type='method'><a href="module-tracker.html#~trackAgentResultClick">trackAgentResultClick</a></li><li data-type='method'><a href="module-tracker.html#~trackAgentResultLoadFinished">trackAgentResultLoadFinished</a></li><li data-type='method'><a href="module-tracker.html#~trackAgentResultLoadStarted">trackAgentResultLoadStarted</a></li><li data-type='method'><a href="module-tracker.html#~trackAgentResultView">trackAgentResultView</a></li><li data-type='method'><a href="module-tracker.html#~trackAgentSearchSubmit">trackAgentSearchSubmit</a></li><li data-type='method'><a href="module-tracker.html#~trackAgentSubmit">trackAgentSubmit</a></li><li data-type='method'><a href="module-tracker.html#~trackAssistantResultClick">trackAssistantResultClick</a></li><li data-type='method'><a href="module-tracker.html#~trackAssistantResultLoadFinished">trackAssistantResultLoadFinished</a></li><li data-type='method'><a href="module-tracker.html#~trackAssistantResultLoadStarted">trackAssistantResultLoadStarted</a></li><li data-type='method'><a href="module-tracker.html#~trackAssistantResultView">trackAssistantResultView</a></li><li data-type='method'><a href="module-tracker.html#~trackAssistantSearchSubmit">trackAssistantSearchSubmit</a></li><li data-type='method'><a href="module-tracker.html#~trackAssistantSubmit">trackAssistantSubmit</a></li><li data-type='method'><a href="module-tracker.html#~trackAutocompleteSelect">trackAutocompleteSelect</a></li><li data-type='method'><a href="module-tracker.html#~trackBrowseRedirect">trackBrowseRedirect</a></li><li data-type='method'><a href="module-tracker.html#~trackBrowseResultClick">trackBrowseResultClick</a></li><li data-type='method'><a href="module-tracker.html#~trackBrowseResultsLoaded">trackBrowseResultsLoaded</a></li><li data-type='method'><a href="module-tracker.html#~trackConversion">trackConversion</a></li><li data-type='method'><a href="module-tracker.html#~trackGenericResultClick">trackGenericResultClick</a></li><li data-type='method'><a href="module-tracker.html#~trackInputFocus">trackInputFocus</a></li><li data-type='method'><a href="module-tracker.html#~trackItemDetailLoad">trackItemDetailLoad</a></li><li data-type='method'><a href="module-tracker.html#~trackMediaImpressionClick">trackMediaImpressionClick</a></li><li data-type='method'><a href="module-tracker.html#~trackMediaImpressionView">trackMediaImpressionView</a></li><li data-type='method'><a href="module-tracker.html#~trackProductInsightsAgentAnswerFeedback">trackProductInsightsAgentAnswerFeedback</a></li><li data-type='method'><a href="module-tracker.html#~trackProductInsightsAgentAnswerView">trackProductInsightsAgentAnswerView</a></li><li data-type='method'><a href="module-tracker.html#~trackProductInsightsAgentFocus">trackProductInsightsAgentFocus</a></li><li data-type='method'><a href="module-tracker.html#~trackProductInsightsAgentOutOfView">trackProductInsightsAgentOutOfView</a></li><li data-type='method'><a href="module-tracker.html#~trackProductInsightsAgentQuestionClick">trackProductInsightsAgentQuestionClick</a></li><li data-type='method'><a href="module-tracker.html#~trackProductInsightsAgentQuestionSubmit">trackProductInsightsAgentQuestionSubmit</a></li><li data-type='method'><a href="module-tracker.html#~trackProductInsightsAgentResultClick">trackProductInsightsAgentResultClick</a></li><li data-type='method'><a href="module-tracker.html#~trackProductInsightsAgentView">trackProductInsightsAgentView</a></li><li data-type='method'><a href="module-tracker.html#~trackProductInsightsAgentViews">trackProductInsightsAgentViews</a></li><li data-type='method'><a href="module-tracker.html#~trackPurchase">trackPurchase</a></li><li data-type='method'><a href="module-tracker.html#~trackQuizConversion">trackQuizConversion</a></li><li data-type='method'><a href="module-tracker.html#~trackQuizResultClick">trackQuizResultClick</a></li><li data-type='method'><a href="module-tracker.html#~trackQuizResultsLoaded">trackQuizResultsLoaded</a></li><li data-type='method'><a href="module-tracker.html#~trackRecommendationClick">trackRecommendationClick</a></li><li data-type='method'><a href="module-tracker.html#~trackRecommendationView">trackRecommendationView</a></li><li data-type='method'><a href="module-tracker.html#~trackRelatedBrowseClick">trackRelatedBrowseClick</a></li><li data-type='method'><a href="module-tracker.html#~trackRelatedSearchClick">trackRelatedSearchClick</a></li><li data-type='method'><a href="module-tracker.html#~trackResultsImpressionView">trackResultsImpressionView</a></li><li data-type='method'><a href="module-tracker.html#~trackSearchResultClick">trackSearchResultClick</a></li><li data-type='method'><a href="module-tracker.html#~trackSearchResultsLoaded">trackSearchResultsLoaded</a></li><li data-type='method'><a href="module-tracker.html#~trackSearchSubmit">trackSearchSubmit</a></li><li data-type='method'><a href="module-tracker.html#~trackSessionStart">trackSessionStart</a></li></ul></li></ul><h3>Global</h3><ul><li><a href="global.html#createInsightsEventStream">createInsightsEventStream</a></li><li><a href="global.html#createInsightsUrl">createInsightsUrl</a></li><li><a href="global.html#createSseParser">createSseParser</a></li><li><a href="global.html#throwInsightsHttpError">throwInsightsHttpError</a></li><li><a href="global.html#validateInsightsParameters">validateInsightsParameters</a></li></ul>
+    
+</nav>
+
+<div id="main">
+    
+    <h1 class="page-title">Global</h1>
+    
+
+    
+
+
+
+
+<section>
+
+<header>
+    
+        <h2>
+        
+            
+        
+        </h2>
+        
+    
+</header>
+
+<article>
+    
+        <div class="container-overview">
+        
+            
+
+<dl class="details">
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+            
+
+            
+        
+        </div>
+    
+
+    
+
+    
+
+    
+    
+    
+
+     
+
+    
+
+    
+
+    
+        <h3 class="subsection-title">Methods</h3>
+
+        
+            
+
+    
+
+    <h4 class="name" id="createInsightsEventStream"><span class="type-signature"></span>createInsightsEventStream<span class="signature">()</span><span class="type-signature"></span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li>Turn a successful event-stream response into a ReadableStream of { event, data } events.
+
+- Pull-based: the body is only read when the caller asks for the next event.
+- The network timeout is cleared on the first event.
+- The stream closes right after the end event, even if the server keeps the connection open.
+- The stream errors when
+   - Event data is not JSON
+   - The body ends without an end event
+   - The connection fails (including the timeout aborting the request).</li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="modules_agent.js.html">modules/agent.js</a>, <a href="modules_agent.js.html#line451">line 451</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id="createInsightsUrl"><span class="type-signature"></span>createInsightsUrl<span class="signature">()</span><span class="type-signature"></span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li>Create the URL for the insights API request</li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="modules_agent.js.html">modules/agent.js</a>, <a href="modules_agent.js.html#line201">line 201</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id="createSseParser"><span class="type-signature"></span>createSseParser<span class="signature">()</span><span class="type-signature"></span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li>Parser for the SSEs streamed by the Agent Insights endpoints.
+
+Response body returns as raw byte chunks, not events.
+The parser reconstructs events from byte chunks so that the caller receives proper SSE events.</li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="modules_agent.js.html">modules/agent.js</a>, <a href="modules_agent.js.html#line375">line 375</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id="throwInsightsHttpError"><span class="type-signature"></span>throwInsightsHttpError<span class="signature">()</span><span class="type-signature"></span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li>Throws error with `errors[]` and `trace_id` returned by the Agent Insights API</li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="modules_agent.js.html">modules/agent.js</a>, <a href="modules_agent.js.html#line342">line 342</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+            
+
+    
+
+    <h4 class="name" id="validateInsightsParameters"><span class="type-signature"></span>validateInsightsParameters<span class="signature">()</span><span class="type-signature"></span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li>Throw an error if any of the required fields is missing or of the wrong type.
+Throws the first encountered validation error.</li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="modules_agent.js.html">modules/agent.js</a>, <a href="modules_agent.js.html#line168">line 168</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+    
+
+    
+
+    
+</article>
+
+</section>
+
+
+
+
+    
+    
+</div>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.4</a> on Fri Dec 11 2026 04:50:40 GMT+0800 (Singapore Standard Time) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+</footer>
+
+<script>prettyPrint();</script>
+<script src="scripts/polyfill.js"></script>
+<script src="scripts/linenumber.js"></script>
+
+<script src="scripts/search.js" defer></script>
+
+
+
+</body>
+</html>
