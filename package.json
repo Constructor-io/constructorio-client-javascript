@@ -11,6 +11,7 @@
     "lint": "eslint 'src/**/*.js' 'spec/**/*.js' 'src/**/*.d.ts'",
     "pretest": "npm run compile && npm run generate-test-folder",
     "test": "npm run pretest && NETWORK_MODE=mock mocha --retries 3 ./spec/*",
+    "test:release": "npm run generate-test-folder && NETWORK_MODE=mock mocha --parallel --jobs 3 --retries 3 ./spec/*",
     "test:types": "tsd .",
     "test:parallel": "npm run pretest && NETWORK_MODE=mock mocha --parallel --retries 3 ./spec/*",
     "test:integration": "npm run pretest && mocha --retries 3 ./spec/*",

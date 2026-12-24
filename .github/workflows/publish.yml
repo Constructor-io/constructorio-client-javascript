@@ -204,18 +204,11 @@ jobs:
           name: release-build
 
       - name: Run the tests against the build
-        # Same specs as the PR workflows, without rebuilding
-        run: |
-          npm run generate-test-folder
-          npx mocha --parallel --jobs 3 --retries 3 ./spec/*
+        run: npm run test:release
         env:
           BUNDLED: ${{ matrix.bundled }}
           BUNDLED_VARIANT: ${{ matrix.bundled-variant }}
           PACKAGE_VERSION: ${{ env.VERSION }}
-          TEST_REQUEST_API_KEY: ${{ secrets.TEST_REQUEST_API_KEY }}
-          TEST_MEDIA_REQUEST_API_KEY: ${{ secrets.TEST_MEDIA_REQUEST_API_KEY }}
-          TEST_PIA_REQUEST_API_KEY: ${{ secrets.TEST_PIA_REQUEST_API_KEY }}
-          SKIP_NETWORK_TIMEOUT_TESTS: true
 
   github_release:
     name: Tag and create the GitHub release
