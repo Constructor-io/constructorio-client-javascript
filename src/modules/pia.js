@@ -46,6 +46,7 @@ function createPiaUrl(itemId, parameters, options, questionPath) {
       preFilterExpression,
       guard,
       fmtOptions,
+      requestContext,
     } = parameters;
 
     if (threadId) {
@@ -70,6 +71,10 @@ function createPiaUrl(itemId, parameters, options, questionPath) {
 
     if (fmtOptions) {
       queryParams.fmt_options = fmtOptions;
+    }
+
+    if (requestContext) {
+      queryParams.request_context = JSON.stringify(helpers.toRequestContextPayload(requestContext));
     }
   }
 
@@ -161,6 +166,41 @@ class Pia {
    * @param {object} [parameters.preFilterExpression] - Faceting expression to scope results
    * @param {boolean} [parameters.guard] - Enable or disable moderation check
    * @param {object} [parameters.fmtOptions] - Response format options
+   * @param {object} [parameters.requestContext] - Facts that apply to this request only, sent as JSON.
+   *  Only accepted when enabled for the integration
+   * @param {object[]} [parameters.requestContext.prices] - Up to one item-level and one variation-level price
+   * @param {string} parameters.requestContext.prices[].itemId - Must equal itemId
+   * @param {string} [parameters.requestContext.prices[].variationId] - Must equal parameters.variationId.
+   *  Omit for an item-level price
+   * @param {string} parameters.requestContext.prices[].amount - Decimal string greater than zero
+   * @param {string} parameters.requestContext.prices[].currency - 3-letter currency code
+   * @param {string} parameters.requestContext.prices[].expiresAt - ISO 8601 date-time
+   * @param {string} parameters.requestContext.prices[].source - Who resolved the price: 'integration' or 'browser'
+   * @param {string} [parameters.requestContext.prices[].reason] - Why the price applies
+   * @param {string} [parameters.requestContext.notes] - Free-text facts about the shopper, page or session.
+   *  At most 40 lines, and no personal data
+   * @param {object[]} [parameters.requestContext.offers] - Up to 6 offers on the product that the shopper does
+   *  not have yet
+   * @param {string} parameters.requestContext.offers[].id - The storefront's ID for the offer
+   * @param {string} parameters.requestContext.offers[].itemId - Must equal itemId
+   * @param {string} [parameters.requestContext.offers[].variationId] - Must equal parameters.variationId.
+   *  Omit for an item-level offer
+   * @param {string} parameters.requestContext.offers[].status - Why the shopper does not have the offer yet:
+   *  'locked' or 'app_only'
+   * @param {string} [parameters.requestContext.offers[].unlock] - What unlocks a 'locked' offer: 'login' or
+   *  'membership'. Required for 'locked', not allowed for 'app_only'
+   * @param {string} [parameters.requestContext.offers[].amount] - The product's price under the offer.
+   *  Sent together with currency
+   * @param {string} [parameters.requestContext.offers[].currency] - 3-letter currency code
+   * @param {string} [parameters.requestContext.offers[].description] - What the offer gives.
+   *  Required when amount is not set
+   * @param {string} parameters.requestContext.offers[].expiresAt - ISO 8601 date-time
+   * @param {object} [parameters.requestContext.shopper] - The shopper's login and membership state
+   * @param {boolean} [parameters.requestContext.shopper.loggedIn] - Whether the shopper is logged in
+   * @param {string} [parameters.requestContext.shopper.membership] - 'member', 'non_member' or 'unknown'
+   * @param {object} [parameters.requestContext.store] - The shopper's chosen and nearest stores
+   * @param {string} [parameters.requestContext.store.chosen] - The store the shopper chose on the site
+   * @param {string[]} [parameters.requestContext.store.nearest] - Up to 5 nearest stores, nearest first
    * @param {object} [networkParameters] - Parameters relevant to the network request
    * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
    * @returns {Promise}

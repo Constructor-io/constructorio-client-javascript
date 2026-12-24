@@ -21,6 +21,8 @@ export interface IAgentParameters {
   qsParam?: Record<string, any>;
   preFilterExpression?: FilterExpression;
   fmtOptions?: Pick<FmtOptions, 'fields' | 'hidden_fields'>;
+  /** Only accepted when enabled for the domain. `prices` and `offers` are not accepted by this endpoint */
+  requestContext?: Omit<AgentInsightsRequestContext, 'prices' | 'offers'>;
 }
 
 export interface AgentEventTypes {
