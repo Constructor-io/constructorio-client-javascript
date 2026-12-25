@@ -11,7 +11,7 @@ For each parameter, on each method the contract table lists for it, write one ca
 | Present | Always | The request carries the wire name, in the right place, with the value passed |
 | Each allowed value | The type is an enum with three or fewer members | The same, once per member |
 | Alias | The method accepts a second public name | The alias reaches the same wire field |
-| Omitted | The SDK supplies no default for the field | The wire field is absent, not `null` and not empty |
+| Omitted | The SDK supplies no default for the field, and neither the language nor the method requires it | The wire field is absent, not `null` and not empty |
 | Default | The SDK supplies a value when the caller passes none, as it does for `section` on tracking methods | The request carries the default, in the place the contract table gives. The field's Present case then passes some other value, or it could pass on the default alone |
 | Bad value | A decision listed at the gate has the SDK filter or reject | One representative per kind: wrong case, empty, unknown value, wrong type |
 | Passed through | The parameter is an object, or a list of objects, that the caller supplies, and no listed decision has the SDK filter its keys | A key the contract does not list, put inside it, reaches the request with its value, as rule 11 of `api-conventions.md` asks |
@@ -44,9 +44,10 @@ Write the tests before the implementation and run them.
 - Where the tests run a built copy of the code, build it from the unchanged source first. A copy left over from another branch can already contain the field, and then nothing fails.
 - At least one new test must fail, and for the right reason. Which reason is right depends on what the story adds:
   - **A request parameter:** a Present case fails because the wire field is missing from the request. When the only change to a field is its default, the Default case is the one that must fail, for the same reason.
-  - **A method or a module:** every case that calls it fails because it does not exist yet.
+  - **A method or a module:** every case that calls it fails because it does not exist yet. Where such a case does not even build, see below.
   - **A client option, or anything else that no request shows:** a test of its default or of its effect fails because the option is not stored or not applied.
   - **Types only:** a type test that uses the new type fails to compile or to match, while the request tests pass unchanged. This is also the case for a parameter the code already forwards without naming it, such as a new key inside an object it passes through whole: a Present case for it cannot fail. Write the type test even where the guide asks for type tests only now and then: it is the only failing run such a change can have, so pick an assertion that does fail before the change.
+- In some languages a test that calls a method or passes an argument that does not exist yet does not build, and then no test runs at all. That build error is not the failing run. First add the method and its parameters without the new wire fields, as the repo guide describes, so that the tests build. Then the Present cases fail because the fields are missing from the request, for a new method as well.
 - Where the test runner retries, turn retries off for this run. A retry only repeats a failure you expect, and against a live API each one costs a full timeout.
 - Record the failing output. It goes into the pull request's Evidence.
 - An Omitted or Bad value case passes before the implementation exists. On its own it proves nothing.

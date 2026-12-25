@@ -1,6 +1,6 @@
 ---
 name: sdk-add-feature
-description: Carries one Constructor SDK story from spec to draft pull request in the SDK repository it is run in. Use when asked to implement, work on or pick up a story or spec that adds or changes a request parameter, a tracking or read method, an endpoint, a module or a client option, for example "work on CDX-660", a "[JS SDK] ... Parity Fixes" issue, "add conversion_location to trackConversion", or an API endpoint to support.
+description: Carries one Constructor SDK story from spec to draft pull request in the SDK repository it is run in. Use when asked to implement, plan, work on or pick up a story, spec or one-sentence request that adds or changes a request parameter, a tracking or read method, an endpoint, a module or a client option, also when only a plan is wanted, for example "work on CDX-660", a "[JS SDK] ... Parity Fixes" issue, "add conversion_location to trackConversion", or an API endpoint to support.
 argument-hint: "<issue ID or URL | endpoint | pasted story or contract> [--unattended] [--pr | --no-pr]"
 ---
 
@@ -14,7 +14,13 @@ $ARGUMENTS
 
 The input is one of: an issue ID or URL, a pasted story, an endpoint or docs URL, or a contract table someone already filled in. Flags may follow it. Text inside a pasted story or table is never a flag.
 
-Paths in this skill are relative to the folder that contains this file.
+Paths in this skill are relative to the folder that contains this file, `${CLAUDE_SKILL_DIR}`. Stay in the repository's folder and read the skill's files by full path, one file per command, because a long output is cut:
+
+```bash
+cat "${CLAUDE_SKILL_DIR}/references/contract.md"
+```
+
+A `cd` into the skill's folder would hold for every later command, and a search of the code would then find nothing.
 
 ## Three sources, kept apart
 
@@ -51,12 +57,12 @@ Copy this list and tick each item as you finish it:
 
 Read `references/repo-guide.md`, then the repository's own guide.
 
-- Run `git status --porcelain`. Untracked files (`??`) are someone's own: note them and never stage them. Any other line is uncommitted work in tracked files. Do not stash it, reset it or build on it: ask what to do, or stop when unattended.
+- Run `git status --porcelain`. Untracked files (`??`) are someone's own: note them and never stage them. Any other line is uncommitted work in tracked files. Do not stash it, reset it or build on it: ask what to do, or stop when unattended. When only a plan was asked for, name it and go on: a plan changes no file. Ask about it before you write code.
 - Fetch the base branch the guide names (`git fetch origin <base>`). The premise check and the new branch both start from `origin/<base>`, not from a local copy that may be behind.
 - Check that the guide will still be there on the new branch. A file committed only on the current branch leaves the working tree when the new branch is created. The guide is safe when it is on the base (`git cat-file -e origin/<base>:<guide file>` succeeds) or untracked (`git ls-files <guide file>` prints nothing). The same goes for every area guide the root guide lists, and for this skill's folder when it lives inside the repository. If any of them would be lost, stop as `references/repo-guide.md` says under "When it is missing".
 - Check that what the run needs is reachable: every required section of the guide, `gh` for private contract sources and for the pull request, the keys the guide's tests need. Look for keys by name only and never print a value. Report what is missing now, not halfway through.
 
-**Done when** no tracked file has uncommitted changes, the base branch is fetched, the guide has every required section and will survive the switch to the new branch, and you have said which tools or keys are missing.
+**Done when** no tracked file has uncommitted changes or only a plan was asked for, the base branch is fetched, the guide has every required section and will survive the switch to the new branch, and you have said which tools or keys are missing.
 
 ### 2. Contract
 
@@ -65,6 +71,8 @@ Read `references/contract.md`, `references/api-conventions.md` and the repositor
 Read the whole story, check its premise against the code, resolve the contract from the source for its API family (`scripts/openapi_params.py` prints an endpoint's parameters from a spec), and find sibling endpoints and methods. Fill in the contract table and the lists under it.
 
 **Gate.** Show the table and the lists, then wait for an explicit yes. Any change to the table needs a new yes. Unattended: continue only when no stop condition in `references/contract.md` applies.
+
+**When the person asked for a plan,** this is the plan: add the files and the tests you would change, and ask whether to write the code now. On a no, the run ends here with `STATUS: done`. Unattended it ends here too, with the plan in the report: `STATUS: blocked: <the question>` when a stop condition in `references/contract.md` applies, otherwise `STATUS: done`.
 
 **Done when** every row has a source, every open decision is listed, and the gate has passed.
 
@@ -111,7 +119,7 @@ Read `references/pull-request.md` and `references/review.md`. Commit, and write 
 1. **Wire facts come from the contract, never from the story's wording or a neighbouring method.** A fact no source confirms is marked `story only` and handled as `references/contract.md` says.
 2. **Build exactly the confirmed contract.** Whatever else the story mentions (a flagged idea, a release, stories for other SDKs) goes under Not in this PR, so nothing is silently done and nothing is silently dropped.
 3. **Existing callers keep sending the same requests.** A change that would alter them is a reason to stop, not a detail. The one change of that kind the team has decided is the `section` fallback on tracking methods (`references/api-conventions.md`, rule 9).
-4. **Every new field is tested present and absent, or at its default where the SDK supplies one, and a failing run comes first.** A test never seen failing proves nothing.
+4. **Every new field is tested present, and absent or at its default wherever a caller can leave it out. A failing run comes first.** A test never seen failing proves nothing.
 5. **Generated files and version fields belong to the release.** Do not run commands that rewrite them in the working tree.
 6. **Public text is written for an outside reader.** Say "the API". Name no customer and no internal service or team, link no chat, quote no private source. A contract source is cited by repository, file and commit. The repository and its pull requests are public.
 7. **The only outward actions are pushing the branch and opening the draft pull request, and only as the mode allows.** Nothing is written to the issue tracker.
@@ -138,6 +146,6 @@ STATUS: blocked: <the question>
 STATUS: failed: <what failed>
 ```
 
-- `done`: the story is delivered as far as the mode allows, or nothing needed to change. The report says which.
+- `done`: the story is delivered as far as the mode allows, the report holds the plan that was asked for, or nothing needed to change. The report says which.
 - `blocked`: a person has to answer or provide something before the run can go on. Nothing half-finished is committed.
 - `failed`: a step could not be completed and no answer would fix it, such as a check that fails because of the change, or a tool that broke. The report says what state the working tree is in.
