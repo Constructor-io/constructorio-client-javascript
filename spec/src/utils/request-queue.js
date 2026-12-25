@@ -32,8 +32,39 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
 
     const storageKey = '_constructorio_requests';
     const humanityStorageKey = '_constructorio_is_human';
-    const waitInterval = 2000;
+    const waitInterval = helpers.isMockMode ? 500 : 2000;
     let requestQueueOptions = {};
+
+    let currentTest = 0;
+    const { send, queue: queueRequest, sendEvents } = RequestQueue.prototype;
+    const claim = (instance) => {
+      if (instance.createdInTest === undefined) {
+        Object.assign(instance, { createdInTest: currentTest });
+      }
+    };
+
+    before(() => {
+      RequestQueue.prototype.send = function sendInCurrentTest(...args) {
+        claim(this);
+        return send.apply(this, args);
+      };
+      RequestQueue.prototype.queue = function queueInCurrentTest(...args) {
+        claim(this);
+        return queueRequest.apply(this, args);
+      };
+      RequestQueue.prototype.sendEvents = function sendEventsInCurrentTest(...args) {
+        claim(this);
+        return this.createdInTest === currentTest ? sendEvents.apply(this, args) : undefined;
+      };
+    });
+
+    beforeEach(() => {
+      currentTest += 1;
+    });
+
+    after(() => {
+      Object.assign(RequestQueue.prototype, { send, queue: queueRequest, sendEvents });
+    });
     const piiExamples = [
       // Email
       {
@@ -445,11 +476,10 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           expect(RequestQueue.get()).to.be.an('array').length(3);
           requests.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should send all object tracking requests if queue is populated and user is human - POST with body', (done) => {
@@ -466,11 +496,10 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           helpers.triggerResize();
           requests.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should not send tracking requests if queue was populated and user is not human', (done) => {
@@ -580,11 +609,10 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           helpers.triggerResize();
           requests.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should send all tracking requests if requests exist in storage and user is human', (done) => {
@@ -611,11 +639,10 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           helpers.triggerResize();
           requests.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should send all tracking requests on initialization if requests exist in storage and user is human', (done) => {
@@ -642,11 +669,10 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           expect(RequestQueue.get()).to.be.an('array').length(3);
           helpers.triggerResize();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should not send tracking requests if requests exist in storage and user is not human', (done) => {
@@ -736,13 +762,12 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           helpers.triggerResize();
           requests.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(fetchSpy).not.to.have.been.called;
             expect(requests.sendTrackingEvents).to.be.false;
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should not clear all tracking requests if request exists in storage and request _dt parameter is not an integer', (done) => {
@@ -869,14 +894,13 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           requests1.send();
           requests2.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(sendSpy1.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy2.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy1.callCount + sendSpy2.callCount).to.equal(5 + 2); // 5 sent + 2 finally
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should send tracking requests using multiple queues when items are queued in one and user is human', (done) => {
@@ -914,14 +938,13 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           requests1.send();
           requests2.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(sendSpy1.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy2.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy1.callCount + sendSpy2.callCount).to.equal(5 + 2); // 5 sent + 2 finally
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should send tracking requests using multiple queues when items are queued in both and user is human', (done) => {
@@ -959,14 +982,13 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           requests1.send();
           requests2.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(sendSpy1.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy2.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy1.callCount + sendSpy2.callCount).to.equal(5 + 2); // 5 sent + 2 finally
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
       });
     });
@@ -1037,14 +1059,13 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         requests1.send();
         requests2.send();
 
-        setTimeout(() => {
+        helpers.waitForAssertions(() => {
           expect(sendSpy1.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
           expect(sendSpy2.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
           expect(sendSpy1.callCount + sendSpy2.callCount).to.equal(5 + 2); // 5 sent + 2 finally
           expect(RequestQueue.get()).to.be.an('array').length(0);
           expect(store.local.get(storageKey)).to.be.null;
-          done();
-        }, waitInterval);
+        }).then(done, done);
       });
     });
   }

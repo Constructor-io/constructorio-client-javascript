@@ -328,9 +328,28 @@ async function readUntilError(stream) {
   }
 }
 
+const waitForAssertions = (assertions, { timeout = 2000, interval = 10 } = {}) => new Promise((resolve, reject) => {
+  const start = Date.now();
+  const attempt = () => {
+    try {
+      assertions();
+      resolve();
+    } catch (error) {
+      if (Date.now() - start >= timeout) {
+        reject(error);
+      } else {
+        setTimeout(attempt, interval);
+      }
+    }
+  };
+
+  attempt();
+});
+
 module.exports = {
   isMockMode,
   fetchForMock,
+  waitForAssertions,
   mockEventSource,
   mockSseFetch,
   mockJsonFetch,
