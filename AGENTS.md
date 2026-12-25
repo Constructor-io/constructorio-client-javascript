@@ -22,11 +22,7 @@ Keep `--jobs 3` on either whole suite. With mocha's default worker count on a ma
 
 `.npmrc` sets `ignore-scripts=true`: npm never runs `pre*` or `post*` hooks. Every test script therefore builds explicitly: `npm run pretest`, `npm run bundle`, or a copy of `src/`. A new script must do the same. A bare `npx mocha` does not rebuild. `.npmrc` also sets `save-exact=true`.
 
-Do not run these in the working tree:
-
-- `npm run bundle`, every `test:bundled*` script, and every `test:all*` script, which call them. They delete and rebuild the committed `dist/` bundles.
-- `npm run docs`. It rewrites the committed `docs/`.
-- `npm run clean`. It deletes `node_modules` and the lockfile with `sudo`.
+Do not run `npm run clean` in the working tree. It deletes `node_modules` and the lockfile with `sudo`. `npm run bundle` and `npm run docs` write `dist/` and `docs/`, which are build output and not committed.
 
 ## API families
 
@@ -62,7 +58,7 @@ Every change also touches types and specs: read `.claude/rules/types.md` and `.c
 
 ## Tests
 
-- Specs run in two modes. In mock mode (`NETWORK_MODE=mock`), the default for `npm test`, `test:parallel`, `test:src*`, `test:bundled*` and `test:all*`, every request gets a named mock response from `spec/mocks/`. In integration mode, every script with `:integration` in its name and a bare `npx mocha`, requests go to the live API. The npm scripts run mocha with `--retries 3`.
+- Specs run in two modes. In mock mode (`NETWORK_MODE=mock`), the default for `npm test`, `test:parallel`, `test:src*`, `test:bundled*`, `test:all*` and `test:release` (which the `Publish` workflow runs against the release build without recompiling), every request gets a named mock response from `spec/mocks/`. In integration mode, every script with `:integration` in its name and a bare `npx mocha`, requests go to the live API. The npm scripts run mocha with `--retries 3`.
 - Integration mode reads keys from `.env`: `TEST_REQUEST_API_KEY` (most specs, and every tracker block except media), `TEST_MEDIA_REQUEST_API_KEY` (two tracker media blocks), `TEST_PIA_REQUEST_API_KEY` (the PIA spec). Mock mode needs none and sets placeholders. `SKIP_NETWORK_TIMEOUT_TESTS=true` skips the timeout tests, as the weekly integration run does. Mock mode runs them, because its responses arrive after a fixed delay.
 - Mock mode should be fully green. Integration baseline as of 2026-11-10: every live run fails two tests, the "before all" hooks of `trackMediaImpressionView` and `trackMediaImpressionClick` (a `TypeError` reading `banner_ad_id`, CDX-796). Locally, with only `TEST_REQUEST_API_KEY`, those two fail and so does every test in `ConstructorIO - Pia` except the two that pass an invalid key: 22 failures in all with `SKIP_NETWORK_TIMEOUT_TESTS=true`, 26 without it. Judge a change by new failures, by test name.
 - On a pull request CI runs lint, the mock suite three ways (source, bundle, ESM bundle), a spell check over `**/*.js`, a licence check, a dependency check (Diffend), CodeQL and an automated review. It does not run the type tests or the integration suite. The mock suite needs no keys, so it also runs on a pull request from a fork.
@@ -72,13 +68,11 @@ Every change also touches types and specs: read `.claude/rules/types.md` and `.c
 
 | Path | Why | Written by |
 |---|---|---|
-| `docs/` | Generated from JSDoc; also the public documentation site | The release |
-| `dist/` | Generated bundles, published to the CDN | The release |
-| `src/version.js`, `version` in `package.json` and `package-lock.json` | The version | The release |
-| `lib/`, `test/` | Build output, not committed | `npm run compile`, `npm run pretest` |
+| `src/version.js`, `version` in `package.json` and `package-lock.json` | Hold the placeholder `0.0.0-development`. The release sets the real version at build time and commits nothing | The release workflow |
+| `lib/`, `test/`, `dist/`, `docs/` | Build output, not committed. The release builds `dist/` for the CDN and `docs/` for GitHub Pages | `npm run compile`, `npm run pretest`, `npm run bundle`, `npm run docs` |
 | `src/utils/events.js` | Vendored | Nobody |
 
-Any file placed under `src/` is copied into the npm package, and anything under `docs/` is published. Keep notes and guides out of both.
+Any file placed under `src/` is copied into the npm package. Keep notes and guides out of it.
 
 ## Pull requests
 
@@ -90,7 +84,7 @@ Any file placed under `src/` is copied into the npm package, and anything under 
 
 ## Releases
 
-Maintainers release after the merge, in a separate commit. `npm version <patch|minor|major> --ignore-scripts=false` regenerates `src/version.js`, `docs/` and `dist/`, and pushing the `v*` tag publishes. A feature pull request never changes the version or those folders.
+Maintainers release after the merge by running the `Publish` workflow (`.github/workflows/publish.yml`) from `master`; the README's Releasing section has the steps. The workflow works out the version from the latest `vX.Y.Z` tag, sets it at build time, runs `scripts/verify-release-version.js` and the mock suite (`test:release`), then pushes the tag, creates the GitHub release, and publishes the same build to npm (Trusted Publishing), the CDN and GitHub Pages. It commits nothing. A feature pull request never changes the version fields.
 
 There is no changelog file. GitHub generates the release notes from pull request titles, so the title is the changelog line. Put a one-sentence release note and a suggested bump in the pull request body.
 

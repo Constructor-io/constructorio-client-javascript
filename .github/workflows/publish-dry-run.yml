@@ -1,0 +1,158 @@
+name: Publish (dry run)
+
+# TEMPORARY: delete before merging. Runs the Publish workflow's version, build and test jobs unchanged
+# on a push to this branch, then shows what would be released without publishing anything.
+# No contents: write, no id-token and no release environment, so it can't tag, publish or deploy.
+
+on:
+  push:
+    branches: [cdx-772-client-js-sdk-one-click-release-publish-workflow]
+
+concurrency:
+  group: publish-dry-run
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE_NAME: '@constructor-io/constructorio-client-javascript'
+  NODE_VERSION: '22.18.0'
+  NPM_VERSION: '11.21.3'
+
+jobs:
+  next_version:
+    name: Work out the next version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Work out the next version
+        id: next
+        uses: ./.github/actions/next-version
+        with:
+          version-strategy: patch
+          package-name: ${{ env.PACKAGE_NAME }}
+
+  build:
+    name: Build v${{ needs.next_version.outputs.version }}
+    needs: next_version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the release
+        uses: ./.github/actions/build-release
+        with:
+          version: ${{ needs.next_version.outputs.version }}
+          node-version: ${{ env.NODE_VERSION }}
+
+  test:
+    name: Test (${{ matrix.variant }})
+    needs: [next_version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: source
+            bundled: ''
+            bundled-variant: ''
+          - variant: bundled
+            bundled: 'true'
+            bundled-variant: ''
+          - variant: bundled ESM
+            bundled: 'true'
+            bundled-variant: esm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the release
+        uses: ./.github/actions/test-release
+        with:
+          version: ${{ needs.next_version.outputs.version }}
+          node-version: ${{ env.NODE_VERSION }}
+          bundled: ${{ matrix.bundled }}
+          bundled-variant: ${{ matrix.bundled-variant }}
+
+  dry_run_publish:
+    name: Dry run of the publish jobs
+    needs: [next_version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ needs.next_version.outputs.version }}
+    steps:
+      - name: Check out the local actions
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/actions
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install an npm with Trusted Publishing
+        run: npm install -g "npm@$NPM_VERSION" && npm --version
+
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build
+
+      - name: Tag and GitHub release (not created)
+        run: |
+          echo "Would push tag v$VERSION on $GITHUB_SHA"
+          echo "Would create release v$VERSION with these bundles:"
+          ls -l "dist/constructorio-client-javascript-$VERSION.js" "dist/esm/constructorio-client-javascript-$VERSION.esm.js"
+
+      - name: Check that this is still the newest release
+        id: newest
+        uses: ./.github/actions/newest-release
+        with:
+          version: ${{ env.VERSION }}
+
+      - name: npm (dry run)
+        env:
+          NEWEST: ${{ steps.newest.outputs.newest }}
+        run: |
+          DIST_TAG=latest
+          if [ "$NEWEST" != "true" ]; then
+            DIST_TAG=superseded
+          fi
+          echo "Would publish $PACKAGE_NAME@$VERSION under the $DIST_TAG dist-tag"
+          npm publish "./constructor-io-constructorio-client-javascript-$VERSION.tgz" --dry-run --access public --tag "$DIST_TAG"
+
+      - name: CDN (not uploaded)
+        run: |
+          mkdir s3_dist
+          cp "dist/constructorio-client-javascript-$VERSION.js" "s3_dist/$VERSION.js"
+          cp "dist/esm/constructorio-client-javascript-$VERSION.esm.js" "s3_dist/$VERSION.esm.js"
+          cp "dist/constructorio-client-javascript-$VERSION.js" s3_dist/latest.js
+          cp "dist/esm/constructorio-client-javascript-$VERSION.esm.js" s3_dist/latest.esm.js
+          echo "Would upload to s3://constructor-frontend-prod/sdk/client-javascript:"
+          ls -l s3_dist
+          for f in s3_dist/*; do
+            grep -qF "$VERSION" "$f" || { echo "::error::$f doesn't contain $VERSION"; exit 1; }
+          done
+
+      - name: Docs (not deployed)
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: pages
+
+      - name: Show the docs artifact
+        run: |
+          tar -tf pages/artifact.tar | head -20
+          tar -tf pages/artifact.tar | grep -q 'index.html' || { echo "::error::The docs artifact has no index.html"; exit 1; }

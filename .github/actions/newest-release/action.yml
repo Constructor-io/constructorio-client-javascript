@@ -1,0 +1,36 @@
+name: Check for a newer release
+description: >-
+  Tells whether any vX.Y.Z tag is higher than this version, so that retrying an older run doesn't move npm's
+  latest dist-tag, the CDN's latest files or the docs back.
+
+inputs:
+  version:
+    description: 'The version being released, without the v prefix'
+    required: true
+
+outputs:
+  newest:
+    description: "'true' if no release tag is higher than this version, otherwise 'false'"
+    value: ${{ steps.newest.outputs.newest }}
+
+runs:
+  using: composite
+  steps:
+    - name: Compare with the release tags
+      id: newest
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if ! TAGS=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --paginate --jq '.[].ref | ltrimstr("refs/tags/v")') || [ -z "$TAGS" ]; then
+          echo "::error::Couldn't read the release tags from GitHub. Re-run the failed jobs."
+          exit 1
+        fi
+        NEWEST=$(printf '%s\n%s\n' "$TAGS" "$VERSION" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+        if [ "$NEWEST" = "$VERSION" ]; then
+          echo "newest=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::v$NEWEST is newer than v$VERSION, so whatever serves the latest release stays as it is."
+          echo "newest=false" >> "$GITHUB_OUTPUT"
+        fi

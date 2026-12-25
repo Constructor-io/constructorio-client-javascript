@@ -1,16 +1,257 @@
-name: Publish to CDN
+name: Publish
+
+# Releases the client from master with one manual run: Actions → Publish → Run workflow.
+# The workflow commits nothing. It works out the next version from the latest vX.Y.Z tag, builds and tests
+# that version once, then pushes the tag, creates the GitHub release, and publishes the same build to npm
+# and the CDN in parallel, then to GitHub Pages. The npm and CDN jobs share the release environment and
+# wait for it together, so one approval covers both.
+#
+# This file defines the jobs, their permissions and the Slack messages. The work of each job is in .github/actions/.
+#
+# If a job after the tests fails, use "Re-run failed jobs" on this run: it reuses the build, and the tag,
+# release and npm steps skip what is already done. "Re-run all jobs" and new runs stop once the commit has a release tag.
 
 on:
-  push:
-    tags: ['v*']
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      version-strategy:
+        type: choice
+        description: 'Version strategy'
+        required: true
+        options:
+          - 'patch'
+          - 'minor'
+          - 'major'
+        default: patch
+      title:
+        type: string
+        description: 'Release title'
+        required: true
 
+# Never cancel a release mid-publish
 concurrency:
-  group: cdn-deploy
-  cancel-in-progress: true
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE_NAME: '@constructor-io/constructorio-client-javascript'
+  NODE_VERSION: '22.18.0'
+  NPM_VERSION: '11.21.3'
 
 jobs:
+  next_version:
+    name: Work out the next version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - name: Require master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Publish runs from master only, not from $GITHUB_REF."
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Work out the next version
+        id: next
+        uses: ./.github/actions/next-version
+        with:
+          version-strategy: ${{ inputs.version-strategy }}
+          package-name: ${{ env.PACKAGE_NAME }}
+
+  build:
+    name: Build v${{ needs.next_version.outputs.version }}
+    needs: next_version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the release
+        uses: ./.github/actions/build-release
+        with:
+          version: ${{ needs.next_version.outputs.version }}
+          node-version: ${{ env.NODE_VERSION }}
+
+  test:
+    name: Test (${{ matrix.variant }})
+    needs: [next_version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: source
+            bundled: ''
+            bundled-variant: ''
+          - variant: bundled
+            bundled: 'true'
+            bundled-variant: ''
+          - variant: bundled ESM
+            bundled: 'true'
+            bundled-variant: esm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the release
+        uses: ./.github/actions/test-release
+        with:
+          version: ${{ needs.next_version.outputs.version }}
+          node-version: ${{ env.NODE_VERSION }}
+          bundled: ${{ matrix.bundled }}
+          bundled-variant: ${{ matrix.bundled-variant }}
+
+  github_release:
+    name: Tag and create the GitHub release
+    needs: [next_version, build, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.next_version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag and create the GitHub release
+        uses: ./.github/actions/create-github-release
+        with:
+          version: ${{ env.VERSION }}
+          title: ${{ inputs.title }}
+
+      - name: Notify Slack about the GitHub release
+        uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
+        with:
+          notification_title: "😸 New constructorio-client-javascript GitHub release created at version v${{ env.VERSION }}"
+          status: ${{ job.status }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+  publish_to_npm:
+    name: Publish to npm
+    needs: [next_version, github_release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Trusted Publishing (OIDC): the npmjs.com trusted publisher names publish.yml
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.next_version.outputs.version }}
+    steps:
+      - name: Check out the local actions
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/actions
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Publish to npm
+        uses: ./.github/actions/publish-npm
+        with:
+          version: ${{ env.VERSION }}
+          package-name: ${{ env.PACKAGE_NAME }}
+          node-version: ${{ env.NODE_VERSION }}
+          npm-version: ${{ env.NPM_VERSION }}
+
+      - name: Notify Slack about the npm release
+        uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
+        with:
+          notification_title: "☁️ New constructorio-client-javascript release published to npm at version ${{ env.VERSION }}"
+          status: ${{ job.status }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
   publish_to_cdn:
     name: Publish to CDN
-    uses: ./.github/workflows/publish-cdn.yml
-    secrets: inherit
+    needs: [next_version, github_release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release
+    # id-token: AWS authentication with OIDC
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.next_version.outputs.version }}
+    steps:
+      - name: Check out the local actions
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/actions
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Publish to the CDN
+        uses: ./.github/actions/publish-cdn
+        with:
+          version: ${{ env.VERSION }}
+          aws-role: ${{ secrets.AWS_GHA_ROLE }}
+
+      - name: Notify Slack about new publish to CDN
+        uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
+        with:
+          notification_title: "☁️ New constructorio-client-javascript release published to CDN at version ${{ env.VERSION }}"
+          status: ${{ job.status }}
+          footer: "CDN URL: https://cdn.cnstrc.com/sdk/client-javascript/${{ env.VERSION }}.js"
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+  deploy_docs:
+    name: Deploy the docs to GitHub Pages
+    needs: [next_version, publish_to_npm, publish_to_cdn]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      VERSION: ${{ needs.next_version.outputs.version }}
+    steps:
+      - name: Check out the local actions
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/actions
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Check that this is still the newest release
+        id: newest
+        # Don't roll the docs back when an older run is retried
+        uses: ./.github/actions/newest-release
+        with:
+          version: ${{ env.VERSION }}
+
+      - name: Deploy
+        id: deployment
+        if: steps.newest.outputs.newest == 'true'
+        uses: actions/deploy-pages@v4
+
+  final_notification:
+    name: Final notification
+    if: always()
+    needs: [next_version, build, test, github_release, publish_to_npm, publish_to_cdn, deploy_docs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Report the release status to Slack
+        uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
+        with:
+          notification_title: "🏁 constructorio-client-javascript release ${{ needs.next_version.outputs.version && format('v{0}', needs.next_version.outputs.version) || '(version not worked out)' }} finished"
+          status: ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure' || 'success' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

@@ -1,0 +1,61 @@
+name: Publish to npm
+description: >-
+  Publishes the tarball from the release-build artifact with Trusted Publishing. Skips a version that is already on
+  npm. Needs a checkout of .github/actions and a job with id-token: write.
+
+inputs:
+  version:
+    description: 'The version to publish, without the v prefix'
+    required: true
+  package-name:
+    description: 'The npm package to publish'
+    required: true
+  node-version:
+    description: 'The Node version to use'
+    required: true
+  npm-version:
+    description: 'An npm version that supports Trusted Publishing'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        registry-url: 'https://registry.npmjs.org'
+
+    - name: Install an npm with Trusted Publishing
+      shell: bash
+      env:
+        NPM_VERSION: ${{ inputs.npm-version }}
+      run: npm install -g "npm@$NPM_VERSION" && npm --version
+
+    - name: Download the build
+      uses: actions/download-artifact@v4
+      with:
+        name: release-build
+
+    - name: Check that this is still the newest release
+      id: newest
+      uses: ./.github/actions/newest-release
+      with:
+        version: ${{ inputs.version }}
+
+    - name: Publish the tested tarball
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        PACKAGE_NAME: ${{ inputs.package-name }}
+        NEWEST: ${{ steps.newest.outputs.newest }}
+      run: |
+        if [ -n "$(npm view "$PACKAGE_NAME@$VERSION" version 2> /dev/null)" ]; then
+          echo "$PACKAGE_NAME@$VERSION is already on npm, skipping."
+          exit 0
+        fi
+        # Don't move npm's latest dist-tag back when an older run is retried
+        DIST_TAG=latest
+        if [ "$NEWEST" != "true" ]; then
+          DIST_TAG=superseded
+        fi
+        npm publish "./constructor-io-constructorio-client-javascript-$VERSION.tgz" --provenance --access public --tag "$DIST_TAG"

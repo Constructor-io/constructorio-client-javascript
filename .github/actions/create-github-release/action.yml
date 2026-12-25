@@ -1,0 +1,66 @@
+name: Tag and create the GitHub release
+description: >-
+  Pushes the vX.Y.Z tag and creates the GitHub release with the bundles from the release-build artifact. Safe to
+  re-run. Needs a checkout and a job with contents: write.
+
+inputs:
+  version:
+    description: 'The version to release, without the v prefix'
+    required: true
+  title:
+    description: 'The release title'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Download the build
+      uses: actions/download-artifact@v4
+      with:
+        name: release-build
+        path: release-build
+
+    - name: Push the tag
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        TITLE: ${{ inputs.title }}
+      run: |
+        if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+          # Only this run's commit counts as already tagged
+          git fetch --no-tags origin "refs/tags/v$VERSION:refs/tags/v$VERSION"
+          if [ "$(git rev-parse "refs/tags/v$VERSION^{commit}")" != "$GITHUB_SHA" ]; then
+            echo "::error::Tag v$VERSION points to another commit, not $GITHUB_SHA. Refusing to publish this build."
+            exit 1
+          fi
+          echo "Tag v$VERSION already exists on $GITHUB_SHA, skipping."
+          exit 0
+        fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git tag -a "v$VERSION" -m "$TITLE" "$GITHUB_SHA"
+        git push origin "refs/tags/v$VERSION"
+
+    - name: Create the GitHub release
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        TITLE: ${{ inputs.title }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        BUNDLES=(
+          "release-build/dist/constructorio-client-javascript-$VERSION.js"
+          "release-build/dist/esm/constructorio-client-javascript-$VERSION.esm.js"
+        )
+        if gh release view "v$VERSION" > /dev/null 2>&1; then
+          # A failed run can leave a draft or a missing bundle
+          echo "Release v$VERSION already exists, re-uploading the bundles and publishing it."
+          gh release upload "v$VERSION" --clobber "${BUNDLES[@]}"
+          gh release edit "v$VERSION" --draft=false
+          exit 0
+        fi
+        gh release create "v$VERSION" \
+          --verify-tag \
+          --title "$TITLE" \
+          --generate-notes \
+          "${BUNDLES[@]}"
