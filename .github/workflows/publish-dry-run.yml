@@ -35,114 +35,24 @@ jobs:
 
       - name: Work out the next version
         id: next
-        env:
-          STRATEGY: patch
-        run: |
-          RELEASED_AS=$(git tag --points-at HEAD --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
-          if [ -n "$RELEASED_AS" ]; then
-            echo "::error::Commit $GITHUB_SHA is already released as $RELEASED_AS. To finish that release, use \"Re-run failed jobs\" on its run, not \"Re-run all jobs\"."
-            exit 1
-          fi
-
-          LAST_TAG=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
-          if [ -z "$LAST_TAG" ]; then
-            echo "::error::No vX.Y.Z tag found."
-            exit 1
-          fi
-
-          IFS=. read -r MAJOR MINOR PATCH <<< "${LAST_TAG#v}"
-          case "$STRATEGY" in
-            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
-            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
-            patch) PATCH=$((PATCH + 1)) ;;
-            *) echo "::error::Unknown version strategy $STRATEGY."; exit 1 ;;
-          esac
-          VERSION="$MAJOR.$MINOR.$PATCH"
-
-          # npm must not be ahead of the tags. A failed lookup is an error: the package is already on npm
-          if ! NPM_LATEST=$(npm view "$PACKAGE_NAME" version); then
-            echo "::error::Could not read the latest version of $PACKAGE_NAME from npm. If the registry is down or rate-limiting, nothing was released: run Publish again later."
-            exit 1
-          fi
-          # sort -V below only handles plain X.Y.Z
-          if ! [[ "$NPM_LATEST" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::The latest version on npm, '$NPM_LATEST', is not X.Y.Z."
-            exit 1
-          fi
-          if [ "$(printf '%s\n%s\n' "$NPM_LATEST" "${LAST_TAG#v}" | sort -V | tail -n 1)" != "${LAST_TAG#v}" ]; then
-            echo "::error::npm has $NPM_LATEST, newer than the latest tag $LAST_TAG. Tag that release before publishing."
-            exit 1
-          fi
-          if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
-            echo "::error::Tag v$VERSION already exists."
-            exit 1
-          fi
-
-          echo "Latest tag $LAST_TAG, npm latest $NPM_LATEST, $STRATEGY release: v$VERSION"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/next-version
+        with:
+          version-strategy: patch
+          package-name: ${{ env.PACKAGE_NAME }}
 
   build:
     name: Build v${{ needs.next_version.outputs.version }}
     needs: next_version
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      VERSION: ${{ needs.next_version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Build the release
+        uses: ./.github/actions/build-release
         with:
+          version: ${{ needs.next_version.outputs.version }}
           node-version: ${{ env.NODE_VERSION }}
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Set the version
-        # ignore-scripts=true in .npmrc, so no lifecycle scripts run
-        run: |
-          npm version "$VERSION" --no-git-tag-version
-          node ./scripts/generate-version.js
-
-      - name: Compile and bundle
-        # `bundle` also compiles lib/. The test-only IIFE is for the ESM test run
-        run: |
-          npm run bundle
-          node ./scripts/build-test-iife.js
-
-      - name: Pack the npm package
-        run: |
-          npm pack
-          mkdir -p .release-check
-          tar -xzf "constructor-io-constructorio-client-javascript-$VERSION.tgz" -C .release-check
-
-      - name: Check the version every artifact sends
-        run: |
-          node ./scripts/verify-release-version.js "$VERSION"
-          node ./scripts/verify-release-version.js "$VERSION" .release-check/package
-
-      - name: Build the docs
-        run: npm run docs
-
-      - name: Upload the build
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-build
-          if-no-files-found: error
-          retention-days: 30
-          path: |
-            package.json
-            package-lock.json
-            src/version.js
-            lib/
-            dist/
-            constructor-io-constructorio-client-javascript-${{ env.VERSION }}.tgz
-
-      - name: Upload the docs
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs/
-          retention-days: 30
 
   test:
     name: Test (${{ matrix.variant }})
@@ -162,30 +72,16 @@ jobs:
           - variant: bundled ESM
             bundled: 'true'
             bundled-variant: esm
-    env:
-      VERSION: ${{ needs.next_version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Test the release
+        uses: ./.github/actions/test-release
         with:
+          version: ${{ needs.next_version.outputs.version }}
           node-version: ${{ env.NODE_VERSION }}
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Download the build
-        uses: actions/download-artifact@v4
-        with:
-          name: release-build
-
-      - name: Run the tests against the build
-        # Same specs as the PR workflows, without rebuilding
-        run: npm run test:release
-        env:
-          BUNDLED: ${{ matrix.bundled }}
-          BUNDLED_VARIANT: ${{ matrix.bundled-variant }}
-          PACKAGE_VERSION: ${{ env.VERSION }}
+          bundled: ${{ matrix.bundled }}
+          bundled-variant: ${{ matrix.bundled-variant }}
 
   dry_run_publish:
     name: Dry run of the publish jobs
@@ -194,8 +90,14 @@ jobs:
     timeout-minutes: 20
     env:
       VERSION: ${{ needs.next_version.outputs.version }}
-      GH_TOKEN: ${{ github.token }}
     steps:
+      - name: Check out the local actions
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/actions
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -214,13 +116,18 @@ jobs:
           echo "Would create release v$VERSION with these bundles:"
           ls -l "dist/constructorio-client-javascript-$VERSION.js" "dist/esm/constructorio-client-javascript-$VERSION.esm.js"
 
+      - name: Check that this is still the newest release
+        id: newest
+        uses: ./.github/actions/newest-release
+        with:
+          version: ${{ env.VERSION }}
+
       - name: npm (dry run)
+        env:
+          NEWEST: ${{ steps.newest.outputs.newest }}
         run: |
-          # The new tag doesn't exist in a dry run, so count this version as pushed
-          NEWEST=$( { gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --paginate --jq '.[].ref | ltrimstr("refs/tags/v")'; echo "$VERSION"; } \
-            | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
           DIST_TAG=latest
-          if [ "$NEWEST" != "$VERSION" ]; then
+          if [ "$NEWEST" != "true" ]; then
             DIST_TAG=superseded
           fi
           echo "Would publish $PACKAGE_NAME@$VERSION under the $DIST_TAG dist-tag"

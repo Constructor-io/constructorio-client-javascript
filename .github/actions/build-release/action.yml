@@ -1,0 +1,80 @@
+name: Build the release
+description: >-
+  Sets the version, builds and packs the client, checks the version every artifact sends, and uploads the
+  release-build and github-pages artifacts. Needs a checkout.
+
+inputs:
+  version:
+    description: 'The version to build, without the v prefix'
+    required: true
+  node-version:
+    description: 'The Node version to build with'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+
+    - name: Set the version
+      # ignore-scripts=true in .npmrc, so no lifecycle scripts run
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        npm version "$VERSION" --no-git-tag-version
+        node ./scripts/generate-version.js
+
+    - name: Compile and bundle
+      # `bundle` also compiles lib/. The test-only IIFE is for the ESM test run
+      shell: bash
+      run: |
+        npm run bundle
+        node ./scripts/build-test-iife.js
+
+    - name: Pack the npm package
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        npm pack
+        mkdir -p .release-check
+        tar -xzf "constructor-io-constructorio-client-javascript-$VERSION.tgz" -C .release-check
+
+    - name: Check the version every artifact sends
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        node ./scripts/verify-release-version.js "$VERSION"
+        node ./scripts/verify-release-version.js "$VERSION" .release-check/package
+
+    - name: Build the docs
+      shell: bash
+      run: npm run docs
+
+    - name: Upload the build
+      uses: actions/upload-artifact@v4
+      with:
+        name: release-build
+        if-no-files-found: error
+        retention-days: 30
+        path: |
+          package.json
+          package-lock.json
+          src/version.js
+          lib/
+          dist/
+          constructor-io-constructorio-client-javascript-${{ inputs.version }}.tgz
+
+    - name: Upload the docs
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: docs/
+        retention-days: 30

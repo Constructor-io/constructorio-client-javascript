@@ -1,0 +1,73 @@
+name: Work out the next version
+description: >-
+  Bumps the latest vX.Y.Z tag. Fails if the commit is already released, npm is ahead of the tags, or the new
+  tag exists. Needs a checkout with the full history and tags.
+
+inputs:
+  version-strategy:
+    description: 'patch, minor or major'
+    required: true
+  package-name:
+    description: 'The npm package to compare the tags with'
+    required: true
+
+outputs:
+  version:
+    description: 'The next version, without the v prefix'
+    value: ${{ steps.next.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Work out the next version
+      id: next
+      shell: bash
+      env:
+        STRATEGY: ${{ inputs.version-strategy }}
+        PACKAGE_NAME: ${{ inputs.package-name }}
+      run: |
+        # Composite steps run with pipefail, and grep fails when nothing matches
+        release_tags() { git tag --list 'v*' "$@" | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V; }
+
+        RELEASED_AS=$(release_tags --points-at HEAD | tail -n 1)
+        if [ -n "$RELEASED_AS" ]; then
+          echo "::error::Commit $GITHUB_SHA is already released as $RELEASED_AS. To finish that release, use \"Re-run failed jobs\" on its run, not \"Re-run all jobs\"."
+          exit 1
+        fi
+
+        LAST_TAG=$(release_tags | tail -n 1)
+        if [ -z "$LAST_TAG" ]; then
+          echo "::error::No vX.Y.Z tag found."
+          exit 1
+        fi
+
+        IFS=. read -r MAJOR MINOR PATCH <<< "${LAST_TAG#v}"
+        case "$STRATEGY" in
+          major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+          minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+          patch) PATCH=$((PATCH + 1)) ;;
+          *) echo "::error::Unknown version strategy $STRATEGY."; exit 1 ;;
+        esac
+        VERSION="$MAJOR.$MINOR.$PATCH"
+
+        # npm must not be ahead of the tags. A failed lookup is an error: the package is already on npm
+        if ! NPM_LATEST=$(npm view "$PACKAGE_NAME" version); then
+          echo "::error::Could not read the latest version of $PACKAGE_NAME from npm. If the registry is down or rate-limiting, nothing was released: run Publish again later."
+          exit 1
+        fi
+        # sort -V below only handles plain X.Y.Z
+        if ! [[ "$NPM_LATEST" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "::error::The latest version on npm, '$NPM_LATEST', is not X.Y.Z."
+          exit 1
+        fi
+        if [ "$(printf '%s\n%s\n' "$NPM_LATEST" "${LAST_TAG#v}" | sort -V | tail -n 1)" != "${LAST_TAG#v}" ]; then
+          echo "::error::npm has $NPM_LATEST, newer than the latest tag $LAST_TAG. Tag that release before publishing."
+          exit 1
+        fi
+        if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+          echo "::error::Tag v$VERSION already exists."
+          exit 1
+        fi
+
+        echo "Latest tag $LAST_TAG, npm latest $NPM_LATEST, $STRATEGY release: v$VERSION"
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
