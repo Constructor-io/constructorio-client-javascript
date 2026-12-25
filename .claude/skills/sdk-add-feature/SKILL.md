@@ -1,6 +1,6 @@
 ---
 name: sdk-add-feature
-description: Carries one Constructor SDK story from spec to draft pull request in the SDK repository it is run in. Use when asked to implement, work on or pick up a story or spec that adds or changes a request parameter, a tracking or read method, an endpoint, a module or a client option, for example "work on CDX-660", a "[JS SDK] ... Parity Fixes" issue, "add conversion_location to trackConversion", or an API endpoint to support.
+description: Carries one Constructor SDK story from spec to draft pull request in the SDK repository it is run in. Use when asked to implement, plan, work on or pick up a story, spec or one-sentence request that adds or changes a request parameter, a tracking or read method, an endpoint, a module or a client option, also when only a plan is wanted, for example "work on CDX-660", a "[JS SDK] ... Parity Fixes" issue, "add conversion_location to trackConversion", or an API endpoint to support.
 argument-hint: "<issue ID or URL | endpoint | pasted story or contract> [--unattended] [--pr | --no-pr]"
 ---
 
@@ -57,12 +57,12 @@ Copy this list and tick each item as you finish it:
 
 Read `references/repo-guide.md`, then the repository's own guide.
 
-- Run `git status --porcelain`. Untracked files (`??`) are someone's own: note them and never stage them. Any other line is uncommitted work in tracked files. Do not stash it, reset it or build on it: ask what to do, or stop when unattended.
+- Run `git status --porcelain`. Untracked files (`??`) are someone's own: note them and never stage them. Any other line is uncommitted work in tracked files. Do not stash it, reset it or build on it: ask what to do, or stop when unattended. When only a plan was asked for, name it and go on: a plan changes no file. Ask about it before you write code.
 - Fetch the base branch the guide names (`git fetch origin <base>`). The premise check and the new branch both start from `origin/<base>`, not from a local copy that may be behind.
 - Check that the guide will still be there on the new branch. A file committed only on the current branch leaves the working tree when the new branch is created. The guide is safe when it is on the base (`git cat-file -e origin/<base>:<guide file>` succeeds) or untracked (`git ls-files <guide file>` prints nothing). The same goes for every area guide the root guide lists, and for this skill's folder when it lives inside the repository. If any of them would be lost, stop as `references/repo-guide.md` says under "When it is missing".
 - Check that what the run needs is reachable: every required section of the guide, `gh` for private contract sources and for the pull request, the keys the guide's tests need. Look for keys by name only and never print a value. Report what is missing now, not halfway through.
 
-**Done when** no tracked file has uncommitted changes, the base branch is fetched, the guide has every required section and will survive the switch to the new branch, and you have said which tools or keys are missing.
+**Done when** no tracked file has uncommitted changes or only a plan was asked for, the base branch is fetched, the guide has every required section and will survive the switch to the new branch, and you have said which tools or keys are missing.
 
 ### 2. Contract
 
