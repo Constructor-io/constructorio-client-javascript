@@ -6,5 +6,11 @@ on:
 
 jobs:
   review:
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+      actions: read
     uses: Constructor-io/shared-claude-code-resources-public/.github/workflows/claude-code-review.yml@main
     secrets: inherit
