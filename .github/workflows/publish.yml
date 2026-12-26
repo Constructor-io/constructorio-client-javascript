@@ -12,5 +12,8 @@ concurrency:
 jobs:
   publish_to_cdn:
     name: Publish to CDN
+    permissions:
+      id-token: write
+      contents: read
     uses: ./.github/workflows/publish-cdn.yml
     secrets: inherit
