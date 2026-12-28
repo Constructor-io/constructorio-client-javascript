@@ -53,5 +53,16 @@ runs:
           cp "dist/esm/constructorio-client-javascript-$VERSION.esm.js" s3_dist/latest.esm.js
         fi
 
-        # Sync to S3 with appropriate caching and permissions
-        aws s3 sync s3_dist s3://constructor-frontend-prod/sdk/client-javascript --cache-control 'public, max-age=31536000, immutable' --acl 'public-read'
+        # Versioned files never change under a given name, so they can be cached for a year
+        aws s3 sync s3_dist s3://constructor-frontend-prod/sdk/client-javascript \
+          --exclude 'latest.js' --exclude 'latest.esm.js' \
+          --cache-control 'public, max-age=31536000, immutable' --acl 'public-read'
+
+        # The latest files change on every release, so they must not be immutable. A short max-age limits how
+        # long a bad release can stay in browser and CDN caches
+        if [ "$NEWEST" = "true" ]; then
+          for f in latest.js latest.esm.js; do
+            aws s3 cp "s3_dist/$f" "s3://constructor-frontend-prod/sdk/client-javascript/$f" \
+              --cache-control 'public, max-age=3600' --acl 'public-read'
+          done
+        fi
