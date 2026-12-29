@@ -14,17 +14,12 @@ jobs:
         node: ["22.18.0"]
     steps:
       - name: Check out code
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up node
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
       - name: Install dependencies
-        run: npm install
-      - name: Run tests
+        run: npm ci
+      - name: Run mock tests
         run: npm run test:bundled:esm:parallel
-        env:
-          TEST_REQUEST_API_KEY: ${{ secrets.TEST_REQUEST_API_KEY }}
-          TEST_PIA_REQUEST_API_KEY: ${{ secrets.TEST_PIA_REQUEST_API_KEY }}
-          TEST_MEDIA_REQUEST_API_KEY: ${{ secrets.TEST_MEDIA_REQUEST_API_KEY }}
-          SKIP_NETWORK_TIMEOUT_TESTS: true

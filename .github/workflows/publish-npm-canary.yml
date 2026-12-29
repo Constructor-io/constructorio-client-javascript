@@ -160,15 +160,18 @@ jobs:
             | sed -nE 's/^[[:space:]]*canary-name:[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\1/Ip' \
             | sed -n '1p' | tr '[:upper:]' '[:lower:]')
 
-          # GITHUB_SHA is the base branch here. The name and the base version both come from it, so the
-          # pull request cannot choose either: a canary of 9999.0.0 would sort above every real release.
-          manifest=$(package_json "$GITHUB_SHA")
-          name=$(jq -r '.name' <<< "$manifest")
-          base=$(jq -r '.version' <<< "$manifest")
-          base=${base%%-*}
+          # GITHUB_SHA is the base branch here. The name comes from it and the base version from the
+          # release tags, so the pull request cannot choose either: a canary of 9999.0.0 would sort
+          # above every real release.
+          name=$(package_json "$GITHUB_SHA" | jq -r '.name')
 
-          if [[ ! "$base" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "::error::The version in package.json on the base branch ('${base}') is not of the form 1.2.3."
+          # The base is the latest release: the highest vX.Y.Z tag, as in publish.yml. The version in
+          # package.json is a placeholder, because a release commits nothing.
+          tags=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/git/matching-refs/tags/v" --jq '.[].ref | ltrimstr("refs/tags/v")')
+          base=$(grep -E '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' <<< "$tags" | sort -V | tail -n 1 || true)
+
+          if [[ -z "$base" ]]; then
+            echo "::error::Found no release tag of the form v1.2.3 to take the base version from."
             exit 1
           fi
 
@@ -216,12 +219,17 @@ jobs:
         run: npm ci
 
       # src/version.js is compiled into the package and sent with every API request, so regenerate it first.
+      # The script was moved to scripts/, and a pull request branch from before that still has the old path.
       - name: Build
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           npm version "$VERSION" --no-git-tag-version
-          node ./src/generateVersion.js
+          if [[ -f scripts/generate-version.js ]]; then
+            node ./scripts/generate-version.js
+          else
+            node ./src/generateVersion.js
+          fi
           npm run compile
 
       - name: Pack

@@ -19,6 +19,7 @@ Everything specific to a repository comes from its guide: `AGENTS.md` at the rep
 
 - **Pick the recipe.** Match each contract row to a change type in `## Change recipes` and read that recipe. A change that fits no listed type has no recipe: ask, or stop when unattended.
 - **Copy the exemplar's shape.** A recipe names a method or a merged pull request to copy from. Where the recipe warns that neighbouring code is inconsistent, follow the recipe, not the neighbour.
+- **When a step of the recipe cannot apply** to the change, such as a step about one JSON answer on a method that reads a stream, name the step and what the change does in its place: at the gate in a line under Decisions to confirm, and in the pull request under Decisions and assumptions. Do not drop the step without a word, and do not force it. A part of the change that the recipe has no step for, such as a request body on a method the recipe builds from a URL alone, is named in the same two places. A change fits no recipe only when no change type in the guide matches it.
 - **When the guide and the code disagree,** the code is right about what exists and the guide is right about what to do next. Mention the mismatch in the final report so the guide gets fixed.
 - **Read area guides explicitly.** The root guide lists them by path. Some tools load them automatically when a matching file is opened; do not rely on that.
 

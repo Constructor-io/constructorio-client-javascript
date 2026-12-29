@@ -61,6 +61,7 @@ Which module talks to which API family, so the right contract source is used. A 
 
 - Style: `<live API, stubbed, or both; which helper reads a request back>`.
 - Environment: `<key names and what each unlocks; never the values>`.
+- A run with nothing stubbed: `<how a script points the built client at a local server: the option that sets the host, and what the client needs outside its usual environment>`.
 - Baseline, as of `<date>`: `<tests that fail before any change, by name>`. Judge a change by new failures, by test name.
 - CI: `<what runs on a pull request, and what does not>`.
 
