@@ -1,0 +1,42 @@
+name: Scratch - dispatch from pull_request check
+
+# Temporary. Checks whether a pull_request run from a branch in this repository
+# can start a workflow_dispatch run with the built-in token. It dispatches only
+# this file, on this branch. Not for merging.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/scratch-dispatch-check.yml
+  workflow_dispatch:
+    inputs:
+      note:
+        type: string
+        required: false
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          gh api --method POST -i \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/scratch-dispatch-check.yml/dispatches" \
+            -f ref="$HEAD_REF" -f "inputs[note]=from-pull_request"
+
+  target:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          NOTE: ${{ inputs.note }}
+          ACTOR: ${{ github.triggering_actor }}
+        run: echo "event=$GITHUB_EVENT_NAME ref=$GITHUB_REF actor=$ACTOR note=$NOTE"
