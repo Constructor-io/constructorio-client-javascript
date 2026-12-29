@@ -345,7 +345,7 @@ jobs:
             echo "${NAME}@${VERSION} is already published. Skipping."
             heading="Canary already published by an earlier attempt of this run. Nothing was published now"
           else
-            npm publish package/*.tgz --tag canary --access public --ignore-scripts
+            npm publish ./package/*.tgz --tag canary --access public --ignore-scripts
             heading="Canary published"
             echo "fresh=true" >> "$GITHUB_OUTPUT"
           fi
