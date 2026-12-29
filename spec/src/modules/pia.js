@@ -436,5 +436,115 @@ describe(`ConstructorIO - Pia${bundledDescriptionSuffix}`, () => {
         return expect(pia.getAnswerResults(validItemId, validQuestion)).to.eventually.be.rejectedWith('This operation was aborted');
       });
     }
+
+    describe('requestContext (stubbed fetch)', () => {
+      // fetch is stubbed, so no real key is needed
+      const stubApiKey = 'key_stub';
+      const answerResponse = { qna_result_id: 'qna-1', value: 'An answer' };
+      let fetchStub;
+
+      beforeEach(() => {
+        fetchStub = sinon.spy(() => Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(answerResponse),
+        }));
+      });
+
+      it('Should pass request_context as a JSON query parameter with snake_case keys when provided', () => {
+        const requestContext = {
+          prices: [{
+            itemId: validItemId,
+            amount: '29.95',
+            currency: 'USD',
+            expiresAt: '2027-01-01T00:00:00Z',
+            source: 'integration',
+          }],
+          notes: 'Shopper rated every vanilla fragrance 1/5.',
+          offers: [{
+            id: 'app-gift',
+            itemId: validItemId,
+            status: 'app_only',
+            description: 'A free gift with any purchase',
+            expiresAt: '2027-01-01T00:00:00Z',
+          }],
+          shopper: { loggedIn: true, membership: 'member' },
+          store: { chosen: 'Downtown' },
+        };
+        const { agent: { pia } } = new ConstructorIO({
+          apiKey: stubApiKey,
+          fetch: fetchStub,
+        });
+
+        return pia.getAnswerResults(validItemId, validQuestion, { requestContext }).then(() => {
+          const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchStub);
+
+          expect(requestedUrlParams).to.have.property('request_context');
+          expect(JSON.parse(requestedUrlParams.request_context)).to.deep.equal({
+            prices: [{
+              item_id: validItemId,
+              amount: '29.95',
+              currency: 'USD',
+              expires_at: '2027-01-01T00:00:00Z',
+              source: 'integration',
+            }],
+            notes: 'Shopper rated every vanilla fragrance 1/5.',
+            offers: [{
+              id: 'app-gift',
+              item_id: validItemId,
+              status: 'app_only',
+              description: 'A free gift with any purchase',
+              expires_at: '2027-01-01T00:00:00Z',
+            }],
+            shopper: { logged_in: true, membership: 'member' },
+            store: { chosen: 'Downtown' },
+          });
+        });
+      });
+
+      it('Should leave out requestContext keys other than prices, notes, offers, shopper and store', () => {
+        const { agent: { pia } } = new ConstructorIO({
+          apiKey: stubApiKey,
+          fetch: fetchStub,
+        });
+
+        return pia.getAnswerResults(validItemId, validQuestion, {
+          requestContext: { notes: 'x', pastRatings: [1, 5] },
+        }).then(() => {
+          const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchStub);
+
+          expect(JSON.parse(requestedUrlParams.request_context)).to.deep.equal({ notes: 'x' });
+        });
+      });
+
+      it('Should pass keys inside requestContext.shopper through, snake_cased', () => {
+        const { agent: { pia } } = new ConstructorIO({
+          apiKey: stubApiKey,
+          fetch: fetchStub,
+        });
+
+        return pia.getAnswerResults(validItemId, validQuestion, {
+          requestContext: { shopper: { loyaltyTier: 'gold' } },
+        }).then(() => {
+          const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchStub);
+
+          expect(JSON.parse(requestedUrlParams.request_context)).to.deep.equal({
+            shopper: { loyalty_tier: 'gold' },
+          });
+        });
+      });
+
+      it('Should not pass request_context when requestContext is not provided', () => {
+        const { agent: { pia } } = new ConstructorIO({
+          apiKey: stubApiKey,
+          fetch: fetchStub,
+        });
+
+        return pia.getAnswerResults(validItemId, validQuestion).then(() => {
+          const requestedUrlParams = helpers.extractUrlParamsFromFetch(fetchStub);
+
+          expect(requestedUrlParams).to.not.have.property('request_context');
+        });
+      });
+    });
   });
 });

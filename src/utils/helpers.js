@@ -309,6 +309,25 @@ const utils = {
     });
     return snakeCasedObj;
   },
+
+  // Map a camelCase requestContext to the API's `request_context` shape.
+  // `notes` and `store` have no camelCase keys, so they are sent as they are
+  toRequestContextPayload: (requestContext) => {
+    const {
+      prices,
+      notes,
+      offers,
+      shopper,
+    } = requestContext;
+
+    return {
+      prices: Array.isArray(prices) ? prices.map((price) => utils.toSnakeCaseKeys(price)) : prices,
+      notes,
+      offers: Array.isArray(offers) ? offers.map((offer) => utils.toSnakeCaseKeys(offer)) : offers,
+      shopper: shopper && typeof shopper === 'object' ? utils.toSnakeCaseKeys(shopper) : shopper,
+      store: requestContext.store,
+    };
+  },
   containsPii(query, piiPattern) {
     const normalizedTerm = query.toLowerCase();
     return piiPattern.test(normalizedTerm);
