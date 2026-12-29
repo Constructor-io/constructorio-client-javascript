@@ -88,6 +88,17 @@ Maintainers release after the merge by running the `Publish` workflow (`.github/
 
 There is no changelog file. GitHub generates the release notes from pull request titles, so the title is the changelog line. Put a one-sentence release note and a suggested bump in the pull request body.
 
+### Canary releases
+
+`.github/workflows/publish-npm-canary.yml` publishes a throwaway npm version from a pull request, so a change can be tried in a real app before it is released.
+
+- **Start and stop.** A person with write access adds the `canary` label to an open pull request into `master` from a branch in this repository. Every later push publishes a new canary while the label is on. Removing the label stops it. Forks never publish. A push by an app does not publish; a person re-runs that run to publish the commit. The workflow starts on every push and label of a pull request, and its jobs are skipped unless the pull request has the `canary` label.
+- **Version.** `<latest release>-canary.<short hash>.<run number>`, where the latest release is the highest `vX.Y.Z` tag. With a line `canary-name: <name>` in the pull request description it is `<latest release>-<name>-pr<number>.<run number>`. The name is 1 to 40 lowercase letters, digits and hyphens, and starts with a letter.
+- **Install.** By the exact version in the bot comment on the pull request. All canaries share the `canary` dist-tag, and `latest` never moves.
+- **Slack.** Every publish is posted to `#cdx-canary-releases` in Slack (version, pull request, commit, who added the label), one thread per pull request. The CDX Canary Releases app posts with the `SLACK_CANARY_BOT_TOKEN` secret of the `npm-canary` environment, and the thread is remembered in a hidden line of the bot's pull request comment. A failed post fails the run after the publish; re-run the failed jobs to post again.
+- **Changing the workflow.** It runs on `pull_request_target`, so the copy on `master` runs: an edit has no effect until it is merged and cannot be tried from its own pull request. Publishing also depends on two settings outside the repository. The `npm-canary` GitHub environment must allow only `master`. The trusted publisher on npm names this file and that environment, so renaming either breaks publishing.
+- **Agents.** A canary is a public npm version that stays on npm. Do not add the `canary` label or a `canary-name:` line unless asked.
+
 ## Area guides
 
 Each loads automatically in Claude Code when a matching file is opened. Other tools: read the one that matches.
