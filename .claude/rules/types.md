@@ -25,7 +25,7 @@ The `.d.ts` files in `src/types/` are written by hand and are the types customer
 
 ## Type tests
 
-- `npm run compile && npm run test:types` runs tsd over `src/types/tests/*.test-d.ts`. It needs the compiled `lib/`, and no CI workflow runs it, so run it yourself.
+- `npm run compile && npm run test:types` runs tsd over `src/types/tests/*.test-d.ts`. It needs the compiled `lib/`. Every `test:all*` script runs it, but no CI workflow does, so run it yourself.
 - One file per module (`search.test-d.ts`, `browse.test-d.ts`, ...), and `types.test-d.ts` for the shared types in `index.d.ts`. The tracker, agent and PIA modules have no file yet: create `<module>.test-d.ts` when one of them needs an assertion.
 - `npm run lint` does not cover these files. Its `src/**/*.d.ts` pattern does not match `*.test-d.ts`, so keep to the style of the existing test files by hand.
 - Existing tests assert response shapes with `expectAssignable<...Response>`. Add a response assertion for a new read method.

@@ -1,0 +1,41 @@
+name: Test the release
+description: >-
+  Runs the mock suite against the release-build artifact, without rebuilding. Needs a checkout.
+
+inputs:
+  version:
+    description: 'The version to test, without the v prefix'
+    required: true
+  node-version:
+    description: 'The Node version to use'
+    required: true
+  bundled:
+    description: "'true' to test the CDN bundles instead of lib/"
+    default: ''
+  bundled-variant:
+    description: "'esm' to test the ESM bundle"
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+
+    - name: Download the build
+      uses: actions/download-artifact@v4
+      with:
+        name: release-build
+
+    - name: Run the tests against the build
+      shell: bash
+      run: npm run test:release
+      env:
+        BUNDLED: ${{ inputs.bundled }}
+        BUNDLED_VARIANT: ${{ inputs.bundled-variant }}
+        PACKAGE_VERSION: ${{ inputs.version }}
