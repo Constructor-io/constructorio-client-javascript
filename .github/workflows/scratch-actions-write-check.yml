@@ -1,0 +1,20 @@
+name: Scratch - actions write permission check
+
+# Temporary. Checks whether a pull_request run from a branch in this repository
+# can be granted actions: write. It calls nothing; the answer is in the
+# "GITHUB_TOKEN Permissions" block of the job's set-up log. Not for merging.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/scratch-actions-write-check.yml
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - run: echo "See the GITHUB_TOKEN Permissions block in the Set up job log."
