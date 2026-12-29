@@ -72,7 +72,7 @@ Read the whole story, check its premise against the code, resolve the contract f
 
 **Gate.** Show the table and the lists, then wait for an explicit yes. Any change to the table needs a new yes. Unattended: continue only when no stop condition in `references/contract.md` applies.
 
-**When the person asked for a plan,** this is the plan: add the files and the tests you would change, and ask whether to write the code now. On a no, the run ends here with `STATUS: done`. Unattended it ends here too, with the plan in the report: `STATUS: blocked: <the question>` when a stop condition in `references/contract.md` applies, otherwise `STATUS: done`.
+**When the person asked for a plan,** this is the plan: also list the files and the tests you would change, and ask whether to write the code now. On a no, the run ends here with `STATUS: done`. Unattended it ends here too, with the plan in the report: `STATUS: blocked: <the question>` when a stop condition in `references/contract.md` applies, otherwise `STATUS: done`.
 
 **Done when** every row has a source, every open decision is listed, and the gate has passed.
 
