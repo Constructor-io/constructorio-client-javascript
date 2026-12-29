@@ -17577,6 +17577,47 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       )).to.equal(true);
     });
 
+    // Stubbed: the live API does not accept question_source yet
+    it('Should send questionSource as question_source', (done) => {
+      const fetchSpy = helpers.mockJsonFetch({});
+
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', () => {
+        const bodyParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        expect(bodyParams).to.have.property('question_source').to.equal('follow_up');
+
+        done();
+      });
+
+      expect(tracker.trackProductInsightsAgentQuestionClick({ ...requiredParameters, questionSource: 'follow_up' })).to.equal(true);
+    });
+
+    it('Should not send question_source when questionSource is omitted', (done) => {
+      const fetchSpy = helpers.mockJsonFetch({});
+
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', () => {
+        const bodyParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        expect(bodyParams).to.not.have.property('question_source');
+
+        done();
+      });
+
+      expect(tracker.trackProductInsightsAgentQuestionClick(requiredParameters)).to.equal(true);
+    });
+
     it('Should throw an error when no parameters are provided', () => {
       const { tracker } = new ConstructorIO({ apiKey: testApiKey });
 
@@ -17926,6 +17967,47 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
       expect(tracker.trackProductInsightsAgentQuestionSubmit(
         { ...requiredParameters, ...optionalParameters },
       )).to.equal(true);
+    });
+
+    // Stubbed: the live API does not accept question_source yet
+    it('Should send questionSource as question_source', (done) => {
+      const fetchSpy = helpers.mockJsonFetch({});
+
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', () => {
+        const bodyParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        expect(bodyParams).to.have.property('question_source').to.equal('follow_up');
+
+        done();
+      });
+
+      expect(tracker.trackProductInsightsAgentQuestionSubmit({ ...requiredParameters, questionSource: 'follow_up' })).to.equal(true);
+    });
+
+    it('Should not send question_source when questionSource is omitted', (done) => {
+      const fetchSpy = helpers.mockJsonFetch({});
+
+      const { tracker } = new ConstructorIO({
+        apiKey: testApiKey,
+        fetch: fetchSpy,
+        ...requestQueueOptions,
+      });
+
+      tracker.on('success', () => {
+        const bodyParams = helpers.extractBodyParamsFromFetch(fetchSpy);
+
+        expect(bodyParams).to.not.have.property('question_source');
+
+        done();
+      });
+
+      expect(tracker.trackProductInsightsAgentQuestionSubmit(requiredParameters)).to.equal(true);
     });
 
     it('Should throw an error when no parameters are provided', () => {
