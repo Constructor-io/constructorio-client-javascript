@@ -23,6 +23,19 @@ On bad input call `this.requests.send()`, then `return new Error('parameters are
 
 `applyParams` adds these to the URL and the body of every request: `c`, `i`, `s`, `ui`, `us`, `key`, `document_referrer`, `canonical_url`, `origin_referrer`, `_dt`, one `ef-<cell>` per test cell, and `beacon` (body only). A method never sets them itself.
 
+## The contract
+
+Before you add a method or a field, or change what a method sends, look it up in the API's own document, a file in a private repository:
+
+```bash
+gh api repos/Constructor-io/autocomplete/contents/behavioral_action_service/openapi_specs/behavioral-actions.json \
+  -H 'Accept: application/vnd.github.raw' > <folder outside the repo>/behavioral-actions.json
+```
+
+Find the method's endpoint there (for a v1 method, the endpoint of its V2 twin) and, on that endpoint, every field you are going to add, also when the task gives the names and the values. Take the wire name, the limits and query or body from it. The document leaves out most rules across fields, such as one field that excludes another: `references/contract.md` of the `sdk-add-feature` skill says where those are.
+
+If the endpoint or a field is not there, stop and ask. The API would reject every event that carries the field, while the mock tests would pass all the same. If you cannot read the file, stop and ask as well. A passing live test is no substitute: it proves only the name. The one exception is an unattended run of the skill without access to the file, which follows "Confirm each fact" in that `contract.md`.
+
 ## Add a parameter to a tracking method
 
 Files, in order: `src/modules/tracker.js` (the JSDoc `@param`, the `@example`, the destructuring, the assignment), `src/types/tracker.d.ts`, `spec/src/modules/tracker.js`. The README and `docs/` do not change.

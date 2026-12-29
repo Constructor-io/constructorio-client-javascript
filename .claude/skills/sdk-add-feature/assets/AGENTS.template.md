@@ -2,7 +2,8 @@
 
 <!--
 Starting point for an SDK repository's root guide. The sdk-add-feature skill reads the eight
-"##" sections below by their exact headings, so keep the headings and replace everything else.
+"##" sections below by their exact headings, so keep the headings and replace everything else,
+except the paragraph that sends changes to the skill.
 
 A placeholder is text in angle brackets, written as inline code so that it stays visible in a
 rendered view. Replace each one together with its backticks, unless what goes there is a
@@ -14,9 +15,14 @@ Refer to code by file and function name, not by line number. Keep this file unde
 out of folders that are built, published or scanned by the test runner.
 
 This file is public if the repository is: no customer names, internal links or secrets.
+
+Put a CLAUDE.md with the single line @AGENTS.md beside this file: Claude Code does not read
+AGENTS.md by itself in every set-up.
 -->
 
 `<Two or three sentences: what this package is, the language and build, where the published types or docs come from.>`
+
+To add or change a request parameter, a method, an endpoint, a module or a client option, start with the `sdk-add-feature` skill (`.claude/skills/sdk-add-feature/SKILL.md`), also when the request is a single sentence. It works from this guide. Skip the skill for a review, for one step of a change that is already under way, and for a fix that leaves the request as it is.
 
 ## Commands
 

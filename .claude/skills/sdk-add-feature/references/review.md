@@ -26,9 +26,9 @@ A reader with a fresh context finds what the author's context hides. Run this af
 
 **C. Contract**
 
-- **C1** Each row of the contract table matches the source it cites. Open the source and compare: names, place, limits, rules across fields, and what the API does with a bad value. A `section` row that rule 9 of `api-conventions.md` adds to a method keeps that method's place, and Conflicts names the document's: that is not a mismatch. `contract.md`, next to this file, says how to fetch each kind of source. If you cannot reach a source, say so.
+- **C1** Each row of the contract table matches the source it cites. Open the source and compare: names, place, limits, rules across fields, and what the API does with a bad value. A `section` row that rule 9 of `api-conventions.md` adds to a method keeps that method's place, and Conflicts names the document's: that is not a mismatch. Neither is `query` for a field of a `GET` request that the document lists under a request body (rule 2). `contract.md`, next to this file, says how to fetch each kind of source. If you cannot reach a source, say so.
 - **C2** Every contract row is implemented on every method listed: wire name, place (query or body) and value as in the table.
-- **C3** The change adds nothing to a request that the contract does not have, changes nothing else, and sets no common parameter by hand. A parameter that a shared builder also sends for its other methods when a caller passes it is not such an addition (C6).
+- **C3** The change adds nothing to a request that the contract does not have, changes nothing else, and sets no common parameter by hand, unless the repo guide says that its methods do. A parameter that a shared builder also sends for its other methods when a caller passes it is not such an addition (C6).
 - **C4** Every sibling endpoint and method is either covered or listed under Not in this PR. A method that shares the builder is named under Decisions and assumptions instead, with what its endpoint does with the parameter.
 - **C5** Absent, zero, false and empty values are handled as the contract and the shared conventions say.
 - **C6** Nothing the caller passes is lost on the way (`api-conventions.md`, rule 11). An object the caller supplies reaches the request with every key. A builder that several methods share sends each parameter it knows for all of them. Anything the SDK does hold back is a decision the pull request lists, with what the caller then sees.
@@ -41,13 +41,13 @@ A reader with a fresh context finds what the author's context hides. Run this af
 
 **R. Recipe**
 
-- **R1** The set of changed files matches the recipe: nothing missing, nothing extra, no generated path, no version field.
+- **R1** The set of changed files matches the recipe: nothing missing, nothing extra, no generated path, no version field. The live test that `contract.md` asks for on a `story only` row is not extra.
 - **R2** The code follows the recipe's exemplar, not an inconsistent neighbour the recipe warns about. A step of the recipe that the pull request says cannot apply to this change, with what is done in its place, is not a violation.
 - **R3** There are no unrelated edits: formatting, whitespace, refactoring.
 
 **T. Tests**
 
-- **T1** Each new parameter has a Present case and an Omitted case on every method the contract table lists for it, a Default case in place of Omitted where the SDK supplies a default, and the assertions check the value. A parameter the code already forwards without naming it has a type test in their place, as `testing.md` says under types only. A new parameter that is an object, or a list of objects, the caller supplies has a Passed through case as well, or Bad value cases where a listed decision has the SDK filter its keys.
+- **T1** Each new parameter has a Present case and an Omitted case on every method the contract table lists for it, a Default case in place of Omitted where the SDK supplies a default, no Omitted case where the language or the method requires the argument, and the assertions check the value. A parameter the code already forwards without naming it has a type test in their place, as `testing.md` says under types only. A new parameter that is an object, or a list of objects, the caller supplies has a Passed through case as well, or Bad value cases where a listed decision has the SDK filter its keys.
 - **T2** A failing run from before the implementation is recorded, and it failed for the reason `testing.md`, next to this file, gives for that kind of change. For what a continued branch already had, Evidence names the tests that were not seen failing instead, as `testing.md` says.
 - **T3** The case list is lean, one case per kind of input, and no focus marker remains.
 - **T4** Shared fixtures are not mutated.

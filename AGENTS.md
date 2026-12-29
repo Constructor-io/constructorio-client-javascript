@@ -4,6 +4,8 @@ Browser-side JavaScript client for the Constructor API, published to npm as `@co
 
 This is the root guide. Detail for each area is in the area guides listed at the end; read the one for the files you are about to change.
 
+To add or change a request parameter, a method, an endpoint, a module or a client option, start with the `sdk-add-feature` skill (`.claude/skills/sdk-add-feature/SKILL.md`), also when the request is a single sentence. It works from this guide. Skip the skill for a review, for one step of a change that is already under way, and for a fix that leaves the request as it is.
+
 ## Commands
 
 Node 22.18.0 and npm 11, pinned through `volta` in `package.json`.
@@ -32,7 +34,7 @@ Do not run these in the working tree:
 
 | Module | Family | A passing live test proves the API accepts a field |
 |---|---|---|
-| `src/modules/tracker.js` | `tracking` | Yes for the name: a spec waits for the `success` event, which fires only on a 2xx, and the API rejects fields it does not know. Not for the place: the API accepts `section` in the body on endpoints whose document puts it in the query |
+| `src/modules/tracker.js` | `tracking` | Yes for the name on the `/v2/` endpoints: a spec waits for the `success` event, which fires only on a 2xx, and the API rejects fields it does not know. The older `GET` endpoints accept them. Not for the place: the API accepts `section` in the body on endpoints whose document puts it in the query |
 | `search.js`, `browse.js`, `autocomplete.js` | `read` | Yes. These endpoints answer HTTP 400 to an unknown parameter |
 | `recommendations.js` | `read` | No. The endpoint accepts and echoes unknown parameters |
 | `quizzes.js` | `read` | Not established |
