@@ -74,6 +74,7 @@ export interface ConstructorClientOptions {
   humanityCheckLocation?: 'session' | 'local';
   useWindowParameters?: boolean;
   additionalTrackingKeys?: string[] | null;
+  consent?: boolean;
 }
 
 export interface RequestFeature extends Record<string, any> {

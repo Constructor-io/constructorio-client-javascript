@@ -36,7 +36,6 @@ The `.d.ts` files in `src/types/` are written by hand and are the types customer
 ## Known gaps, not patterns to copy
 
 - `getQuizAllQuestions` exists in the code but is missing from the `Quizzes` class declaration.
-- `setClientOptions` is typed with `ConstructorClientOptions`, which makes `apiKey` look required there.
 - `trackInputFocusV2`'s declared signature differs from the code, `trackConversion` declares a `resultId` the code ignores, and `trackBrowseRedirect` has no declaration.
 - Three of the five private `*V2` tracker methods have no declaration: `trackSessionStartV2`, `trackAutocompleteSelectV2` and `trackSearchResultClickV2`. A parameter added to one of them needs no type change.
 - The file `recommedations.test-d.ts` is misspelt. Leave the name alone in a feature pull request.

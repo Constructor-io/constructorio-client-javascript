@@ -38,10 +38,25 @@ class RequestQueue {
     }
   }
 
+  // Store a human event seen before consent and send queued requests
+  // - Runs when the client is given consent after construction
+  start() {
+    this.humanity.persistHumanFlag();
+
+    // Drop requests that expired while there was no consent
+    // - Else the TTL check in `sendEvents()` clears the queue and turns tracking off for the page
+    RequestQueue.removeExpired();
+
+    if (this.sendTrackingEvents) {
+      this.send();
+    }
+  }
+
   // Add request to queue to be dispatched
   queue(url, method = 'GET', body = {}, networkParameters = {}) {
     // Consider user "human" if no DOM context is available
-    if (this.sendTrackingEvents && (!helpers.canUseDOM() || !this.humanity.isBot())) {
+    if (this.sendTrackingEvents && helpers.hasConsent(this.options)
+      && (!helpers.canUseDOM() || !this.humanity.isBot())) {
       const queue = RequestQueue.get();
 
       // PII Detection & Obfuscation
@@ -79,6 +94,12 @@ class RequestQueue {
 
   // Read from queue and send events to server
   sendEvents() {
+    // Send nothing without consent, even when the send was scheduled before consent was withdrawn
+    // - Checked before the queue is read, as reading storage writes a test key
+    if (!helpers.hasConsent(this.options)) {
+      return;
+    }
+
     const { fetch } = this.options;
     const queue = RequestQueue.get();
 
@@ -117,19 +138,12 @@ class RequestQueue {
       // If events older than `requestTTL` exist in queue, clear request queue
       // - Prevents issue where stale items are sent in perpetuity
       // - No request should go unsent for longer than `requestTTL`
-      if (nextInQueue.url) {
-        // Pull `dt` parameter from URL, indicating origin time of request
-        const dtMatch = nextInQueue.url.match(/\?.*_dt=([^&]+)/);
-        const requestOriginTime = parseInt(dtMatch && dtMatch[1], 10);
-        const now = +new Date();
+      if (RequestQueue.isExpired(nextInQueue)) {
+        this.sendTrackingEvents = false;
 
-        if (requestOriginTime && Number.isInteger(requestOriginTime) && (now - requestOriginTime > requestTTL)) {
-          this.sendTrackingEvents = false;
+        RequestQueue.remove();
 
-          RequestQueue.remove();
-
-          return;
-        }
+        return;
       }
 
       if (nextInQueue.method === 'GET') {
@@ -208,7 +222,7 @@ class RequestQueue {
 
   // Read from queue and send requests to server
   send() {
-    if (this.sendTrackingEvents) {
+    if (this.sendTrackingEvents && helpers.hasConsent(this.options)) {
       if (this.options && this.options.trackingSendDelay === 0) {
         this.sendEvents();
       } else {
@@ -241,6 +255,32 @@ class RequestQueue {
       this.sendTrackingEvents = false;
 
       RequestQueue.remove();
+    }
+  }
+
+  // Return true if the request is older than `requestTTL`
+  // - The `_dt` parameter in the URL is the origin time of the request
+  static isExpired(request) {
+    const url = typeof request === 'string' ? request : request && request.url;
+
+    if (!url) {
+      return false;
+    }
+
+    const dtMatch = url.match(/\?.*_dt=([^&]+)/);
+    const requestOriginTime = parseInt(dtMatch && dtMatch[1], 10);
+    const now = +new Date();
+
+    return !!(requestOriginTime && Number.isInteger(requestOriginTime) && (now - requestOriginTime > requestTTL));
+  }
+
+  // Remove requests older than `requestTTL` from the queue
+  static removeExpired() {
+    const queue = RequestQueue.get();
+    const freshQueue = queue.filter((request) => !RequestQueue.isExpired(request));
+
+    if (freshQueue.length !== queue.length) {
+      RequestQueue.set(freshQueue);
     }
   }
 
