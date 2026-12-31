@@ -1,4 +1,5 @@
-import { expectAssignable, expectNotAssignable } from 'tsd';
+import { expectAssignable, expectNotAssignable, expectType } from 'tsd';
+import ConstructorIO from '../constructorio';
 import { ConstructorClientOptions, FilterExpression } from '../index';
 
 expectAssignable<FilterExpression>({
@@ -34,3 +35,7 @@ expectAssignable<FilterExpression>({
 
 expectAssignable<ConstructorClientOptions>({ apiKey: 'key', consent: false });
 expectNotAssignable<ConstructorClientOptions>({ apiKey: 'key', consent: 'false' });
+
+declare const client: ConstructorIO;
+
+expectType<void>(client.setClientOptions({ consent: true }));

@@ -1368,6 +1368,87 @@ describe(`ConstructorIO${bundledDescriptionSuffix}`, () => {
       expect(document.cookie).to.equal('');
     });
 
+    it('Should delete the ID cookies set on the host and on each parent domain after consent is set to false', () => {
+      cleanup();
+      cleanup = jsdom({ url: 'http://www.shop.example.com/shoes/item-1' });
+
+      if (bundled) {
+        ConstructorIO = window.ConstructorioClient;
+      }
+
+      const instance = new ConstructorIO({ apiKey: validApiKey, consent: false });
+
+      document.cookie = 'ConstructorioID_client_id=host; path=/';
+      document.cookie = 'ConstructorioID_client_id=parent; path=/; domain=shop.example.com';
+      document.cookie = 'ConstructorioID_client_id=top; path=/; domain=example.com';
+
+      expect(document.cookie.split('; ')).to.have.members([
+        'ConstructorioID_client_id=host',
+        'ConstructorioID_client_id=parent',
+        'ConstructorioID_client_id=top',
+      ]);
+
+      instance.setClientOptions({ consent: false });
+
+      expect(document.cookie).to.equal('');
+    });
+
+    ['__Secure-visitor', '__Host-visitor'].forEach((cookieName) => {
+      it(`Should delete the ID cookie named ${cookieName} after consent is set to false`, () => {
+        cleanup();
+        cleanup = jsdom({ url: 'https://localhost' });
+
+        if (bundled) {
+          ConstructorIO = window.ConstructorioClient;
+        }
+
+        const instance = new ConstructorIO({
+          apiKey: validApiKey,
+          idOptions: { cookie_name_client_id: cookieName, cookie_secure: true },
+        });
+
+        expect(document.cookie).to.equal(`${cookieName}=${instance.options.clientId}`);
+
+        instance.setClientOptions({ consent: false });
+
+        expect(document.cookie).to.equal('');
+      });
+    });
+
+    it('Should update consent when the client is wrapped in a Proxy', () => {
+      const instance = new ConstructorIO({ apiKey: validApiKey });
+      const proxy = new Proxy(instance, {});
+
+      proxy.setClientOptions({ consent: false });
+
+      expectSharedOption(instance, 'consent', false);
+      expect(document.cookie).to.equal('');
+
+      proxy.setClientOptions({ consent: true });
+
+      expectSharedOption(instance, 'consent', true);
+      expect(instance.options.clientId).to.be.a('string');
+      expect(document.cookie).to.equal(`ConstructorioID_client_id=${instance.options.clientId}`);
+    });
+
+    it('Should send queued tracking events when consent and sendTrackingEvents are set to true in one call', async () => {
+      localStorage.setItem(requestQueueStorageKey, JSON.stringify([queuedRequest]));
+      sessionStorage.setItem(humanityStorageKey, 'true');
+
+      const instance = new ConstructorIO({
+        apiKey: validApiKey,
+        fetch: fetchStub,
+        consent: false,
+        sendTrackingEvents: false,
+        trackingSendDelay: 1,
+      });
+
+      instance.setClientOptions({ consent: true, sendTrackingEvents: true });
+      await wait(50);
+
+      expect(requestUrls).to.deep.equal([queuedRequest.url]);
+    });
+
     it('Should create a new client ID when consent is set to false and then to true', () => {
       const instance = new ConstructorIO({ apiKey: validApiKey });
       const { clientId } = instance.options;
@@ -1800,6 +1881,37 @@ if (!bundled) {
 
         expectSharedOption(instance, 'sessionId', newSessionId);
         expect(sendReadRequest(instance, searchRequest, requestUrls)).to.have.property('s').to.equal(newSessionId.toString());
+      });
+
+      it('Should update the session ID when the client is wrapped in a Proxy', () => {
+        const newSessionId = 9;
+        const instance = new ConstructorIO({ apiKey: validApiKey, clientId, sessionId });
+
+        new Proxy(instance, {}).setClientOptions({ sessionId: newSessionId });
+
+        expectSharedOption(instance, 'sessionId', newSessionId);
+      });
+
+      it('Should drop queued tracking events after consent is set to false', async () => {
+        const instance = new ConstructorIO({
+          apiKey: validApiKey,
+          clientId,
+          sessionId,
+          fetch: fetchStub,
+          sendTrackingEvents: true,
+          trackingSendDelay: 20,
+        });
+
+        instance.tracker.trackSessionStart();
+        expect(store.local.get(requestQueueStorageKey)).to.be.an('array').length(1);
+
+        instance.setClientOptions({ consent: false });
+        expect(store.local.get(requestQueueStorageKey)).to.equal(null);
+
+        instance.setClientOptions({ consent: true });
+        await wait(60);
+
+        expect(fetchStub).to.not.have.been.called;
       });
 
       it('Should not queue or send tracking events when consent is false', async () => {

@@ -371,6 +371,14 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
             url: `https://ac.cnstrc.com/behavior?action=session_start&_dt=${+new Date() - (requestTTL + 60000)}`,
             method: 'GET',
           },
+          {
+            url: `https://ac.cnstrc.com/behavior?action=session_start&_dt=${+new Date() - (requestTTL + 30000)}`,
+            method: 'GET',
+          },
+          {
+            url: `https://ac.cnstrc.com/behavior?action=search_result_load&_dt=${+new Date()}`,
+            method: 'GET',
+          },
         ]);
 
         const requests = new RequestQueue(options);
@@ -385,8 +393,9 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         requests.send();
 
         setTimeout(() => {
-          expect(fetchStub).to.have.been.calledOnce;
-          expect(fetchStub.firstCall.args[0]).to.include('action=focus');
+          expect(fetchStub).to.have.been.calledTwice;
+          expect(fetchStub.firstCall.args[0]).to.include('action=search_result_load');
+          expect(fetchStub.secondCall.args[0]).to.include('action=focus');
           expect(requests.sendTrackingEvents).to.be.true;
           done();
         }, 100);

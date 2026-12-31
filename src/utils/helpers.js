@@ -147,10 +147,6 @@ const utils = {
   // - localStorage and sessionStorage keys that start with `ConstructorioID_` or contain `_constructorio_`
   // - The cookie and storage names set in `idOptions`, so IDs kept under custom names are deleted too
   clearConstructorioData: (idOptions) => {
-    if (!utils.canUseDOM()) {
-      return;
-    }
-
     const options = idOptions || {};
     const customNames = [
       'cookie_name_client_id',
@@ -163,7 +159,7 @@ const utils = {
     const isConstructorioCookie = (name) => name.indexOf('ConstructorioID_') === 0 || customNames.indexOf(name) !== -1;
     const isConstructorioKey = (key) => typeof key === 'string'
       && (isConstructorioCookie(key) || key.indexOf('_constructorio_') !== -1);
-    const hostnameParts = window.location.hostname.split('.');
+    const hostnameParts = (utils.getWindowLocation().hostname || '').split('.');
     const domains = hostnameParts.slice(0, -1).map((part, index) => hostnameParts.slice(index).join('.'));
 
     if (options.cookie_domain && domains.indexOf(options.cookie_domain) === -1) {
@@ -177,9 +173,13 @@ const utils = {
         .forEach((name) => {
           const expiredCookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/`;
 
-          document.cookie = expiredCookie;
-          domains.forEach((domain) => {
-            document.cookie = `${expiredCookie}; domain=${domain}`;
+          // The second write is for cookies that browsers replace only with these attributes
+          // - Their name starts with `__Secure-` or `__Host-`, or the page is in another site's iframe
+          [expiredCookie, `${expiredCookie}; secure; samesite=none`].forEach((cookie) => {
+            document.cookie = cookie;
+            domains.forEach((domain) => {
+              document.cookie = `${cookie}; domain=${domain}`;
+            });
           });
         });
     } catch (e) {

@@ -52,6 +52,7 @@
     "Timespans",
     "googlequicksearchbox",
     "cnstrc",
-    "iife"
+    "iife",
+    "samesite"
   ]
 }

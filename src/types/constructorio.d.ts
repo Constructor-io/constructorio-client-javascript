@@ -32,7 +32,7 @@ declare class ConstructorIO {
 
   tracker: Tracker;
 
-  setClientOptions(options: ConstructorClientOptions): void;
+  setClientOptions(options: Partial<ConstructorClientOptions>): void;
 }
 
 declare namespace ConstructorIO {

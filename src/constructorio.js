@@ -31,9 +31,6 @@ const computePackageVersion = () => {
   return `${versionPrefix}${versionModifiers.join('-')}${versionModifiers.length ? '-' : ''}${packageVersion}`;
 };
 
-// What each client needs to set up its IDs again when consent is given after construction
-const idSources = new WeakMap();
-
 // Run the ID setup in a DOM context; client and session IDs passed by the caller take precedence
 const resolveIds = ({ clientId, sessionId, idOptions }) => {
   let session_id;
@@ -168,7 +165,9 @@ class ConstructorIO {
       consent: hasConsent,
     };
 
-    idSources.set(this, { clientId, sessionId, idOptions });
+    // Values passed by the caller, saved for when `setClientOptions` changes `consent`
+    // - `this.options` can't be used: it hides the IDs without consent, and never has `idOptions`
+    this.idSources = { clientId, sessionId, idOptions };
 
     if (useWindowParameters === true) {
       helpers.applyWindowParameterGetters(this.options);
@@ -235,7 +234,7 @@ class ConstructorIO {
 
       // Also kept in `idSources`, so it is used again when consent is given
       if (sessionId && !helpers.canUseDOM()) {
-        idSources.get(this).sessionId = sessionId;
+        this.idSources.sessionId = sessionId;
         this.options.sessionId = sessionId;
       }
 
@@ -257,7 +256,7 @@ class ConstructorIO {
       }
 
       if (typeof consent === 'boolean' && consent !== this.options.consent) {
-        const ids = consent ? resolveIds(idSources.get(this)) : {};
+        const ids = consent ? resolveIds(this.idSources) : {};
 
         this.options.consent = consent;
         this.options.clientId = ids.clientId;
@@ -270,7 +269,7 @@ class ConstructorIO {
 
       // Deleted on every `false`, as that is how a site applies a denied consent on page load
       if (consent === false) {
-        helpers.clearConstructorioData(idSources.get(this).idOptions);
+        helpers.clearConstructorioData(this.idSources.idOptions);
       }
     }
   }
