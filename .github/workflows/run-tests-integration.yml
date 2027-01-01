@@ -1,0 +1,58 @@
+name: Run integration tests
+on:
+  schedule:
+    - cron: '0 14 * * 1' # every Monday at 9:00 am EST
+  workflow_dispatch: # to have the option to run this ad-hoc
+concurrency:
+  group: run-tests-integration
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  integration:
+    name: Integration tests (${{ matrix.variant.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.18.0"]
+        variant:
+          - name: source
+            script: test:integration:parallel
+          - name: bundled
+            script: test:bundled:integration:parallel
+          - name: bundled ESM
+            script: test:bundled:esm:integration:parallel
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install dependencies
+        run: npm ci
+      - name: Run integration tests
+        run: npm run ${{ matrix.variant.script }}
+        env:
+          TEST_REQUEST_API_KEY: ${{ secrets.TEST_REQUEST_API_KEY }}
+          TEST_MEDIA_REQUEST_API_KEY: ${{ secrets.TEST_MEDIA_REQUEST_API_KEY }}
+          TEST_PIA_REQUEST_API_KEY: ${{ secrets.TEST_PIA_REQUEST_API_KEY }}
+          SKIP_NETWORK_TIMEOUT_TESTS: true
+  notify:
+    name: Notify Slack
+    needs: integration
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Slack about the integration test results
+        uses: ravsamhq/notify-slack-action@bca2d7f5660b833a27bda4f6b8bef389ebfefd25 # v2.3.0
+        with:
+          status: ${{ needs.integration.result }}
+          notification_title: "🧪 constructorio-client-javascript weekly integration tests: ${{ needs.integration.result }}"
+          message_format: "{emoji} *{workflow}* {status_message} on <{repo_url}|{repo}@{branch}>"
+          footer: "<{run_url}|View the run>"
+          mention_groups: "S08NN2NF1MX"
+          mention_groups_when: "failure,cancelled"
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.CUSTOMER_INTEGRATIONS_SLACK_WEBHOOK }}

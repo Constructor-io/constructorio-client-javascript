@@ -32,8 +32,39 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
 
     const storageKey = '_constructorio_requests';
     const humanityStorageKey = '_constructorio_is_human';
-    const waitInterval = 2000;
+    const waitInterval = helpers.isMockMode ? 500 : 2000;
     let requestQueueOptions = {};
+
+    let currentTest = 0;
+    const { send, queue: queueRequest, sendEvents } = RequestQueue.prototype;
+    const claim = (instance) => {
+      if (instance.createdInTest === undefined) {
+        Object.assign(instance, { createdInTest: currentTest });
+      }
+    };
+
+    before(() => {
+      RequestQueue.prototype.send = function sendInCurrentTest(...args) {
+        claim(this);
+        return send.apply(this, args);
+      };
+      RequestQueue.prototype.queue = function queueInCurrentTest(...args) {
+        claim(this);
+        return queueRequest.apply(this, args);
+      };
+      RequestQueue.prototype.sendEvents = function sendEventsInCurrentTest(...args) {
+        claim(this);
+        return this.createdInTest === currentTest ? sendEvents.apply(this, args) : undefined;
+      };
+    });
+
+    beforeEach(() => {
+      currentTest += 1;
+    });
+
+    after(() => {
+      Object.assign(RequestQueue.prototype, { send, queue: queueRequest, sendEvents });
+    });
     const piiExamples = [
       // Email
       {
@@ -410,15 +441,12 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
     });
 
     describe('send', () => {
-      let fetchSpy = null;
       let cleanup;
 
       beforeEach(() => {
         global.CLIENT_VERSION = 'cio-mocha';
-        fetchSpy = sinon.spy(fetch);
 
         requestQueueOptions = {
-          fetch: fetchSpy,
           sendTrackingEvents: true,
           trackingSendDelay: 1,
         };
@@ -430,14 +458,14 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         delete global.CLIENT_VERSION;
         cleanup();
 
-        fetchSpy = null;
-
         helpers.clearStorage();
       });
 
       describe('Single Instance', () => {
         it('Should send all url tracking requests if queue is populated and user is human', (done) => {
-          const requests = new RequestQueue(requestQueueOptions);
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           helpers.triggerResize(); // Human-like action
 
@@ -448,16 +476,17 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           expect(RequestQueue.get()).to.be.an('array').length(3);
           requests.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should send all object tracking requests if queue is populated and user is human - POST with body', (done) => {
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
           store.session.set(humanityStorageKey, true);
-          const requests = new RequestQueue(requestQueueOptions);
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           requests.queue('https://ac.cnstrc.com/behavior', 'POST', { action: 'session_start' });
           requests.queue('https://ac.cnstrc.com/behavior', 'POST', { action: 'focus' });
@@ -467,15 +496,16 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           helpers.triggerResize();
           requests.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should not send tracking requests if queue was populated and user is not human', (done) => {
-          const requests = new RequestQueue(requestQueueOptions);
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           store.local.set(storageKey, [
             {
@@ -503,7 +533,9 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not send tracking requests if queue is populated and user is human and page is unloading', (done) => {
-          const requests = new RequestQueue(requestQueueOptions);
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           store.local.set(storageKey, [
             {
@@ -532,7 +564,9 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not send tracking requests if queue is populated and user is human and page is unloading and send was called before unload', (done) => {
-          const requests = new RequestQueue(requestQueueOptions);
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           store.local.set(storageKey, [
             {
@@ -561,26 +595,29 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should send all tracking requests if requests exist in storage and user is human - backwards compatibility', (done) => {
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
           store.local.set(storageKey, [
             'https://ac.cnstrc.com/behavior?action=session_start',
             'https://ac.cnstrc.com/behavior?action=focus',
             'https://ac.cnstrc.com/behavior?action=magic_number_three',
           ]);
 
-          const requests = new RequestQueue(requestQueueOptions);
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           expect(RequestQueue.get()).to.be.an('array').length(3);
           helpers.triggerResize();
           requests.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should send all tracking requests if requests exist in storage and user is human', (done) => {
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
           store.local.set(storageKey, [
             {
               url: 'https://ac.cnstrc.com/behavior?action=session_start',
@@ -596,20 +633,21 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
             },
           ]);
 
-          const requests = new RequestQueue(requestQueueOptions);
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           expect(RequestQueue.get()).to.be.an('array').length(3);
           helpers.triggerResize();
           requests.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should send all tracking requests on initialization if requests exist in storage and user is human', (done) => {
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
           store.local.set(storageKey, [
             {
               url: 'https://ac.cnstrc.com/behavior?action=session_start',
@@ -626,19 +664,20 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           ]);
 
           // eslint-disable-next-line no-unused-vars
-          const requests = new RequestQueue(requestQueueOptions);
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           expect(RequestQueue.get()).to.be.an('array').length(3);
           helpers.triggerResize();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should not send tracking requests if requests exist in storage and user is not human', (done) => {
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
           store.local.set(storageKey, [
             {
               url: 'https://ac.cnstrc.com/behavior?action=session_start',
@@ -654,7 +693,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
             },
           ]);
 
-          const requests = new RequestQueue(requestQueueOptions);
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           expect(RequestQueue.get()).to.be.an('array').length(3);
           requests.send();
@@ -666,6 +705,8 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not send tracking requests if requests exist in storage and user is human and page is unloading', (done) => {
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
           store.local.set(storageKey, [
             {
               url: 'https://ac.cnstrc.com/behavior?action=session_start',
@@ -681,7 +722,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
             },
           ]);
 
-          const requests = new RequestQueue(requestQueueOptions);
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           expect(RequestQueue.get()).to.be.an('array').length(3);
           helpers.triggerResize();
@@ -695,6 +736,8 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should clear all tracking requests if requests exist in storage and request is older than TTL value', (done) => {
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
           const requestTTL = 180000; // 3 minutes in milliseconds
           const oneMinuteInMS = 3600;
 
@@ -713,22 +756,23 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
             },
           ]);
 
-          const requests = new RequestQueue(requestQueueOptions);
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           expect(RequestQueue.get()).to.be.an('array').length(3);
           helpers.triggerResize();
           requests.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(fetchSpy).not.to.have.been.called;
             expect(requests.sendTrackingEvents).to.be.false;
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should not clear all tracking requests if request exists in storage and request _dt parameter is not an integer', (done) => {
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
           store.local.set(storageKey, [
             {
               url: 'https://ac.cnstrc.com/behavior?action=session_start&_dt=abc',
@@ -744,7 +788,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
             },
           ]);
 
-          const requests = new RequestQueue(requestQueueOptions);
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           expect(RequestQueue.get()).to.be.an('array').length(3);
           helpers.triggerResize();
@@ -760,6 +804,8 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not clear all tracking requests if requests exist in storage and request is younger than TTL value', (done) => {
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
           const requestTTL = 180000; // 3 minutes in milliseconds
           const oneMinuteInMS = 3600;
 
@@ -770,7 +816,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
             },
           ]);
 
-          const requests = new RequestQueue(requestQueueOptions);
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           expect(RequestQueue.get()).to.be.an('array').length(1);
           helpers.triggerResize();
@@ -786,6 +832,8 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         });
 
         it('Should not clear all tracking requests if requests exist in storage and no _dt parameter is set', (done) => {
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
           store.local.set(storageKey, [
             {
               url: `https://ac.cnstrc.com/behavior?key=${testApiKey}&action=session_start`,
@@ -793,7 +841,7 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
             },
           ]);
 
-          const requests = new RequestQueue(requestQueueOptions);
+          const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
           expect(RequestQueue.get()).to.be.an('array').length(1);
           helpers.triggerResize();
@@ -811,6 +859,8 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
 
       describe('Two Instances', () => {
         it('Should send tracking requests using multiple queues if requests exist in storage and user is human', (done) => {
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
           store.local.set(storageKey, [
             {
               url: 'https://ac.cnstrc.com/behavior?action=session_start',
@@ -834,8 +884,8 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
             },
           ]);
 
-          const requests1 = new RequestQueue(requestQueueOptions);
-          const requests2 = new RequestQueue(requestQueueOptions);
+          const requests1 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
+          const requests2 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
           const sendSpy1 = sinon.spy(requests1, 'send');
           const sendSpy2 = sinon.spy(requests2, 'send');
 
@@ -844,19 +894,20 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           requests1.send();
           requests2.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(sendSpy1.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy2.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy1.callCount + sendSpy2.callCount).to.equal(5 + 2); // 5 sent + 2 finally
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should send tracking requests using multiple queues when items are queued in one and user is human', (done) => {
-          const requests1 = new RequestQueue(requestQueueOptions);
-          const requests2 = new RequestQueue(requestQueueOptions);
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
+          const requests1 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
+          const requests2 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
           const sendSpy1 = sinon.spy(requests1, 'send');
           const sendSpy2 = sinon.spy(requests2, 'send');
 
@@ -887,19 +938,20 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           requests1.send();
           requests2.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(sendSpy1.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy2.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy1.callCount + sendSpy2.callCount).to.equal(5 + 2); // 5 sent + 2 finally
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
 
         it('Should send tracking requests using multiple queues when items are queued in both and user is human', (done) => {
-          const requests1 = new RequestQueue(requestQueueOptions);
-          const requests2 = new RequestQueue(requestQueueOptions);
+          const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
+          const requests1 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
+          const requests2 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
           const sendSpy1 = sinon.spy(requests1, 'send');
           const sendSpy2 = sinon.spy(requests2, 'send');
 
@@ -930,20 +982,18 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
           requests1.send();
           requests2.send();
 
-          setTimeout(() => {
+          helpers.waitForAssertions(() => {
             expect(sendSpy1.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy2.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
             expect(sendSpy1.callCount + sendSpy2.callCount).to.equal(5 + 2); // 5 sent + 2 finally
             expect(RequestQueue.get()).to.be.an('array').length(0);
             expect(store.local.get(storageKey)).to.be.null;
-            done();
-          }, waitInterval);
+          }).then(done, done);
         });
       });
     });
 
     describe('domless', () => {
-      let fetchSpy = null;
 
       before(() => {
         helpers.clearStorage();
@@ -951,10 +1001,8 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
 
       beforeEach(() => {
         global.CLIENT_VERSION = 'cio-mocha';
-        fetchSpy = sinon.spy(fetch);
 
         requestQueueOptions = {
-          fetch: fetchSpy,
           sendTrackingEvents: true,
           trackingSendDelay: 1,
         };
@@ -966,7 +1014,9 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
       });
 
       it('Should add url requests to the queue if the user is domless', async () => {
-        const requests = new RequestQueue(requestQueueOptions);
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
+        const requests = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
 
         requests.queue('https://ac.cnstrc.com/behavior?action=session_start');
         requests.queue('https://ac.cnstrc.com/behavior?action=focus');
@@ -976,8 +1026,10 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
       });
 
       it('Should send  requests from the queue if the user is domless', (done) => {
-        const requests1 = new RequestQueue(requestQueueOptions);
-        const requests2 = new RequestQueue(requestQueueOptions);
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
+        const requests1 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
+        const requests2 = new RequestQueue({ ...requestQueueOptions, fetch: fetchSpy });
         const sendSpy1 = sinon.spy(requests1, 'send');
         const sendSpy2 = sinon.spy(requests2, 'send');
 
@@ -1007,14 +1059,13 @@ describe('ConstructorIO - Utils - Request Queue', function utilsRequestQueue() {
         requests1.send();
         requests2.send();
 
-        setTimeout(() => {
+        helpers.waitForAssertions(() => {
           expect(sendSpy1.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
           expect(sendSpy2.callCount).to.be.at.least(2 + 1); // 2 min sent + 1 finally
           expect(sendSpy1.callCount + sendSpy2.callCount).to.equal(5 + 2); // 5 sent + 2 finally
           expect(RequestQueue.get()).to.be.an('array').length(0);
           expect(store.local.get(storageKey)).to.be.null;
-          done();
-        }, waitInterval);
+        }).then(done, done);
       });
     });
   }

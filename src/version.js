@@ -1,1 +1,1 @@
-export default '2.94.0';
+export default '0.0.0-development';

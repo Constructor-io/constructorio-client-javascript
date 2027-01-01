@@ -97,6 +97,7 @@ class Pia {
   /**
    * Retrieve suggested questions for an item
    *
+   * @deprecated Use agent.getQnaZeroStateInsights instead.
    * @function getSuggestedQuestions
    * @description Retrieve suggested questions for a product from Constructor.io API
    * @param {string} itemId - The identifier of the item
@@ -149,6 +150,7 @@ class Pia {
   /**
    * Retrieve an answer for a question about an item
    *
+   * @deprecated Use agent.getQnaInsights instead.
    * @function getAnswerResults
    * @description Retrieve an answer to a product question from Constructor.io API
    * @param {string} itemId - The identifier of the item
