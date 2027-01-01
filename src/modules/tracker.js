@@ -7,7 +7,6 @@ const helpers = require('../utils/helpers');
 const RequestQueue = require('../utils/request-queue');
 
 const MAX_URL_LENGTH = 2048;
-// Values the API accepts for `conversion_location`. Any other value makes it reject the whole conversion event
 const CONVERSION_LOCATIONS = ['plp', 'pdp'];
 
 function applyParams(parameters, options) {
@@ -1114,9 +1113,7 @@ class Tracker {
    * @param {string} [parameters.displayName] - Display name for the custom conversion type
    * @param {string} [parameters.section="Products"] - Index section
    * @param {object} [parameters.analyticsTags] - Pass additional analytics data
-   * @param {string} [parameters.conversionLocation] - Type of page the conversion happened on: `plp` for a product
-   *   listing page (search results, browse, category or recommendation listing) or `pdp` for a product detail page.
-   *   Sent only when the value is exactly `plp` or `pdp`; any other value is omitted from the request
+   * @param {string} [parameters.conversionLocation] - Type of page the conversion happened on ('plp' or 'pdp')
    * @param {object} [networkParameters] - Parameters relevant to the network request
    * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
    * @returns {(true|Error)}
@@ -1208,7 +1205,6 @@ class Tracker {
         bodyParams.analytics_tags = analyticsTags;
       }
 
-      // Only send `plp` or `pdp`; anything else would make the API reject the whole conversion event
       if (CONVERSION_LOCATIONS.includes(conversionLocation)) {
         bodyParams.conversion_location = conversionLocation;
       }
@@ -2848,9 +2844,7 @@ class Tracker {
    * @param {string} [parameters.type='add_to_cart'] - Conversion type
    * @param {boolean} [parameters.isCustomType] - Specify if type is custom conversion type
    * @param {string} [parameters.displayName] - Display name for the custom conversion type
-   * @param {string} [parameters.conversionLocation] - Type of page the conversion happened on: `plp` for a product
-   *   listing page (search results, browse, category or recommendation listing) or `pdp` for a product detail page.
-   *   Sent only when the value is exactly `plp` or `pdp`; any other value is omitted from the request
+   * @param {string} [parameters.conversionLocation] - Type of page the conversion happened on ('plp' or 'pdp')
    * @param {object} [networkParameters] - Parameters relevant to the network request
    * @param {number} [networkParameters.timeout] - Request timeout (in milliseconds)
    * @returns {(true|Error)}
@@ -2978,7 +2972,6 @@ class Tracker {
         bodyParams.display_name = displayName;
       }
 
-      // Only send `plp` or `pdp`; anything else would make the API reject the whole conversion event
       if (CONVERSION_LOCATIONS.includes(conversionLocation)) {
         bodyParams.conversion_location = conversionLocation;
       }

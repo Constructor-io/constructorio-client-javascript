@@ -45,7 +45,6 @@ expectError(tracker.trackRelatedBrowseClick({
 }));
 expectError(tracker.trackRelatedBrowseClick({ relatedFilterName: 'group_id', relatedFilterValue: 'red-shirts' }));
 
-// conversionLocation accepts only the values the API accepts for `conversion_location`
 expectType<true | Error>(tracker.trackConversion('term', { itemId: 'item-id', conversionLocation: 'plp' }));
 expectType<true | Error>(tracker.trackConversion('term', { itemId: 'item-id', conversionLocation: 'pdp' }));
 expectError(tracker.trackConversion('term', { itemId: 'item-id', conversionLocation: 'PLP' }));

@@ -4591,6 +4591,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when term, required parameters and conversionLocation are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -4619,6 +4621,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased conversion_location is provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -4648,6 +4652,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     ['PLP', '', ' plp', 'checkout', null, 1].forEach((conversionLocation) => {
       it(`Should not send conversion_location when conversionLocation is ${JSON.stringify(conversionLocation)}`, (done) => {
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
           fetch: fetchSpy,
@@ -11132,6 +11138,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Should respond with a valid response when required parameters and conversionLocation are provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -11160,6 +11168,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
     });
 
     it('Backwards Compatibility - Should respond with a valid response when snake cased conversion_location is provided', (done) => {
+      const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
       const { tracker } = new ConstructorIO({
         apiKey: testApiKey,
         fetch: fetchSpy,
@@ -11189,6 +11199,8 @@ describe(`ConstructorIO - Tracker${bundledDescriptionSuffix}`, () => {
 
     ['PLP', '', ' plp', 'checkout', null, 1].forEach((conversionLocation) => {
       it(`Should not send conversion_location when conversionLocation is ${JSON.stringify(conversionLocation)}`, (done) => {
+        const fetchSpy = sinon.spy(helpers.fetchForMock('tracking/success'));
+
         const { tracker } = new ConstructorIO({
           apiKey: testApiKey,
           fetch: fetchSpy,
